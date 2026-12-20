@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vacaciones en California: votemos el plan</title>
+<meta name="description" content="Plan familiar de 8 días en San Diego con votación por día.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07222c);--ink:light-dark(#0c2a33,#e8f6f8);--mute:light-dark(#4d6a72,#9fc0c7);--sea:#0b7a93;--deep:light-dark(#075468,#0d3a47);--coral:#ff6b4a;--sand:light-dark(#fff3e0,#123844);--card:light-dark(#ffffff,#0e3340);--line:light-dark(#d9e7ea,#1c4a57)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;line-height:1.05;margin:0}
+a{color:inherit}button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero{position:relative;color:#fff;background:var(--sea);min-height:clamp(260px,46vh,420px);display:flex;align-items:flex-end;overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 30%,#04232ccc)}
+.hero .txt{position:relative;z-index:1;padding:22px 18px;max-width:1240px;margin:0 auto;width:100%}
+.hero h1{font-size:clamp(32px,7vw,52px);max-width:13ch}
+.hero p{margin:8px 0 0;font-weight:600;max-width:40ch}
+.hero small{position:absolute;right:8px;bottom:6px;z-index:1;font-size:11px;opacity:.8}
+.me{background:var(--deep);color:#fff}
+.me div{max-width:1240px;margin:0 auto;padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.me label{font-weight:800}
+.me input{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:0;min-height:44px;width:min(100%,220px);color:#0c2a33}
+.me small{opacity:.85;flex-basis:100%}
+nav.days{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.days .scroll{display:flex;gap:8px;padding:10px 16px;max-width:1240px;margin:0 auto}
+nav.days button{flex:none;min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:15px;display:flex;gap:6px;align-items:center}
+nav.days button[aria-current=true]{background:var(--coral);border-color:var(--coral);color:#fff}
+nav.days i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+nav.days i.ok{background:#1aa37a}
+main{max-width:1240px;margin:0 auto;padding:18px 16px 30px}
+.dayhead h2{font-size:clamp(28px,5vw,40px)}
+.dayhead p{margin:6px 0 0;color:var(--mute);max-width:70ch}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px;margin-top:16px}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.opt.mine{border-color:var(--coral);box-shadow:0 0 0 3px #ff6b4a33}
+.pic{position:relative;aspect-ratio:16/10;background:var(--sand)}
+.pic svg,.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.pic .rec{position:absolute;left:10px;top:10px;background:var(--coral);color:#fff;font-weight:800;font-size:13px;padding:4px 10px;border-radius:999px}
+.pic .cr{position:absolute;right:6px;bottom:4px;font-size:11px;color:#fff;text-shadow:0 1px 3px #000;text-decoration:none}
+.opt .b{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.opt h3{font-size:20px;line-height:1.15}
+.opt p{margin:0;color:var(--mute);font-size:15.5px}
+.kid{font-size:14.5px;background:var(--sand);border-radius:12px;padding:8px 10px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px;border:1.5px solid var(--line)}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.links a{font-size:14px;font-weight:800;text-decoration:none;padding:8px 12px;min-height:40px;display:inline-flex;align-items:center;border-radius:10px;border:1.5px solid var(--line)}
+.links a.yt{background:#e62117;border-color:#e62117;color:#fff}
+.links a.tt{background:#111;border-color:#111;color:#fff}
+.vote{min-height:48px;border-radius:14px;border:0;background:var(--sea);color:#fff;font-weight:800;font-size:16px}
+.opt.mine .vote{background:var(--coral)}
+.send{background:var(--sand)}
+.send>div{max-width:1240px;margin:0 auto;padding:22px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.send h2{font-size:26px;flex-basis:100%}
+.send ul{margin:0;padding-left:20px;flex-basis:100%}
+.btn{min-height:48px;padding:10px 18px;border-radius:14px;border:0;background:#1faa59;color:#fff;font-weight:800;font-size:16px;text-decoration:none;display:inline-flex;align-items:center}
+.btn.alt{background:var(--sea)}
+.res{background:var(--deep);color:#fff}
+.res>div{max-width:1240px;margin:0 auto;padding:26px 16px 34px}
+.res h2{font-size:clamp(26px,5vw,36px)}
+.res p{opacity:.9;max-width:70ch}
+.res textarea{width:100%;min-height:130px;font:inherit;font-size:16px;border-radius:12px;border:0;padding:10px;color:#0c2a33}
+.res ol{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px}
+.res li{background:#ffffff14;border-radius:14px;padding:12px 14px}
+.res li b{display:block;font-size:14px;opacity:.8}
+.res li span{font-weight:800}
+.res li small{display:block;opacity:.8}
+.tips{max-width:1240px;margin:0 auto;padding:22px 16px 40px;color:var(--mute);font-size:15px}
+.tips h3{color:var(--ink);font-size:20px;margin-bottom:8px}
+.tips ul{margin:0;padding-left:20px}
+</style>
+</head>
+<body>
+<header class="hero">
+<img id="heroimg" alt="" hidden>
+<div class="txt">
+<h1>¿Qué hacemos cada día?</h1>
+<p>San Diego, Los Ángeles y pueblitos, 28 dic – 4 ene. 5 adultos y un peque de 4 años, con casa en Chula Vista. Elige tu favorita de cada día y manda tus votos por WhatsApp.</p>
+</div>
+<small id="herocr"></small>
+</header>
+<section class="me"><div>
+<label for="who">Tu nombre</label>
+<input id="who" placeholder="Escribe tu nombre" maxlength="24" autocomplete="nickname">
+<small id="status">Tus votos se guardan en este teléfono hasta que los mandes.</small>
+</div></section>
+<nav class="days" aria-label="Días del viaje"><div class="scroll" id="tabs"></div></nav>
+<main id="day"></main>
+<section class="send"><div>
+<h2>¿Ya votaste?</h2>
+<ul id="mine"></ul>
+<a class="btn" id="wa" href="#" target="_blank" rel="noopener">Mandar mis votos por WhatsApp</a>
+<button class="btn alt" id="cp" type="button">Copiar mis votos</button>
+<span id="cpok" aria-live="polite"></span>
+</div></section>
+<section class="res" aria-labelledby="rt"><div>
+<h2 id="rt">Contar los votos</h2>
+<p>Para quien organiza: pega aquí todos los mensajes de votos que llegaron al grupo (puedes pegarlos todos juntos) y la página cuenta cuál gana cada día.</p>
+<textarea id="paste" placeholder="Pega aquí los mensajes de WhatsApp…"></textarea>
+<ol id="sum"></ol>
+</div></section>
+<section class="tips">
+<h3>Antes de salir</h3>
+<ul>
+<li>Solo un día largo: Los Ángeles, como 2 h 30 min por trayecto. Los pueblitos quedan a 1 h 30 min o menos, y los demás días a menos de 30 minutos.</li>
+<li>Con un niño de 4 años, en California va obligatorio en silla para auto: pídanla con la renta o lleven la suya.</li>
+<li>Los Ángeles, Julian, Temecula, Carlsbad y Laguna Beach están a más de 25 millas de la frontera: para ir necesitan el I-94, 30 dólares por persona.</li>
+<li>Tiempos de manejo aproximados, sin tráfico, desde Chula Vista. El 1 de enero revisen horarios: muchos lugares abren tarde o cierran.</li>
+<li>Fotos de Wikipedia y Wikimedia Commons; toca el crédito de cada foto para ver su autor y licencia. Los botones de YouTube y TikTok abren videos del lugar.</li>
+</ul>
+</section>
+<script>
+{
+const yt=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+const tt=q=>'https://www.tiktok.com/search?q='+encodeURIComponent(q);
+const mp=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+
+const DAYS=[
+{id:'d1',tab:'Lun 28',title:'Llegamos',sub:'Día de vuelo y cruce por CBX. Algo corto y cerca para que el peque descanse.',opts:[
+{id:'a',r:1,n:'Bayfront de Chula Vista y tacos',t:'Caminar junto a la bahía al atardecer, a minutos de la casa, y cenar tacos cerca.',k:'Parques con juegos junto al agua. Cero manejo largo.',g:['5 min','Gratis'],art:'bay',w:['Chula_Vista,_California'],v:'Chula Vista Bayfront Park',m:'Chula Vista Bayfront Park'},
+{id:'b',n:'Atardecer en Coronado',t:'Cruzar el puente, playa ancha y el Hotel del Coronado con su árbol de Navidad gigante.',k:'Arena para jugar y pista de patinaje en el hotel.',g:['20 min','Gratis pasear'],art:'beach',w:['Hotel_del_Coronado','Coronado,_California'],v:'Hotel del Coronado Christmas',m:'Hotel del Coronado',s:'https://www.hoteldel.com'}]},
+{id:'d2',tab:'Mar 29',title:'Día de compras',sub:'Los outlets. Tip: un adulto puede turnarse con el peque en los juegos mientras los demás compran.',opts:[
+{id:'a',r:1,n:'Las Americas Premium Outlets + Nordstrom Rack',t:'El outlet más grande de San Diego, más de 150 tiendas junto a la frontera. Una guía local menciona un Nordstrom Rack junto al centro: confirmen en el directorio.',k:'Tiene área de juegos para niños.',g:['15 min','Sin I-94'],art:'shop',w:['Las_Americas_Premium_Outlets','San_Ysidro,_San_Diego'],v:'Las Americas Premium Outlets',m:'Las Americas Premium Outlets',s:'https://www.premiumoutlets.com/outlet/las-americas'},
+{id:'b',n:'Mission Valley: Nordstrom Rack + Fashion Valley',t:'Nordstrom Rack confirmado en Mission Valley, y al lado los centros comerciales más grandes de la ciudad.',k:'Centros cerrados y con baños familiares.',g:['20 min','Sin I-94'],art:'shop2',w:['Fashion_Valley','Mission_Valley,_San_Diego'],v:'Fashion Valley mall San Diego',m:'Nordstrom Rack Mission Valley 1640 Camino Del Rio N',s:'https://stores.nordstromrack.com/us/ca/san-diego/1640-camino-del-rio-n'},
+{id:'c',n:'Carlsbad Premium Outlets',t:'Outlet al aire libre, más tranquilo, cerca del mar.',k:'Queda a 5 min de LEGOLAND, por si quieren juntar ambos.',g:['50 min','Requiere I-94'],art:'shop3',w:['Carlsbad_Premium_Outlets','Carlsbad,_California'],v:'Carlsbad Premium Outlets',m:'Carlsbad Premium Outlets',s:'https://www.premiumoutlets.com/outlet/carlsbad'}]},
+{id:'d3',tab:'Mié 30',title:'Pueblito de montaña o de vinos',sub:'Primer pueblito, a hora y media o menos.',opts:[
+{id:'a',r:1,n:'Julian',t:'Pueblo minero de 1870 en la montaña, famoso por su pay de manzana. Si hace frío puede haber escarcha o nieve.',k:'Recorrido por una mina antigua y, con suerte, su primera nieve. Ropa abrigadora.',g:['1 h 30 min','Requiere I-94'],art:'pine',w:['Julian,_California'],v:'Julian California apple pie town',m:'Julian California'},
+{id:'b',n:'Temecula',t:'Old Town estilo vaquero, viñedos con restaurante y globos aerostáticos al amanecer.',k:'Old Town es plano y caminable; hay tiendas de dulces antiguas.',g:['1 h 15 min','Requiere I-94'],art:'vine',w:['Temecula,_California'],v:'Old Town Temecula',m:'Old Town Temecula'},
+{id:'c',n:'LEGOLAND + Carlsbad Village',t:'Medio día en LEGOLAND y atardecer en Carlsbad Village, un pueblito de playa con tiendas y cafés.',k:'LEGOLAND está hecho para niños de 2 a 12 años.',g:['50 min','Requiere I-94','Boletos'],art:'blocks',w:['Legoland_California','Carlsbad,_California'],v:'LEGOLAND California Christmas',m:'LEGOLAND California',s:'https://www.legoland.com/california/'}]},
+{id:'d4',tab:'Jue 31',title:'Fin de año tranquilo',sub:'Algo cerca para regresar temprano a cenar y recibir el año en casa.',opts:[
+{id:'a',r:1,n:'Sesame Place San Diego',t:'Parque de Plaza Sésamo en Chula Vista, con su festejo navideño. Abre del 27 de dic al 3 de ene.',k:'Hecho justo para su edad: Elmo, juegos pequeños y desfile.',g:['10 min','Boletos'],art:'blocks',w:['Sesame_Place_San_Diego','Sesame_Place'],v:'Sesame Place San Diego A Very Furry Christmas',m:'Sesame Place San Diego',s:'https://sesameplace.com/san-diego/'},
+{id:'b',n:'Zoológico de San Diego',t:'Si en su visita anterior no lo conocieron. En estas fechas tiene Jungle Bells, con luces y música.',k:'Autobús guiado y teleférico para cuando se canse. Lleven carriola.',g:['20 min','Boletos'],art:'zoo',w:['San_Diego_Zoo'],v:'San Diego Zoo Jungle Bells',m:'San Diego Zoo',s:'https://zoo.sandiegozoo.org'},
+{id:'c',n:'Playa de Coronado',t:'Mañana de playa y castillos de arena, comida y regreso temprano.',k:'Arena amplia y suave, oleaje tranquilo en invierno.',g:['20 min','Gratis'],art:'beach',w:['Coronado_Beach','Coronado,_California'],v:'Coronado Beach',m:'Coronado Beach'}]},
+{id:'d5',tab:'Vie 1',title:'Año Nuevo, día de descanso',sub:'Después de la desvelada, y antes del día largo a Los Ángeles. Algo corto, sin horarios.',opts:[
+{id:'a',r:1,n:'La Jolla: focas y leones marinos',t:'Ver focas y leones marinos en las rocas y comer frente al mar.',k:'Le va a encantar verlos de cerca, sin tocarlos.',g:['30 min','Gratis'],art:'seal',w:['La_Jolla_Cove','La_Jolla,_San_Diego'],v:'La Jolla Cove sea lions',m:'La Jolla Cove'},
+{id:'b',n:'Día en casa y parque cercano',t:'Brunch tranquilo, siesta y una vuelta al parque del Bayfront.',k:'Recuperar sueño antes del sábado.',g:['5 min','Gratis'],art:'bay',w:['Chula_Vista,_California'],v:'Chula Vista Bayfront Park',m:'Chula Vista Bayfront Park'}]},
+{id:'d6',tab:'Sáb 2',title:'Día en Los Ángeles',sub:'El día largo: salir a las 7 a. m. para librar tráfico y regresar de noche. Que el peque duerma en el auto.',opts:[
+{id:'a',r:1,n:'Hollywood, Griffith y Santa Monica',t:'Paseo de la Fama, la vista de la ciudad desde el Observatorio Griffith y atardecer en el muelle de Santa Monica.',k:'El muelle tiene rueda de la fortuna y juegos pequeños.',g:['2 h 30 min','Requiere I-94','Casi gratis'],art:'city',w:['Griffith_Observatory','Santa_Monica_Pier'],v:'Los Angeles one day itinerary Hollywood Santa Monica',m:'Griffith Observatory',s:'https://griffithobservatory.org'},
+{id:'b',n:'Disneyland',t:'El parque original de Disney, de camino a Los Ángeles. Muy lleno en estas fechas.',k:'Mágico a esta edad; la mayoría de juegos de Fantasyland son para él.',g:['1 h 45 min','Requiere I-94','Boletos'],art:'castle',w:['Disneyland'],v:'Disneyland with toddler',m:'Disneyland Park Anaheim',s:'https://disneyland.disney.go.com'},
+{id:'c',n:'Universal Studios Hollywood',t:'Recorrido por los estudios de cine y zonas temáticas.',k:'Varios juegos piden estatura mínima; revisen cuáles puede usar.',g:['2 h 30 min','Requiere I-94','Boletos'],art:'studio',w:['Universal_Studios_Hollywood'],v:'Universal Studios Hollywood',m:'Universal Studios Hollywood',s:'https://www.universalstudioshollywood.com'},
+{id:'d',n:'Floatfest en Pasadena + Santa Monica',t:'Ver de cerca los carros del Desfile de las Rosas, hechos de flores, y bajar al muelle de Santa Monica.',k:'Los carros gigantes de flores y animales le van a llamar mucho la atención.',g:['2 h 30 min','Requiere I-94','Boletos Floatfest'],art:'rose',w:['Rose_Parade','Pasadena,_California'],v:'Rose Parade floats Floatfest',m:'Floatfest Pasadena',s:'https://tournamentofroses.com'}]},
+{id:'d7',tab:'Dom 3',title:'Pueblitos de la costa',sub:'Segundo pueblito, y empacar en la tarde.',opts:[
+{id:'a',r:1,n:'San Juan Capistrano y Laguna Beach',t:'La misión española de 1776 con sus jardines y, a 15 minutos, Laguna Beach: calas, galerías y miradores.',k:'Pozas de marea en Laguna para ver cangrejos y estrellas de mar.',g:['1 h 15 min','Requiere I-94'],art:'cove',w:['Mission_San_Juan_Capistrano','Laguna_Beach,_California'],v:'San Juan Capistrano Laguna Beach',m:'Mission San Juan Capistrano',s:'https://www.missionsjc.com'},
+{id:'b',n:'Carlsbad Village y Oceanside',t:'Pueblitos de playa con muelle largo, tiendas y cafés.',k:'Muelle de Oceanside para ver surfistas y pelícanos.',g:['50 min','Requiere I-94'],art:'pier',w:['Carlsbad,_California','Oceanside,_California'],v:'Carlsbad Village Oceanside pier',m:'Carlsbad Village'},
+{id:'c',n:'Julian (si no fueron el miércoles)',t:'El pueblo minero de montaña con su pay de manzana.',k:'Mina antigua y posible nieve.',g:['1 h 30 min','Requiere I-94'],art:'pine',w:['Julian,_California'],v:'Julian California',m:'Julian California'}]},
+{id:'d8',tab:'Lun 4',title:'Regreso a casa',sub:'Cruce por CBX y vuelo. Dejen margen amplio.',opts:[
+{id:'a',r:1,n:'Desayuno y directo al CBX',t:'Sin prisas: desayunar, entregar la casa y cruzar con tiempo.',k:'Snacks y tablet a la mano para la fila y el vuelo.',g:['Sin riesgo'],art:'plane',w:['Cross_Border_Xpress','Tijuana_International_Airport'],v:'Cross Border Xpress CBX',m:'Cross Border Xpress'},
+{id:'b',n:'Últimas compras en Las Americas',t:'Una o dos horas de compras de último minuto. Solo si el vuelo sale tarde.',k:'El área de juegos ayuda a que no se aburra.',g:['15 min','Solo si el vuelo es tarde'],art:'shop',w:['Las_Americas_Premium_Outlets'],v:'Las Americas Premium Outlets',m:'Las Americas Premium Outlets'}]}
+];
+
+const ART={
+bay:['#0b7a93','#ffb27a'],adobe:['#ff9a6b','#ffe2b0'],pier:['#063c4f','#2a8fb0'],beach:['#2aa4c4','#ffd7a0'],shop:['#ff6b4a','#ffc78a'],shop2:['#0b7a93','#9ad8e6'],shop3:['#1aa37a','#bdf0d9'],zoo:['#7cc46a','#e8f7c9'],whale:['#0a5c8a','#7fd0ea'],ship:['#5b7f95','#cfe6f0'],blocks:['#ffcf33','#fff2b8'],mill:['#2a3d7a','#ff9a6b'],pine:['#2d5d7a','#cfe7f2'],vine:['#ffae5c','#ffe3b8'],seal:['#1e8cb0','#bfe9f5'],coast:['#ff8a5c','#ffd6a0'],city2:['#ff6b4a','#ffd0b0'],studio:['#232a5c','#5f6fd6'],castle:['#6fb6ff','#e5f2ff'],city:['#ff7e5f','#feb47b'],rose:['#ff6b8a','#ffd1dc'],cove:['#14a3a8','#c2f2ec'],park:['#4fa86a','#d8f3dc'],plane:['#4aa3df','#e6f4ff']};
+function art(k){
+const [a,b]=ART[k]||ART.beach,g='g'+k;
+let s=`<svg viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="320" height="160" fill="url(#${g})"/>`;
+const sea='<path d="M0 118c40-8 80 6 120 0s80-10 120-2 60 4 80 0v44H0z" fill="#0b7a93"/>';
+const sun='<circle cx="250" cy="52" r="22" fill="#fff3c4"/>';
+const palm=x=>`<g fill="#0a3340"><rect x="${x}" y="70" width="5" height="70" transform="rotate(5 ${x} 100)"/><path d="M${x+3} 70c-22-8-36 0-44 10 16-6 28-6 44-10zm0 0c18-10 34-8 44 2-16-4-28-2-44-2zm0 0c-8-16-22-22-36-20 12 6 24 12 36 20zm0 0c8-18 20-24 34-24-10 8-20 14-34 24z"/></g>`;
+const ground=c=>`<path d="M0 128c60-10 120 4 180-2s100-8 140 0v34H0z" fill="${c}"/>`;
+switch(k){
+case 'bay':s+=sun+sea+'<path d="M0 132h320v28H0z" fill="#075468"/>'+palm(60)+'<g fill="#fff"><path d="M200 100l18-30v30z"/><rect x="190" y="100" width="36" height="6" rx="3" fill="#08303a"/></g>';break;
+case 'adobe':s+=ground('#e4a36b')+[30,110,190].map((x,i)=>`<rect x="${x}" y="${70+i*6}" width="70" height="${60-i*6}" fill="#f6d2a8"/><rect x="${x+12}" y="${92+i*4}" width="14" height="${38-i*4}" fill="#8a4b2a"/><rect x="${x+40}" y="${86+i*4}" width="14" height="12" fill="#2a7f9b"/><path d="M${x} ${70+i*6}h70" stroke="#b86a3c" stroke-width="5"/>`).join('')+'<path d="M20 60q140 -30 280 0" stroke="#fff" fill="none" stroke-dasharray="1 9" stroke-width="5" stroke-linecap="round"/>';break;
+case 'pier':s+='<g fill="#fff3c4">'+[30,70,120,170,210,260,290].map((x,i)=>`<circle cx="${x}" cy="${20+(i*17)%40}" r="1.6"/>`).join('')+'</g>'+'<g fill="#0a2633">'+[20,48,80,240,268].map((x,i)=>`<rect x="${x}" y="${50+i%3*12}" width="24" height="${70-i%3*12}"/>`).join('')+'</g>'+sea+'<g fill="#ffd166">'+[30,90,150,210,270].map(x=>`<rect x="${x}" y="118" width="20" height="3"/>`).join('')+'</g><path d="M110 112h110l-10 14h-90z" fill="#fff"/><rect x="150" y="96" width="30" height="16" fill="#fff"/>';break;
+case 'beach':s+=sun+sea+'<path d="M0 140c80-14 200-10 320 0v20H0z" fill="#f4d29c"/>'+palm(250)+'<path d="M70 92h120l-20 18h-80z" fill="#c0392b"/><rect x="80" y="62" width="100" height="30" fill="#fff"/><path d="M78 62l52-24 52 24z" fill="#c0392b"/><path d="M60 140l20-30 4 30" fill="#ff6b4a"/>';break;
+case 'shop':case 'shop2':case 'shop3':{const c=k=='shop'?'#0b7a93':k=='shop2'?'#ff6b4a':'#0b7a93';s+=ground('#e9e2d6')+`<rect x="30" y="60" width="260" height="72" fill="#fff"/>`+[0,1,2,3,4,5,6,7,8,9,10,11,12].map(i=>`<rect x="${30+i*20}" y="52" width="20" height="16" fill="${i%2?'#fff':c}"/>`).join('')+[50,130,210].map(x=>`<rect x="${x}" y="80" width="60" height="52" fill="${c}" opacity=".25"/>`).join('')+'<g><rect x="96" y="104" width="30" height="34" rx="3" fill="#ff6b4a"/><path d="M103 104c0-12 16-12 16 0" fill="none" stroke="#08303a" stroke-width="3"/><rect x="190" y="98" width="36" height="40" rx="3" fill="#ffd166"/><path d="M199 98c0-14 18-14 18 0" fill="none" stroke="#08303a" stroke-width="3"/><text x="160" y="47" text-anchor="middle" font-family="Sora,sans-serif" font-weight="800" font-size="18" fill="#08303a">SALE</text></g>';break;}
+case 'zoo':s+=sun+ground('#9bd17a')+palm(40)+'<g fill="#f2b33d"><path d="M190 70l12-4 22 58h-12z"/><ellipse cx="225" cy="120" rx="34" ry="16"/><rect x="200" y="128" width="6" height="22"/><rect x="246" y="128" width="6" height="22"/><ellipse cx="190" cy="66" rx="14" ry="8"/></g><g fill="#a5641e"><circle cx="216" cy="116" r="4"/><circle cx="234" cy="124" r="4"/><circle cx="208" cy="96" r="3"/><circle cx="244" cy="114" r="3"/></g><circle cx="186" cy="63" r="2" fill="#08303a"/>';break;
+case 'whale':s+='<path d="M0 96c40-8 80 6 120 0s80-10 120-2 60 4 80 0v66H0z" fill="#0b5f80"/><path d="M80 110c30-40 120-40 150 0-30 14-120 14-150 0z" fill="#111"/><path d="M90 112c30 10 110 10 130 0-20 22-110 22-130 0z" fill="#fff"/><path d="M228 104l30-20-8 26 8 22z" fill="#111"/><ellipse cx="190" cy="96" rx="12" ry="7" fill="#fff"/><path d="M110 62c4-14 14-14 18 0" stroke="#fff" fill="none" stroke-width="3"/>';break;
+case 'ship':s+=sea+'<path d="M40 104h240l-24 22H64z" fill="#56707f"/><rect x="40" y="96" width="240" height="8" fill="#6f8b9a"/><rect x="190" y="66" width="26" height="30" fill="#56707f"/><rect x="200" y="50" width="4" height="16" fill="#56707f"/><g fill="#2c3e4a"><path d="M70 92l30-4 30 4-30 2z"/><path d="M130 90l26-3 26 3-26 2z"/></g>';break;
+case 'blocks':s+=ground('#7cc46a')+[[60,100,'#e63946'],[100,100,'#1d70d6'],[140,100,'#ffcf33'],[80,70,'#1aa37a'],[120,70,'#ff6b4a'],[100,40,'#e63946'],[200,100,'#1d70d6'],[240,100,'#e63946'],[220,70,'#ffcf33']].map(([x,y,c])=>`<rect x="${x}" y="${y}" width="40" height="30" fill="${c}" stroke="#0003"/><rect x="${x+6}" y="${y-6}" width="10" height="6" fill="${c}"/><rect x="${x+24}" y="${y-6}" width="10" height="6" fill="${c}"/>`).join('');break;
+case 'mill':s+='<g fill="#fff3c4">'+[30,80,140,200,280].map((x,i)=>`<circle cx="${x}" cy="${18+(i*13)%30}" r="1.8"/>`).join('')+'</g>'+ground('#264a3a')+'<path d="M140 140l10-74h30l10 74z" fill="#f4e3c8"/><path d="M146 70l19-18 19 18z" fill="#8a3b2a"/><g transform="translate(165 62)" fill="#fff" stroke="#8a3b2a" stroke-width="2"><rect x="-4" y="-56" width="8" height="56"/><rect x="-4" y="0" width="8" height="56"/><rect x="-56" y="-4" width="56" height="8"/><rect x="0" y="-4" width="56" height="8"/></g><rect x="158" y="112" width="14" height="28" fill="#8a3b2a"/><g fill="#ffd166">'+[30,60,90,230,260,290].map(x=>`<circle cx="${x}" cy="126" r="3"/>`).join('')+'</g>';break;
+case 'pine':s+='<path d="M0 110l70-60 70 50 60-40 120 70v70H0z" fill="#e9f4f8"/>'+ground('#3f6e52')+[40,70,230,262,290].map(x=>`<path d="M${x} 140l-16 0 16-50 16 50z" fill="#1f4d3a"/>`).join('')+'<ellipse cx="150" cy="122" rx="34" ry="12" fill="#d08a3c"/><path d="M118 120c10-18 54-18 64 0" fill="#e8a24a"/><path d="M128 114l44 0M134 108l32 0" stroke="#b5672a" stroke-width="3"/>';break;
+case 'vine':s+=sun+'<path d="M0 100c80-30 160-30 320 0v60H0z" fill="#8fbf5a"/>'+[110,124,138,152].map(y=>`<path d="M0 ${y}c80-${y/6} 220-${y/6} 320 0" stroke="#5a8a34" stroke-width="4" fill="none"/>`).join('')+'<g><ellipse cx="80" cy="48" rx="16" ry="20" fill="#ff6b4a"/><path d="M72 66h16l-3 8h-10z" fill="#8a4b2a"/><ellipse cx="190" cy="34" rx="11" ry="14" fill="#1d70d6"/><path d="M185 47h10l-2 6h-6z" fill="#8a4b2a"/></g>';break;
+case 'seal':s+=sea+'<path d="M40 130c20-30 80-34 110-10v40H40z" fill="#7a6a58"/><path d="M190 140c10-30 70-40 110-6v26H190z" fill="#6b5d4d"/><g fill="#5a4636"><path d="M70 112c10-16 40-16 50-4l10-14 4 8-10 14c-10 6-40 6-54-4z"/><path d="M220 116c10-14 36-14 44-2l8-12 4 8-8 12c-10 6-34 4-48-6z"/></g><circle cx="127" cy="98" r="2" fill="#000"/><circle cx="270" cy="104" r="2" fill="#000"/>';break;
+case 'coast':s+=sun+sea+'<path d="M0 90l60-20 50 30 70-34 60 26 80-20v60H0z" fill="#6b8f5a" opacity=".85"/>'+sea+'<path d="M40 116h180" stroke="#7a5230" stroke-width="5"/>'+[50,80,110,140,170,200].map(x=>`<rect x="${x}" y="116" width="3" height="20" fill="#7a5230"/>`).join('');break;
+case 'city2':s+=ground('#e3d6c8')+[[20,50,'#f4c3a0'],[80,40,'#ffe0b2'],[140,56,'#f7a88a'],[200,44,'#ffd29a'],[260,52,'#f4c3a0']].map(([x,y,c])=>`<rect x="${x}" y="${y}" width="56" height="${132-y}" fill="${c}"/>`+[0,1,2].map(r=>`<rect x="${x+10}" y="${y+12+r*22}" width="12" height="14" fill="#08303a" opacity=".3"/><rect x="${x+34}" y="${y+12+r*22}" width="12" height="14" fill="#08303a" opacity=".3"/>`).join('')).join('')+'<path d="M10 40q150 30 300 0" stroke="#08303a" fill="none"/><g>'+[40,90,140,190,240,290].map((x,i)=>`<path d="M${x} ${45+Math.sin(i)*4}l6 12h-12z" fill="${['#1aa37a','#fff','#e63946'][i%3]}"/>`).join('')+'</g>';break;
+case 'studio':s+='<circle cx="160" cy="84" r="54" fill="#3a46a8"/><g fill="none" stroke="#9ab0ff" stroke-width="2"><ellipse cx="160" cy="84" rx="54" ry="20"/><path d="M106 84h108M160 30v108"/><ellipse cx="160" cy="84" rx="22" ry="54"/></g><path d="M80 120c40-16 120-16 160 0" stroke="#ffd166" stroke-width="10" fill="none"/>'+ground('#1a1f45')+'<g fill="#ffd166">'+[30,60,260,290].map(x=>`<path d="M${x} 20l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z"/>`).join('')+'</g>';break;
+case 'castle':s+=ground('#7cc46a')+'<g fill="#fff"><rect x="110" y="70" width="100" height="62"/><rect x="96" y="56" width="22" height="76"/><rect x="202" y="56" width="22" height="76"/><rect x="146" y="40" width="28" height="92"/></g><g fill="#3d7fd6"><path d="M96 56l11-26 11 26z"/><path d="M202 56l11-26 11 26z"/><path d="M146 40l14-34 14 34z"/></g><path d="M150 132v-22a10 10 0 0 1 20 0v22z" fill="#3d7fd6"/><g fill="#ffd166"><circle cx="40" cy="40" r="3"/><circle cx="60" cy="24" r="2"/><circle cx="270" cy="30" r="3"/></g>';break;
+case 'city':s+='<circle cx="80" cy="50" r="20" fill="#fff3c4"/><path d="M0 110l60-40 60 20 50-30 60 30 90-20v90H0z" fill="#b5654f"/><g transform="translate(206 44)"><rect x="-26" y="10" width="52" height="16" fill="#f4ece1"/><path d="M-14 10a14 14 0 0 1 28 0z" fill="#3b4a5a"/><path d="M-30 10a6 6 0 0 1 12 0zM18 10a6 6 0 0 1 12 0z" fill="#3b4a5a"/></g>'+'<g fill="#3a2433">'+[0,30,52,80,110,140,170,200,232,262,290].map((x,i)=>`<rect x="${x}" y="${108-(i*29)%46}" width="26" height="${60+(i*29)%46}"/>`).join('')+'</g>';break;
+case 'rose':s+=ground('#4fa86a')+'<path d="M50 130h220l-16-34H66z" fill="#2f8a4f"/>'+[[80,92,'#e63946'],[110,84,'#ff8fab'],[140,78,'#ffd166'],[170,80,'#e63946'],[200,86,'#ff8fab'],[230,94,'#fff'],[120,104,'#ffd166'],[160,100,'#ff6b4a'],[200,104,'#e63946']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="15" fill="${c}"/><circle cx="${x}" cy="${y}" r="6" fill="#0002"/>`).join('')+'<rect x="66" y="130" width="12" height="12" rx="6" fill="#08303a"/><rect x="242" y="130" width="12" height="12" rx="6" fill="#08303a"/>';break;
+case 'cove':s+=sun+'<path d="M0 60l70 10 30 60H0z" fill="#9a7a5a"/><path d="M320 50l-90 20-20 70h110z" fill="#8a6a4a"/>'+'<path d="M60 120c40-8 140-8 200 0v40H60z" fill="#0b7a93"/><path d="M40 146c60-10 180-10 240 0v14H40z" fill="#f4d29c"/>';break;
+case 'park':s+=ground('#4fa86a')+'<g fill="#f4e3c8"><rect x="110" y="80" width="100" height="52"/><path d="M130 80a30 30 0 0 1 60 0z"/></g><path d="M130 80a30 30 0 0 1 60 0" fill="none" stroke="#c9a978" stroke-width="2"/><g fill="#9dc0c9">'+[122,142,162,182].map(x=>`<rect x="${x}" y="92" width="14" height="40"/>`).join('')+'</g><rect x="110" y="128" width="100" height="10" fill="#7fc1d6"/>'+palm(40)+palm(260);break;
+case 'plane':s+='<g fill="#fff" opacity=".9"><ellipse cx="70" cy="40" rx="30" ry="10"/><ellipse cx="240" cy="60" rx="36" ry="10"/></g><g transform="translate(160 70) rotate(-14)" fill="#0b7a93"><rect x="-70" y="-9" width="140" height="18" rx="9"/><path d="M-10 -8l-30 -40h16l40 40z"/><path d="M-10 8l-30 40h16l40-40z"/><path d="M-62 -8l-12 -22h10l14 22z"/></g>'+ground('#c9d6dc');break;
+}
+return s+'</svg>';
+}
+
+
+const $=i=>document.getElementById(i);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cur=DAYS[0].id,my={};
+try{my=JSON.parse(localStorage.getItem('picks')||'{}');$('who').value=localStorage.getItem('who')||'';$('paste').value=localStorage.getItem('paste')||''}catch(e){}
+{const h=location.hash.slice(1);if(DAYS.some(d=>d.id==h))cur=h}
+
+const photoCache={};
+async function photo(titles){const key=titles.join('|');if(key in photoCache)return photoCache[key];
+for(const t of titles){try{const r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(t));if(!r.ok)continue;const j=await r.json();
+const src=(j.thumbnail&&j.thumbnail.source)||'';if(!src||/\.svg|logo|map|seal_of|flag/i.test(src))continue;
+const big=src.replace(/\/(\d+)px-/,'/800px-');const fn=decodeURIComponent((j.originalimage?.source||src).split('/').pop().replace(/^\d+px-/,''));
+return photoCache[key]={src:big,small:src,page:'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(fn)}}catch(e){}}
+return photoCache[key]=null}
+
+function loadPhotos(){document.querySelectorAll('.pic[data-w]').forEach(async el=>{const p=await photo(el.dataset.w.split('|'));if(!p||!el.isConnected)return;
+const img=new Image();img.alt='';img.loading='lazy';img.onerror=()=>{if(img.src!=p.small)img.src=p.small;else img.remove()};img.src=p.src;el.querySelector('svg')?.after(img);
+const a=document.createElement('a');a.className='cr';a.href=p.page;a.target='_blank';a.rel='noopener';a.textContent='Foto: Wikimedia';el.append(a)})}
+
+function renderTabs(){$('tabs').innerHTML=DAYS.map(d=>`<button type="button" data-d="${d.id}" aria-current="${d.id==cur}"><i class="${my[d.id]?'ok':''}"></i>${d.tab}</button>`).join('')}
+function renderDay(){const d=DAYS.find(x=>x.id==cur);
+$('day').innerHTML=`<div class="dayhead"><h2>${d.title}</h2><p>${d.tab} · ${d.sub}</p></div><div class="opts">`+d.opts.map(o=>{const mine=my[d.id]==o.id;
+return `<article class="opt${mine?' mine':''}"><div class="pic" data-w="${o.w.join('|')}">${art(o.art)}${o.r?'<span class="rec">Recomendado</span>':''}</div><div class="b"><h3>${o.n}</h3><p>${o.t}</p><div class="kid"><b>Para el peque:</b> ${o.k}</div><div class="tags">${o.g.map(x=>`<span>${x}</span>`).join('')}</div><div class="links"><a class="yt" href="${yt(o.v)}" target="_blank" rel="noopener">▶ YouTube</a><a class="tt" href="${tt(o.v)}" target="_blank" rel="noopener">TikTok</a><a href="${mp(o.m)}" target="_blank" rel="noopener">Mapa</a>${o.s?`<a href="${o.s}" target="_blank" rel="noopener">Sitio</a>`:''}</div><button class="vote" type="button" data-o="${o.id}">${mine?'✓ Mi voto':'Votar por esta'}</button></div></article>`}).join('')+'</div>';loadPhotos()}
+
+function code(){return 'V1|'+($('who').value.trim().replace(/[|\n]/g,'')||'Alguien').slice(0,24)+'|'+DAYS.filter(d=>my[d.id]).map(d=>d.id+my[d.id]).join(',')}
+function msg(){const n=$('who').value.trim()||'Alguien';return `🗳 Votos de ${n}\n`+DAYS.map(d=>{const o=d.opts.find(x=>x.id==my[d.id]);return `${d.tab}: ${o?o.n:'(sin voto)'}`}).join('\n')+`\n\n${code()}`}
+function renderMine(){const n=DAYS.filter(d=>my[d.id]).length;
+$('mine').innerHTML=DAYS.map(d=>{const o=d.opts.find(x=>x.id==my[d.id]);return `<li><b>${d.tab}:</b> ${o?esc(o.n):'<i>falta votar</i>'}</li>`}).join('');
+$('wa').href='https://wa.me/?text='+encodeURIComponent(msg());$('status').textContent=n==DAYS.length?'¡Ya votaste todos los días! Manda tus votos abajo.':`Llevas ${n} de ${DAYS.length} días votados.`}
+
+function tally(){const txt=$('paste').value,by={};for(const m of txt.matchAll(/V1\|([^|\n]{1,24})\|([a-z0-9,]*)/g)){const p={};for(const x of m[2].split(',')){const r=x.match(/^(d\d)([a-z])$/);if(r)p[r[1]]=r[2]}by[m[1].trim().toLowerCase()]={name:m[1].trim(),p}}
+const people=Object.values(by);
+$('sum').innerHTML=!people.length?'<li><span>Aún no hay votos pegados.</span></li>':DAYS.map(d=>{const c={};for(const pp of people){const v=pp.p[d.id];if(v)(c[v]=c[v]||[]).push(pp.name)}
+const rows=d.opts.filter(o=>c[o.id]).sort((a,b)=>c[b.id].length-c[a.id].length);if(!rows.length)return `<li><b>${d.tab} · ${d.title}</b><span>Sin votos</span></li>`;
+const top=c[rows[0].id].length,tie=rows.filter(o=>c[o.id].length==top);
+return `<li><b>${d.tab} · ${d.title}</b><span>${tie.length>1?'Empate: '+tie.map(o=>esc(o.n)).join(' / '):'Gana: '+esc(rows[0].n)}</span>`+rows.map(o=>`<small>${c[o.id].length} · ${esc(o.n)}: ${c[o.id].map(esc).join(', ')}</small>`).join('')+'</li>'}).join('')+`<li><b>Votaron</b><span>${people.length} ${people.length==1?'persona':'personas'}</span><small>${people.map(p=>esc(p.name)).join(', ')}</small></li>`}
+
+function render(){renderTabs();renderDay();renderMine()}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.d;history.replaceState(null,'','#'+cur);render();$('tabs').scrollIntoView({behavior:'smooth'})});
+$('day').addEventListener('click',e=>{const b=e.target.closest('.vote');if(!b)return;my={...my,[cur]:b.dataset.o};try{localStorage.setItem('picks',JSON.stringify(my))}catch(x){}
+const i=DAYS.findIndex(d=>d.id==cur);render();if(!$('who').value.trim())$('status').textContent='No olvides escribir tu nombre arriba.';
+if(i<DAYS.length-1){setTimeout(()=>{cur=DAYS[i+1].id;history.replaceState(null,'','#'+cur);render();$('tabs').scrollIntoView({behavior:'smooth'})},450)}});
+$('who').addEventListener('input',()=>{try{localStorage.setItem('who',$('who').value.trim())}catch(x){}renderMine()});
+$('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(msg());$('cpok').textContent='Copiado'}catch(x){$('cpok').textContent='No se pudo copiar'}});
+$('paste').addEventListener('input',()=>{try{localStorage.setItem('paste',$('paste').value)}catch(x){}tally()});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(DAYS.some(d=>d.id==h)){cur=h;render()}});
+render();tally();
+photo(['Laguna_Beach,_California','San_Diego']).then(p=>{if(!p)return;const i=$('heroimg');i.src=p.src.replace('/800px-','/1280px-');i.onerror=()=>{i.src=p.src};i.hidden=false;$('herocr').innerHTML=`<a href="${p.page}" target="_blank" rel="noopener" style="color:#fff">Foto: Wikimedia</a>`});
+
+}
+</script>
+</body>
+</html>
