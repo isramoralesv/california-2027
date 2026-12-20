@@ -30,4 +30,5 @@
 ## Bitácora
 | Fecha | Qué | Lección |
 |---|---|---|
+| 2026-12-20 | 74 lugares, 18 sitios con coordenadas, renta de auto en CBX, opciones de Año Nuevo, desayunos y súper. | Revisar horarios oficiales del año: el desfile era 8 AM, no 10. |
 | 2026-12-20 | Creado. | — |

@@ -1,0 +1,274 @@
+/**
+ * Worker california-2027: el plan del viaje en vivo y Claude.
+ *
+ *   GET  /plan            plan vigente (KV). 404 si nunca se ha editado: la página usa datos/plan.json.
+ *   PUT  /plan            guarda un plan nuevo. Solo Isra (encabezado X-PIN). Guarda el anterior para deshacer.
+ *   POST /plan/deshacer   regresa al plan anterior. Solo Isra.
+ *   POST /pin             comprueba el PIN (para que la página lo recuerde).
+ *   POST /editar          Claude propone cambios al plan: reacomodar el día según hora y ubicación (modo
+ *                         «replanear») o agregar, cambiar o quitar lo que pida la familia (modo «editar»).
+ *   POST /pregunta        «Pregúntale a Claude».
+ *
+ * Secretos (los escribe Isra con `wrangler secret put`): ANTHROPIC_API_KEY, PIN.
+ * Límite: LIMITE_DIARIO consultas a Claude por día (hora de California), entre todos.
+ */
+import Anthropic from '@anthropic-ai/sdk';
+import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
+import { z } from 'zod';
+
+interface Env {
+  DATOS: KVNamespace;
+  ANTHROPIC_API_KEY: string;
+  PIN: string;
+  LIMITE_DIARIO: string;
+  ORIGENES: string; // separados por coma
+}
+
+const MODELO = 'claude-opus-5-5';
+const ZONA = 'America/Los_Angeles';
+
+// ---------- Utilidades ----------
+const hoy = () => new Intl.DateTimeFormat('en-CA', { timeZone: ZONA }).format(new Date());
+
+function cors(req: Request, env: Env): Record<string, string> {
+  const origen = req.headers.get('Origin') ?? '';
+  const permitidos = env.ORIGENES.split(',').map((s) => s.trim());
+  return permitidos.includes(origen)
+    ? {
+        'Access-Control-Allow-Origin': origen,
+        'Access-Control-Allow-Methods': 'GET, PUT, POST, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, X-PIN',
+        'Access-Control-Max-Age': '86400',
+        Vary: 'Origin',
+      }
+    : { Vary: 'Origin' };
+}
+const json = (datos: unknown, status = 200, extra: Record<string, string> = {}) =>
+  new Response(JSON.stringify(datos), {
+    status,
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extra },
+  });
+
+async function pinCorrecto(req: Request, env: Env): Promise<boolean> {
+  const dado = req.headers.get('X-PIN') ?? '';
+  if (!env.PIN || !dado) return false;
+  const enc = new TextEncoder();
+  const [a, b] = await Promise.all([
+    crypto.subtle.digest('SHA-256', enc.encode(dado)),
+    crypto.subtle.digest('SHA-256', enc.encode(env.PIN)),
+  ]);
+  return crypto.subtle.timingSafeEqual(a, b);
+}
+
+/** Cuenta una consulta a Claude. Devuelve false si ya se llegó al límite del día. */
+async function contar(env: Env): Promise<{ ok: boolean; usadas: number; limite: number }> {
+  const limite = Number(env.LIMITE_DIARIO) || 40;
+  const clave = `uso:${hoy()}`;
+  const usadas = Number((await env.DATOS.get(clave)) ?? 0);
+  if (usadas >= limite) return { ok: false, usadas, limite };
+  await env.DATOS.put(clave, String(usadas + 1), { expirationTtl: 60 * 60 * 48 });
+  return { ok: true, usadas: usadas + 1, limite };
+}
+
+// ---------- Validación de lo que manda la página ----------
+const Punto = z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) });
+const LugarCercano = z.object({
+  nombre: z.string().max(120),
+  tipo: z.string().max(20),
+  minutos: z.number().max(600),
+  direccion: z.string().max(200).optional(),
+  nota: z.string().max(200).optional(),
+});
+const Contexto = z.object({
+  fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  hora: z.string().regex(/^\d{2}:\d{2}$/),
+  ubicacion: Punto.nullable(),
+  cercanos: z.array(LugarCercano).max(25).default([]),
+  avisos: z.array(z.string().max(300)).max(10).default([]),
+  sitios: z.array(z.object({ id: z.string().max(40), nombre: z.string().max(120) })).max(60).default([]),
+});
+const PedidoEditar = Contexto.extend({
+  modo: z.enum(['replanear', 'editar']),
+  instruccion: z.string().max(800).default(''),
+});
+const PedidoPregunta = Contexto.extend({ pregunta: z.string().min(2).max(800) });
+
+// ---------- Lo que devuelve Claude ----------
+const Estado = z.enum(['confirmado', 'plan', 'sugerencia', 'por-confirmar']);
+const BloqueNuevo = z.object({
+  hora: z.string().describe('HH:MM en 24 h, hora de California. Vacío si no tiene hora fija.'),
+  titulo: z.string(),
+  detalle: z.string().describe('Breve y práctico. Si es un lugar nuevo, por qué sirve con Diego.'),
+  sitio: z.string().nullable().describe('id de un sitio conocido si es ese lugar; null si es otro'),
+  direccion: z.string().nullable().describe('Dirección real si es un lugar que no tiene id de sitio; null si no aplica o no la sabes'),
+  estado: Estado.describe('Lo nuevo que propones va como «sugerencia»'),
+  dura: z.number().int().describe('Minutos que dura, aproximado'),
+  alternativa: z.boolean().describe('true si es una opción entre varias para el mismo hueco (no se hacen todas)'),
+  cambio: z.enum(['igual', 'movido', 'nuevo', 'editado']).describe('Qué le pasó respecto al plan actual'),
+});
+const Edicion = z.object({
+  resumen: z.string().describe('2 o 3 frases para la familia: qué cambia y por qué'),
+  dias: z.array(z.object({
+    fecha: z.string().describe('AAAA-MM-DD'),
+    bloques: z.array(BloqueNuevo).describe('La lista COMPLETA de ese día ya con los cambios, en orden'),
+  })).describe('Solo los días que cambian'),
+  quitados: z.array(z.object({ fecha: z.string(), titulo: z.string(), motivo: z.string() })),
+});
+
+const REGLAS = `Eres el asistente de una familia mexicana de viaje en el sur de California (28 dic 2026 – 4 ene 2027).
+Son 6: Isra, Carla, Diego (4 años), Ezequiel, Fernando y Guadalupe. Se hospedan en Chula Vista y se mueven en auto.
+Hablas en español de México, cálido y muy breve. Todas las horas son de California salvo que diga «hora CDMX».
+
+Reglas para cambiar el plan:
+- Solo los vuelos y el cruce por CBX son fijos: nunca los muevas, edites ni quites. Todo lo demás se puede mover, cambiar o quitar.
+- Devuelve cada día que cambie COMPLETO (también los bloques que se quedan igual), en orden por hora.
+- Usa los ids de sitio conocidos cuando sea el mismo lugar. Para un lugar nuevo da su dirección real; si no la sabes con seguridad, deja direccion en null y pon «dirección por confirmar» en el detalle.
+- Lo nuevo que propongas va con estado «sugerencia».
+- Considera la hora actual, dónde están, el tiempo de manejo real aproximado en el sur de California y el horario de cierre de cada lugar.
+- Si algo ya no alcanza, propone en su lugar algo cercano que sí quepa (prefiere los lugares cercanos que te manden) y, si vale la pena, sugiere pasarlo a otro día del viaje que tenga hueco.
+- Piensa en Diego: baños, comida y descanso, aunque no son obligatorios.
+- Baños: la familia SIEMPRE quiere saber dónde hay uno. En cada lugar nuevo o traslado largo menciona en el detalle el baño más cercano de la lista (tipo «bano») o di si el lugar tiene baño; en las respuestas a preguntas, nombra el baño más cercano cuando venga al caso. Si no sabes de uno, dilo, no lo inventes.
+- No inventes horarios ni precios: si no lo sabes, di «por confirmar».`;
+
+function contexto(c: z.infer<typeof Contexto>) {
+  const ubic = c.ubicacion ? `${c.ubicacion.lat.toFixed(4)}, ${c.ubicacion.lng.toFixed(4)}` : 'desconocida';
+  const cerca = c.cercanos.length
+    ? c.cercanos.map((l) => `- ${l.nombre} (${l.tipo}, ~${Math.round(l.minutos)} min)${l.nota ? `: ${l.nota}` : ''}`).join('\n')
+    : '- (sin lista)';
+  const avisos = c.avisos.length ? c.avisos.map((a) => `- ${a}`).join('\n') : '- (ninguno)';
+  const ids = c.sitios.length ? c.sitios.map((x) => `${x.id} = ${x.nombre}`).join('; ') : '(ninguno)';
+  return `Sitios conocidos (id = nombre): ${ids}\n\nDía que están viendo: ${c.fecha}. Hora actual en California: ${c.hora}. Ubicación del celular: ${ubic}.\n\nLugares cercanos de nuestra lista (tiempo aproximado):\n${cerca}\n\nAvisos que calculó la página:\n${avisos}`;
+}
+
+async function planVigente(env: Env, origen: string): Promise<unknown> {
+  const guardado = await env.DATOS.get('plan', 'json');
+  if (guardado) return guardado;
+  // Sin ediciones todavía: el plan publicado en GitHub Pages.
+  const r = await fetch(new URL('/california-2027/datos/plan.json', 'https://isramoralesv.github.io'));
+  if (r.ok) return r.json();
+  throw new Error(`No pude leer el plan (${origen})`);
+}
+
+function cliente(env: Env) {
+  return new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
+}
+
+async function editar(req: Request, env: Env) {
+  const pedido = PedidoEditar.parse(await req.json());
+  if (pedido.modo === 'editar' && pedido.instruccion.trim().length < 3) return json({ error: 'datos', mensaje: 'Escribe qué quieres cambiar.' }, 400);
+  const uso = await contar(env);
+  if (!uso.ok) return json({ error: 'limite', mensaje: `Ya se usaron las ${uso.limite} consultas de hoy. Mañana se reinicia.` }, 429);
+  const plan = await planVigente(env, req.headers.get('Origin') ?? '');
+  const tarea = pedido.modo === 'replanear'
+    ? `Reacomoda lo que queda del día ${pedido.fecha} desde la hora actual, según dónde están y lo que ya no alcanza. Lo que ya pasó déjalo igual.${pedido.instruccion ? ` Además: ${pedido.instruccion}` : ''}`
+    : `Lo que pide la familia: «${pedido.instruccion}». Aplícalo al plan (puede tocar otros días si hace falta) y acomoda horas y duraciones para que todo quepa.`;
+  const respuesta = await cliente(env).beta.messages.parse({
+    model: MODELO,
+    max_tokens: 16000,
+    betas: ['server-side-fallback-2026-07-01'],
+    fallbacks: 'default',
+    output_config: { effort: 'medium', format: betaZodOutputFormat(Edicion) },
+    system: [
+      { type: 'text', text: REGLAS },
+      // El plan completo cambia poco: va en caché para que cada consulta salga más barata.
+      { type: 'text', text: `Plan completo del viaje (JSON):\n${JSON.stringify(plan)}`, cache_control: { type: 'ephemeral' } },
+    ],
+    messages: [{ role: 'user', content: `${contexto(pedido)}\n\n${tarea}` }],
+  });
+  if (respuesta.stop_reason === 'refusal' || !respuesta.parsed_output) {
+    return json({ error: 'sin-respuesta', mensaje: 'Claude no pudo proponer un cambio esta vez. Intenta de nuevo.' }, 502);
+  }
+  return json({ ...respuesta.parsed_output, usadas: uso.usadas, limite: uso.limite });
+}
+
+async function preguntar(req: Request, env: Env) {
+  const pedido = PedidoPregunta.parse(await req.json());
+  const uso = await contar(env);
+  if (!uso.ok) return json({ error: 'limite', mensaje: `Ya se usaron las ${uso.limite} consultas de hoy. Mañana se reinicia.` }, 429);
+  const plan = await planVigente(env, req.headers.get('Origin') ?? '');
+  const respuesta = await cliente(env).beta.messages.create({
+    model: MODELO,
+    max_tokens: 16000,
+    betas: ['server-side-fallback-2026-07-01'],
+    fallbacks: 'default',
+    output_config: { effort: 'low' },
+    system: [
+      { type: 'text', text: `${REGLAS}\n\nContesta la pregunta en máximo 120 palabras, práctico, con nombres de lugares concretos cuando aplique.` },
+      { type: 'text', text: `Plan completo del viaje (JSON):\n${JSON.stringify(plan)}`, cache_control: { type: 'ephemeral' } },
+    ],
+    messages: [{ role: 'user', content: `${contexto(pedido)}\n\nPregunta: ${pedido.pregunta}` }],
+  });
+  if (respuesta.stop_reason === 'refusal') {
+    return json({ error: 'sin-respuesta', mensaje: 'Claude no pudo contestar esa pregunta.' }, 502);
+  }
+  const texto = respuesta.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('\n').trim();
+  return json({ respuesta: texto, usadas: uso.usadas, limite: uso.limite });
+}
+
+// Validación mínima del plan que guarda Isra: que no se rompa la página.
+const PlanGuardado = z
+  .object({
+    actualizado: z.string(),
+    casa: z.object({ nombre: z.string(), direccion: z.string() }).passthrough(),
+    antes: z.array(z.unknown()),
+    dias: z.array(z.object({ fecha: z.string(), titulo: z.string(), bloques: z.array(z.object({ titulo: z.string() }).passthrough()) }).passthrough()).min(1),
+    info: z.array(z.unknown()),
+  })
+  .passthrough();
+
+export default {
+  async fetch(req: Request, env: Env): Promise<Response> {
+    const cabeceras = cors(req, env);
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cabeceras });
+    const { pathname } = new URL(req.url);
+    try {
+      let r: Response;
+      if (pathname === '/plan' && req.method === 'GET') {
+        const plan = await env.DATOS.get('plan');
+        r = plan ? new Response(plan, { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } }) : json({ error: 'sin-plan' }, 404);
+      } else if (pathname === '/pin' && req.method === 'POST') {
+        r = (await pinCorrecto(req, env)) ? json({ ok: true }) : json({ error: 'pin' }, 401);
+      } else if (pathname === '/plan' && req.method === 'PUT') {
+        if (!(await pinCorrecto(req, env))) r = json({ error: 'pin' }, 401);
+        else {
+          const nuevo = PlanGuardado.parse(await req.json());
+          const anterior = await env.DATOS.get('plan');
+          if (anterior) await env.DATOS.put('plan:anterior', anterior);
+          nuevo.actualizado = new Date().toISOString();
+          await env.DATOS.put('plan', JSON.stringify(nuevo));
+          r = json({ ok: true, actualizado: nuevo.actualizado });
+        }
+      } else if (pathname === '/plan/deshacer' && req.method === 'POST') {
+        if (!(await pinCorrecto(req, env))) r = json({ error: 'pin' }, 401);
+        else {
+          const anterior = await env.DATOS.get('plan:anterior');
+          if (!anterior) r = json({ error: 'sin-anterior' }, 404);
+          else {
+            await env.DATOS.put('plan', anterior);
+            await env.DATOS.delete('plan:anterior');
+            r = json({ ok: true });
+          }
+        }
+      } else if (pathname === '/editar' && req.method === 'POST') {
+        r = await editar(req, env);
+      } else if (pathname === '/pregunta' && req.method === 'POST') {
+        r = await preguntar(req, env);
+      } else {
+        r = json({ error: 'no-existe' }, 404);
+      }
+      for (const [k, v] of Object.entries(cabeceras)) r.headers.set(k, v);
+      return r;
+    } catch (e) {
+      const esValidacion = e instanceof z.ZodError;
+      if (e instanceof Anthropic.RateLimitError) console.error('Claude: límite de la API', e.message);
+      else if (e instanceof Anthropic.AuthenticationError) console.error('Claude: llave inválida');
+      else if (e instanceof Anthropic.APIError) console.error(`Claude: error ${e.status}`, e.message);
+      else console.error(e);
+      return json(
+        { error: esValidacion ? 'datos' : 'interno', mensaje: esValidacion ? 'Datos inválidos.' : 'Algo falló. Intenta de nuevo en un momento.' },
+        esValidacion ? 400 : 500,
+        cabeceras,
+      );
+    }
+  },
+} satisfies ExportedHandler<Env>;

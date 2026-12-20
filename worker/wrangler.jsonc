@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Worker del viaje a California. Solo recursos con nombre california-2027* (acuerdo con Isra).
+  "name": "california-2027",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-15",
+  "compatibility_flags": ["nodejs_compat"],
+  // KV con el plan editado en vivo y el contador diario de Claude. El id se llena al crear el namespace.
+  "preview_urls": false,
+  "kv_namespaces": [{ "binding": "DATOS", "id": "e36cd071990040efb13851bc9e1b251c" }],
+  "vars": {
+    "LIMITE_DIARIO": "40",
+    "ORIGENES": "https://isramoralesv.github.io,http://127.0.0.1:8642"
+  },
+  "observability": { "enabled": true }
+}

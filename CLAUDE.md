@@ -68,6 +68,23 @@ Una web app limpia y fácil, más simple que los prototipos de `referencia/`:
 6. Isra quiere un coordinador al estilo de Helio (balloons_byclau) y Simón
    (nido): skill + hook + `docs/agents/`.
 
+7. **Plan inteligente** (20 dic): la página compara hora y ubicación con el plan,
+   recorre lo movible si van atrasados, marca lo que ya no alcanza y propone
+   algo cercano que sí quepa; lo pendiente se puede pasar a otro día.
+   Dos niveles **desde ya**: reglas en el celular (sin señal, gratis) +
+   botón «Replanear con Claude». **Isra acepta el cambio con PIN y todos lo
+   ven** (Worker + KV). **Solo vuelos y CBX son fijos**; todo lo demás se
+   puede mover (Isra no quiso fijar siesta, comida ni luz del día).
+
+8. **Mapa interactivo** por día (20 dic): paradas del plan numeradas, lugares
+   cercanos y la ubicación del celular (Leaflet + OpenStreetMap).
+9. **Desayunos en casa** (20 dic), salvo el 28 (la casa se entrega a las 3 PM).
+   **Súper cada ~3 días**: 28 dic en la noche, 31 dic temprano y 3 ene opcional.
+10. **Cena de Año Nuevo**: quieren cenar fuera si encuentran algo apto para
+    Diego; si no, en casa. Está en investigación.
+11. **Renta de auto**: Isra no encuentra en CBX; se investiga. Son 6 con silla
+    para Diego → minivan de 7 plazas.
+
 ### Prioridad por fechas
 El viaje empieza el 28 dic. Primera versión (plan por día + lista curada)
 lo antes posible; después Claude y la edición en vivo.
@@ -89,7 +106,10 @@ Viajan en dos reservaciones de Viva Aerobus.
 
 ## Hospedaje y cruce
 - Casa: **712 Colorado Avenue, Chula Vista, CA 91910**, del 28 dic al 4 ene.
-- Cruzan por **CBX** (Cross Border Xpress) ida y vuelta, boleto CBX Familiar.
+- Cruzan por **CBX** (Cross Border Xpress) ida y vuelta: **ya comprado** el
+  Family Round Trip Pack 6P (28 dic y 4 ene), con seguro médico Panamerican del
+  28 dic al 4 ene. Número de boleto y de orden en `privado/reservaciones.md`;
+  el QR y el voucher están en el correo de Isra. CBX abre 24 h.
 - El 4 de enero, estar en CBX como a las 4:00 PM.
 - Renta de auto: por confirmar (dónde y a qué hora).
 
@@ -126,8 +146,8 @@ Coronado, Old Town, Balboa Park, Birch Aquarium, Oceanside.
 
 ## Eventos de temporada en sus fechas
 - **28 dic:** desfile de globos del Holiday Bowl en el malecón del centro. Un
-  listado oficial dice 8:00 AM, pero parece ser la carrera de 5 km; en años
-  anteriores el desfile empezaba a las 10 AM. Confirmar en holidaybowl.com.
+  Confirmado en holidaybowl.com: **desfile 8:00 AM** (carrera de 5 km 7:45 AM),
+  calles cerradas 6:30–11:45 AM. Choca con la llegada (CBX ~7 AM).
   Poco estacionamiento: mejor transporte público o de aplicación.
   Partido del Holiday Bowl a las 2:00 PM.
 - **27 dic – 3 ene:** Sesame Place San Diego abierto con "A Very Furry Christmas".

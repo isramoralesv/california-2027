@@ -1,0 +1,187 @@
+{
+  "tij": {
+    "nombre": "Aeropuerto Internacional de Tijuana (TIJ)",
+    "direccion": "Mesa de Otay, Tijuana, B.C., México",
+    "lat": 32.54236,
+    "lng": -116.97017,
+    "horario": null,
+    "nota": "Llegada 6:38 a.m. Sigan letreros a CBX; tengan a la mano los pases de abordar.",
+    "fuente": "https://www.openstreetmap.org/relation/6714045",
+    "verificado": "2026-12-20"
+  },
+  "cbx": {
+    "nombre": "Cross Border Xpress (lado EE. UU.)",
+    "direccion": "2745 Otay Pacific Dr, San Diego, CA 92154",
+    "lat": 32.54818,
+    "lng": -116.97363,
+    "horario": "Abierto las 24 horas, todos los días",
+    "nota": "Boleto familiar (4–6 personas) solo en mostradores CBX. 4 ene: llegar ~4 p.m.",
+    "fuente": "https://www.crossborderxpress.com/en/tickets",
+    "verificado": "2026-12-20"
+  },
+  "bayfront-cv": {
+    "nombre": "Harbor Park (antes Bayside Park), Chula Vista",
+    "direccion": "999 Bayside Pkwy, Chula Vista, CA 91910",
+    "lat": 32.62772,
+    "lng": -117.10699,
+    "horario": "Todos los días 6:00 a.m. – 10:30 p.m.",
+    "nota": "Juegos náuticos nuevos (oct 2026), baños y estacionamiento gratis. Zona sur en obra.",
+    "fuente": "https://www.portofsandiego.org/where-to-go/chula-vista/chula-vista-bayside-park",
+    "verificado": "2026-12-20"
+  },
+  "holiday-bowl-desfile": {
+    "nombre": "Desfile del Holiday Bowl – verlo en Waterfront Park",
+    "direccion": "1600 Pacific Hwy, San Diego, CA 92101 (N. Harbor Dr)",
+    "lat": 32.72217,
+    "lng": -117.17209,
+    "horario": "Lun 28 dic 2026, 8:00 a.m. (carrera 5 km 7:45 a.m.); calles cerradas 6:30–11:45 a.m.",
+    "nota": "Parque con juegos y fuente sobre la ruta. Llegar temprano; mejor trolebús o app.",
+    "fuente": "https://holidaybowl.com/holiday-bowl-parade/",
+    "verificado": "2026-12-20"
+  },
+  "las-americas": {
+    "nombre": "Las Americas Premium Outlets",
+    "direccion": "4211 Camino de la Plaza, San Diego, CA 92173",
+    "lat": 32.54396,
+    "lng": -117.0411,
+    "horario": "Todos los días 10:00 a.m. – 8:00 p.m. (fiestas por confirmar)",
+    "nota": "Área de juegos y comida rápida. No hay Nordstrom Rack; el más cercano: Plaza Bonita.",
+    "fuente": "https://www.premiumoutlets.com/outlet/las-americas",
+    "verificado": "2026-12-20",
+    "cierra": "20:00"
+  },
+  "coronado": {
+    "nombre": "Central Beach, Coronado (junto al Hotel del Coronado)",
+    "direccion": "Ocean Blvd, Coronado, CA 92118",
+    "lat": 32.68422,
+    "lng": -117.18698,
+    "horario": null,
+    "nota": "Arena amplia y baños públicos en Ocean Blvd. Llevar suéter para el atardecer.",
+    "fuente": "https://www.openstreetmap.org/node/358845839",
+    "verificado": "2026-12-20"
+  },
+  "julian-mina": {
+    "nombre": "Eagle and High Peak Mine (Eagle Mining Co.)",
+    "direccion": "2320 C St, Julian, CA 92036",
+    "lat": 33.08107,
+    "lng": -116.59721,
+    "horario": null,
+    "nota": "Recorrido ~1 h con lavado de oro. ~$10 adulto; horario por confirmar: 760-765-0036.",
+    "fuente": "https://www.openstreetmap.org/node/369172274",
+    "verificado": "2026-12-20"
+  },
+  "julian-pay": {
+    "nombre": "Julian Pie Company",
+    "direccion": "2225 Main St, Julian, CA 92036",
+    "lat": 33.07885,
+    "lng": -116.6032,
+    "horario": "Todos los días 9:00 a.m. – 5:00 p.m. (fiestas por confirmar)",
+    "nota": "Pay de manzana para llevar o comer ahí. Baños públicos a una cuadra.",
+    "fuente": "https://visitjulian.com/wp-content/uploads/2026/03/Dining-Bakeries-01-26.pdf",
+    "verificado": "2026-12-20"
+  },
+  "sesame": {
+    "nombre": "Sesame Place San Diego",
+    "direccion": "2052 Entertainment Circle, Chula Vista, CA 91911",
+    "lat": 32.58743,
+    "lng": -117.01183,
+    "horario": null,
+    "nota": "Navidad «Very Furry» hasta 3 ene. Horario del 31 dic por confirmar. Baños con cambiador.",
+    "fuente": "https://sesameplace.com/san-diego/park-info",
+    "verificado": "2026-12-20"
+  },
+  "la-jolla-focas": {
+    "nombre": "Children's Pool, La Jolla (focas)",
+    "direccion": "850 Coast Blvd, La Jolla, CA 92037",
+    "lat": 32.84755,
+    "lng": -117.2786,
+    "horario": null,
+    "nota": "Playa cerrada 15 dic–15 may por crías; se ven desde el malecón. Baños junto.",
+    "fuente": "https://documents.coastal.ca.gov/reports/2019/6/Th21a&Th21b/Th21a&Th21b-6-2019-report.pdf",
+    "verificado": "2026-12-20"
+  },
+  "griffith": {
+    "nombre": "Observatorio Griffith",
+    "direccion": "2800 E Observatory Rd, Los Angeles, CA 90027",
+    "lat": 34.11822,
+    "lng": -118.30029,
+    "horario": "Sáb y dom 10:00 a.m. – 10:00 p.m.; mar–vie 12–10 p.m.; lunes cerrado",
+    "nota": "Entrada gratis. Estacionamiento de pago (solo tarjeta) y se llena; opción DASH.",
+    "fuente": "https://griffithobservatory.lacity.gov/visit/",
+    "verificado": "2026-12-20",
+    "cierra": "22:00"
+  },
+  "paseo-fama": {
+    "nombre": "Paseo de la Fama – TCL Chinese Theatre",
+    "direccion": "6925 Hollywood Blvd, Los Angeles, CA 90028",
+    "lat": 34.10207,
+    "lng": -118.34095,
+    "horario": null,
+    "nota": "Huellas de estrellas en el patio. Mucha gente: Diego de la mano. Plaza Ovation al lado.",
+    "fuente": "https://www.openstreetmap.org/way/424105908",
+    "verificado": "2026-12-20"
+  },
+  "santa-monica": {
+    "nombre": "Muelle de Santa Monica",
+    "direccion": "200 Santa Monica Pier, Santa Monica, CA 90401",
+    "lat": 34.0089,
+    "lng": -118.4974,
+    "horario": "Todos los días 6:00 a.m. – 10:00 p.m.",
+    "nota": "Baños gratis en el muelle y juegos en la arena. Estacionar en lotes del centro.",
+    "fuente": "https://www.santamonicapier.org/faqs",
+    "verificado": "2026-12-20"
+  },
+  "floatfest": {
+    "nombre": "Floatfest 2027 (carros del Desfile de las Rosas)",
+    "direccion": "Sierra Madre Blvd y Washington Blvd (junto a Victory Park), Pasadena, CA",
+    "lat": 34.16035,
+    "lng": -118.0963,
+    "horario": "1 ene 1:30–5 p.m.; 2 ene 9 a.m.–5 p.m.; 3 ene 9 a.m.–4 p.m. (última entrada 1 h antes)",
+    "nota": "Adulto $26.50, ≤5 años gratis; solo en línea (sharpseating.com). Bolsa transparente.",
+    "fuente": "https://www.visitpasadena.com/events/annual-events/floatfest/",
+    "verificado": "2026-12-20",
+    "cierra": "17:00"
+  },
+  "capistrano": {
+    "nombre": "Misión San Juan Capistrano",
+    "direccion": "26801 Old Mission Rd, San Juan Capistrano, CA 92675",
+    "lat": 33.5035,
+    "lng": -117.66292,
+    "horario": "Mar–dom 9:00 a.m. – 5:00 p.m.; lunes cerrado; 31 dic cierra 3 p.m.",
+    "nota": "Adulto $19, 5–17 años $11; Diego (4) por confirmar. Dom 3 ene abre normal.",
+    "fuente": "https://www.missionsjc.com/",
+    "verificado": "2026-12-20",
+    "cierra": "17:00"
+  },
+  "laguna": {
+    "nombre": "Main Beach Park / Heisler Park, Laguna Beach",
+    "direccion": "Pacific Coast Hwy y Broadway St, Laguna Beach, CA 92651",
+    "lat": 33.54203,
+    "lng": -117.78453,
+    "horario": null,
+    "nota": "Juegos y baños junto a la arena; Heisler Park caminando al norte por el malecón.",
+    "fuente": "https://www.openstreetmap.org/relation/7099358",
+    "verificado": "2026-12-20"
+  },
+  "nordstrom-mv": {
+    "nombre": "Nordstrom Rack Mission Valley",
+    "direccion": "1640 Camino Del Rio N, San Diego, CA 92108",
+    "lat": 32.76939,
+    "lng": -117.14794,
+    "horario": "Lun–sáb 10 a.m. – 9 p.m.; dom 11 a.m. – 8 p.m.; 31 dic y 1 ene 10 a.m. – 9 p.m.",
+    "nota": "Abre el 1 de enero. Hay otro más cerca de la casa: Plaza Bonita, National City.",
+    "fuente": "https://stores.nordstromrack.com/us/ca/san-diego/1640-camino-del-rio-n",
+    "verificado": "2026-12-20",
+    "cierra": "21:00"
+  },
+  "carlsbad-outlets": {
+    "nombre": "Carlsbad Premium Outlets",
+    "direccion": "5620 Paseo Del Norte, Carlsbad, CA 92008",
+    "lat": 33.1268,
+    "lng": -117.32158,
+    "horario": null,
+    "nota": "Horario de fiestas por confirmar. Requiere I-94 (más de 25 millas de la frontera).",
+    "fuente": "https://www.premiumoutlets.com/outlet/carlsbad",
+    "verificado": "2026-12-20"
+  }
+}

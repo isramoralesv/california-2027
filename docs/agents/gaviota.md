@@ -116,4 +116,5 @@ Al cerrar, una fila en la bitácora de cada especialista que participó y en la 
 ## Bitácora (la más reciente arriba)
 | Fecha | Qué | Lección |
 |---|---|---|
+| 2026-12-20 | 1.ª versión local: página, motor inteligente, Worker con Claude, mapa en ☰, plan como sugerencias. | Correr investigaciones en paralelo mientras se construye; no correr PUT y pruebas a la vez. |
 | 2026-12-20 | Nace Gaviota con dos especialistas (Plan y lugares, Desarrollo). | Isra quiere el mismo patrón que Helio y Simón. |

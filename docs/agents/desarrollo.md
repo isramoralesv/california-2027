@@ -34,4 +34,5 @@
 ## Bitácora
 | Fecha | Qué | Lección |
 |---|---|---|
+| 2026-12-20 | Página estática, motor.js con pruebas, Worker /editar /pregunta /plan, mapa Leaflet, service worker. | Una clase CSS repetida (.marca) rompió la cabecera; el SW debe revalidar también el HTML. |
 | 2026-12-20 | Creado con la arquitectura propuesta. | — |

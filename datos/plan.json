@@ -1,0 +1,670 @@
+{
+  "actualizado": "2026-12-20",
+  "casa": {
+    "nombre": "La casa",
+    "direccion": "712 Colorado Avenue, Chula Vista, CA 91910"
+  },
+  "antes": [
+    {
+      "id": "i94",
+      "titulo": "I-94 de los 6",
+      "detalle": "En línea desde el 21 de diciembre en i94.cbp.dhs.gov o en la app CBP One. 30 USD por persona, se paga al momento. Guardar el comprobante. Es necesario para ir a más de 25 millas de la frontera (Julian, Los Ángeles, Capistrano, Laguna).",
+      "enlace": "https://i94.cbp.dhs.gov"
+    },
+    {
+      "id": "checkin",
+      "titulo": "Check-in del vuelo de ida",
+      "detalle": "En línea desde el 21 de diciembre (7 días antes). Se incluye 1 artículo personal y 15 kg documentados.",
+      "enlace": "https://www.vivaaerobus.com"
+    },
+    {
+      "id": "silla",
+      "titulo": "Silla de auto para Diego",
+      "detalle": "Es obligatoria en California a su edad. Se puede rentar con el auto (~13 USD por día) o comprar en Walmart (~50 USD) y traerla de regreso."
+    },
+    {
+      "id": "auto",
+      "titulo": "Reservar la minivan (7 u 8 plazas)",
+      "detalle": "En CBX: Avis confirma minivanes; cotizar también Budget, Hertz y Sixt. Recoger el 28 dic como a las 8 a. m. y entregar el 4 ene a las 2:30 p. m. en la misma sucursal. Conviene reservar ya, con cancelación gratis. Para recoger: licencia física, pasaporte o visa, tarjeta de crédito del conductor principal y tener 25 años o más.",
+      "enlace": "https://www.avis.com/en/locations/us/ca/san-diego/oy1"
+    },
+    {
+      "id": "seguro-auto",
+      "titulo": "Seguro del auto rentado",
+      "detalle": "El seguro de auto mexicano normalmente no cubre en EE. UU. Revisar si la tarjeta cubre daños al auto rentado; si no, contratarlo con la rentadora. En el GPS, «evitar peajes» (SR-125 y SR-73 son de cuota)."
+    },
+    {
+      "id": "cbx",
+      "titulo": "Boleto CBX ida y vuelta (los 6)",
+      "detalle": "Ya comprado: paquete familiar redondo para 6, cruce el 28 dic y regreso el 4 ene (temporada alta). El boleto con su código QR está en el correo de Isra; conviene tenerlo también descargado en el celular. Para cruzar se muestra: boleto CBX + pase de abordar + pasaportes/visas + I-94. Guardar el boleto para el regreso.",
+      "listo": true
+    },
+    {
+      "id": "seguro-medico",
+      "titulo": "Seguro médico de viaje (Panamerican)",
+      "detalle": "Ya comprado con los boletos de CBX, del 28 dic al 4 ene. El voucher, con el teléfono de asistencia y a quiénes cubre, está en el correo de Isra: descargarlo antes de salir y revisar que cubra a los 6.",
+      "listo": true
+    },
+    {
+      "id": "documentos",
+      "titulo": "Pasaportes y visas de los 6",
+      "detalle": "Vigentes y a la mano para CBX."
+    },
+    {
+      "id": "abrigo",
+      "titulo": "Ropa abrigadora",
+      "detalle": "Para Julian (montaña, hace frío) y las noches en la playa."
+    }
+  ],
+  "dias": [
+    {
+      "fecha": "2026-12-28",
+      "titulo": "Llegada a California",
+      "resumen": "Vuelo temprano, cruce por CBX, desayuno, paseo tranquilo y siesta en la casa.",
+      "zonas": [
+        "chula-vista",
+        "las-americas"
+      ],
+      "llevar": [
+        "Pasaportes y visas",
+        "Boletos CBX",
+        "Comprobante I-94",
+        "Snacks para Diego",
+        "Bolsas para el súper"
+      ],
+      "bloques": [
+        {
+          "hora": "05:00",
+          "zona_hora": "hora CDMX",
+          "titulo": "Vuelo VB 1232 · CDMX → Tijuana",
+          "detalle": "AICM Terminal 1, mostradores en la puerta 5. Llega a las 6:38 a. m. hora de Tijuana (3 h 38 min).",
+          "estado": "confirmado",
+          "dura": 220,
+          "fijo": true
+        },
+        {
+          "hora": "07:00",
+          "titulo": "Cruce por CBX",
+          "detalle": "Boleto CBX ida y vuelta ya comprado (paquete familiar 6). Tener a la mano: boleto con QR (correo de Isra), pase de abordar, pasaportes/visas y el I-94. Guardar el boleto: sirve para el regreso. El puente sale directo de la terminal de Tijuana.",
+          "sitio": "cbx",
+          "estado": "confirmado",
+          "dura": 30,
+          "fijo": true
+        },
+        {
+          "hora": "07:30",
+          "titulo": "Recoger el auto",
+          "detalle": "Hay rentadoras dentro de CBX, en la terminal de llegadas del lado de EE. UU.: Avis, Budget, Hertz y Sixt (abren desde las 6 a. m.). Falta reservar la minivan de 7 plazas. La silla de Diego va desde aquí.",
+          "estado": "por-confirmar",
+          "dura": 30,
+          "sitio": "cbx"
+        },
+        {
+          "hora": "08:30",
+          "titulo": "Desayuno",
+          "detalle": "Fuera: la casa se entrega hasta las 3 p. m. Abajo están las sugerencias según dónde estén.",
+          "estado": "plan",
+          "dura": 60
+        },
+        {
+          "hora": "10:00",
+          "titulo": "Bayfront de Chula Vista",
+          "detalle": "Paseo junto a la bahía, juegos y baños. Plan tranquilo después de madrugar.",
+          "sitio": "bayfront-cv",
+          "estado": "sugerencia",
+          "dura": 120
+        },
+        {
+          "hora": "08:00",
+          "titulo": "O bien: desfile de globos del Holiday Bowl",
+          "detalle": "Es a las 8:00 a. m. (la carrera de 5 km a las 7:45) y cierran N. Harbor Dr y Pacific Hwy de 6:30 a 11:45. Como cruzan CBX a las 7, llegarían a media ruta: difícil. Si van, mejor en transporte de aplicación.",
+          "sitio": "holiday-bowl-desfile",
+          "estado": "sugerencia",
+          "dura": 120,
+          "alternativa": true
+        },
+        {
+          "hora": "15:00",
+          "titulo": "Entrada a la casa y siesta",
+          "detalle": "Hora aproximada de entrada.",
+          "sitio": "casa",
+          "estado": "plan",
+          "dura": 150
+        },
+        {
+          "hora": "17:30",
+          "titulo": "Súper: compras para 3 días",
+          "detalle": "Desayunos, snacks de Diego, agua y lo básico. Ver «Súper y farmacia» en los lugares de abajo.",
+          "estado": "sugerencia",
+          "dura": 60
+        },
+        {
+          "hora": "19:00",
+          "titulo": "Tacos cerca de la casa",
+          "detalle": "Cena ligera y a dormir temprano.",
+          "estado": "sugerencia",
+          "dura": 60
+        }
+      ]
+    },
+    {
+      "fecha": "2026-12-29",
+      "titulo": "Día de compras",
+      "resumen": "Outlets desde que abren y, si hay energía, atardecer en Coronado.",
+      "zonas": [
+        "las-americas",
+        "coronado",
+        "chula-vista"
+      ],
+      "llevar": [
+        "Bolsas para las compras",
+        "Suéter para el atardecer"
+      ],
+      "bloques": [
+        {
+          "hora": "08:30",
+          "titulo": "Desayuno en casa",
+          "detalle": "",
+          "estado": "sugerencia",
+          "dura": 60,
+          "sitio": "casa"
+        },
+        {
+          "hora": "10:00",
+          "titulo": "Las Americas Premium Outlets",
+          "detalle": "De 10 a. m. a 8 p. m. Más de 150 tiendas y área de juegos. 15 min de la casa, sin necesidad de I-94. Ojo: Nordstrom Rack no está aquí.",
+          "sitio": "las-americas",
+          "estado": "sugerencia",
+          "dura": 180
+        },
+        {
+          "hora": "13:00",
+          "titulo": "Comida en los outlets",
+          "detalle": "Ver sugerencias abajo.",
+          "estado": "sugerencia",
+          "dura": 60
+        },
+        {
+          "hora": "15:00",
+          "titulo": "Siesta en la casa",
+          "detalle": "",
+          "sitio": "casa",
+          "estado": "sugerencia",
+          "dura": 90
+        },
+        {
+          "hora": "16:30",
+          "titulo": "Atardecer en Coronado",
+          "detalle": "El sol se mete como a las 4:50 p. m. Playa amplia junto al Hotel del Coronado.",
+          "sitio": "coronado",
+          "estado": "sugerencia",
+          "dura": 60
+        },
+        {
+          "hora": "",
+          "titulo": "Alternativa: Nordstrom Rack Mission Valley",
+          "detalle": "Nordstrom Rack confirmado, junto a Fashion Valley. 20 min de la casa.",
+          "sitio": "nordstrom-mv",
+          "estado": "sugerencia",
+          "dura": 120,
+          "alternativa": true
+        },
+        {
+          "hora": "",
+          "titulo": "Alternativa: Nordstrom Rack Plaza Bonita",
+          "detalle": "El Nordstrom Rack más cercano, a 10 min de la casa, dentro de Westfield Plaza Bonita.",
+          "direccion": "3010 Plaza Bonita Rd, National City, CA 91950",
+          "estado": "sugerencia",
+          "dura": 90,
+          "alternativa": true
+        }
+      ]
+    },
+    {
+      "fecha": "2026-12-30",
+      "titulo": "Julian, pueblito en la montaña",
+      "resumen": "Mina antigua, pay de manzana y regreso antes de que oscurezca.",
+      "zonas": [
+        "julian"
+      ],
+      "llevar": [
+        "Ropa abrigadora",
+        "Comprobante I-94",
+        "Agua y snacks para el camino"
+      ],
+      "bloques": [
+        {
+          "hora": "07:30",
+          "titulo": "Desayuno en casa",
+          "detalle": "Temprano, para salir a las 8:30.",
+          "estado": "sugerencia",
+          "dura": 45,
+          "sitio": "casa"
+        },
+        {
+          "hora": "08:30",
+          "titulo": "Salir hacia Julian",
+          "detalle": "Como 1 h 20 min de camino por carretera de montaña.",
+          "estado": "sugerencia",
+          "dura": 80,
+          "traslado": true
+        },
+        {
+          "hora": "10:00",
+          "titulo": "Mina antigua",
+          "detalle": "Recorrido por una mina de oro de la época de la fiebre del oro.",
+          "sitio": "julian-mina",
+          "estado": "sugerencia",
+          "dura": 90
+        },
+        {
+          "hora": "12:30",
+          "titulo": "Comida y pay de manzana",
+          "detalle": "Julian es famoso por su pay de manzana.",
+          "sitio": "julian-pay",
+          "estado": "sugerencia",
+          "dura": 90
+        },
+        {
+          "hora": "15:00",
+          "titulo": "Bajar de la montaña",
+          "detalle": "Salir antes de que oscurezca (como a las 4:50 p. m.). Curvas y posible hielo.",
+          "estado": "sugerencia",
+          "dura": 80,
+          "traslado": true
+        }
+      ]
+    },
+    {
+      "fecha": "2026-12-31",
+      "titulo": "Sesame Place y Año Nuevo",
+      "resumen": "Súper temprano, día de Diego en Sesame Place y cena de Año Nuevo (fuera o en casa, por confirmar).",
+      "zonas": [
+        "sesame",
+        "chula-vista"
+      ],
+      "llevar": [
+        "Boletos de Sesame Place",
+        "Cambio de ropa para Diego",
+        "Bloqueador"
+      ],
+      "bloques": [
+        {
+          "hora": "07:45",
+          "titulo": "Desayuno en casa",
+          "detalle": "",
+          "estado": "sugerencia",
+          "dura": 40,
+          "sitio": "casa"
+        },
+        {
+          "hora": "08:30",
+          "titulo": "Súper: compras para Año Nuevo y el 1 de enero",
+          "detalle": "Temprano: el 31 en la tarde los súper se llenan y el 1 de enero muchos abren tarde. Dejar las compras en la casa antes de Sesame Place. Ver «Súper y farmacia» en los lugares de abajo.",
+          "estado": "sugerencia",
+          "dura": 45
+        },
+        {
+          "hora": "10:00",
+          "titulo": "Sesame Place San Diego",
+          "detalle": "A 10 min de la casa. Temporada «A Very Furry Christmas». Horario del día por confirmar.",
+          "sitio": "sesame",
+          "estado": "sugerencia",
+          "dura": 270
+        },
+        {
+          "hora": "15:00",
+          "titulo": "Siesta en la casa",
+          "detalle": "Para aguantar hasta la medianoche.",
+          "sitio": "casa",
+          "estado": "sugerencia",
+          "dura": 120
+        },
+        {
+          "hora": "18:00",
+          "titulo": "Año Nuevo: fiesta familiar en el Living Coast",
+          "detalle": "«Color Me Wild in 2027», de 6 a 9 p. m., a 10 min de la casa. En años pasados costó 25–30 USD por persona; precio de 2026 por confirmar. Comprar boleto antes.",
+          "direccion": "1000 Gunpowder Point Dr, Chula Vista, CA 91910",
+          "estado": "sugerencia",
+          "dura": 180,
+          "alternativa": true
+        },
+        {
+          "hora": "18:30",
+          "titulo": "Año Nuevo: cena en el Gaylord Pacific + ice!",
+          "detalle": "Cena en Old Hickory Steakhouse (reservar mesa para 6) y la exhibición de hielo ice! de Charlie Brown (34–44 USD por persona, solo en línea).",
+          "direccion": "1000 H St, Chula Vista, CA 91910",
+          "estado": "sugerencia",
+          "dura": 180,
+          "alternativa": true
+        },
+        {
+          "hora": "19:00",
+          "titulo": "Año Nuevo: cena temprana y fuegos de SeaWorld",
+          "detalle": "Cenar algo casual y ver gratis los fuegos de las 9 p. m. desde Mariner's Point o Crown Point, en Mission Bay. Llevar chamarras.",
+          "direccion": "Mariner's Point, Mission Bay, San Diego, CA 92109",
+          "estado": "sugerencia",
+          "dura": 150,
+          "alternativa": true
+        },
+        {
+          "hora": "20:00",
+          "titulo": "Año Nuevo: cena en casa",
+          "detalle": "Con lo del súper de la mañana.",
+          "sitio": "casa",
+          "estado": "sugerencia",
+          "dura": 180,
+          "alternativa": true
+        }
+      ]
+    },
+    {
+      "fecha": "2027-01-01",
+      "titulo": "Año Nuevo tranquilo",
+      "resumen": "Mañana libre para descansar y focas en La Jolla en la tarde.",
+      "zonas": [
+        "la-jolla",
+        "chula-vista"
+      ],
+      "llevar": [
+        "Suéter",
+        "Bloqueador"
+      ],
+      "bloques": [
+        {
+          "hora": "08:00",
+          "titulo": "Desfile de las Rosas (por TV)",
+          "detalle": "De 8 a 10 a. m. desde Pasadena. Muchos lugares cierran o abren tarde el 1 de enero.",
+          "estado": "sugerencia",
+          "dura": 120
+        },
+        {
+          "hora": "09:00",
+          "titulo": "Desayuno en casa",
+          "detalle": "Con calma, después de la desvelada.",
+          "estado": "sugerencia",
+          "dura": 60,
+          "sitio": "casa"
+        },
+        {
+          "hora": "10:00",
+          "titulo": "Mañana libre",
+          "detalle": "Descanso en la casa.",
+          "sitio": "casa",
+          "estado": "sugerencia",
+          "dura": 240
+        },
+        {
+          "hora": "15:00",
+          "titulo": "Focas en La Jolla",
+          "detalle": "La playa del Children's Pool está cerrada por las crías (15 dic–15 may): las focas se ven desde el malecón y la banqueta. No acercarse.",
+          "sitio": "la-jolla-focas",
+          "estado": "sugerencia",
+          "dura": 90
+        }
+      ]
+    },
+    {
+      "fecha": "2027-01-02",
+      "titulo": "Los Ángeles",
+      "resumen": "Día largo: Observatorio Griffith, Paseo de la Fama y muelle de Santa Monica.",
+      "zonas": [
+        "ruta-i5",
+        "la-griffith",
+        "la-hollywood",
+        "la-santa-monica"
+      ],
+      "llevar": [
+        "Comprobante I-94",
+        "Almohada para Diego en el auto",
+        "Snacks y agua",
+        "Suéter"
+      ],
+      "bloques": [
+        {
+          "hora": "06:45",
+          "titulo": "Desayuno rápido en casa o para llevar",
+          "detalle": "Salen a las 6:30.",
+          "estado": "sugerencia",
+          "dura": 25,
+          "sitio": "casa"
+        },
+        {
+          "hora": "07:15",
+          "titulo": "Salir hacia Los Ángeles",
+          "detalle": "Como 2 h 15 min sin tráfico. Una parada con baños en el camino. El Observatorio abre a las 10.",
+          "estado": "sugerencia",
+          "dura": 135,
+          "traslado": true
+        },
+        {
+          "hora": "10:00",
+          "titulo": "Observatorio Griffith",
+          "detalle": "El edificio abre a las 10 a. m. el sábado (entrada gratis). El estacionamiento de arriba se paga solo con tarjeta; alternativa: dejar el auto en el Greek Theatre y subir en el DASH (50 centavos).",
+          "sitio": "griffith",
+          "estado": "sugerencia",
+          "dura": 120
+        },
+        {
+          "hora": "12:15",
+          "titulo": "Paseo de la Fama",
+          "detalle": "Estrellas y huellas frente al TCL Chinese Theatre.",
+          "sitio": "paseo-fama",
+          "estado": "sugerencia",
+          "dura": 90
+        },
+        {
+          "hora": "13:45",
+          "titulo": "Comida",
+          "detalle": "Ver sugerencias abajo.",
+          "estado": "sugerencia",
+          "dura": 60
+        },
+        {
+          "hora": "15:00",
+          "titulo": "Muelle de Santa Monica",
+          "detalle": "Rueda de la fortuna, juegos y playa. Diego puede dormir en el camino.",
+          "sitio": "santa-monica",
+          "estado": "sugerencia",
+          "dura": 120
+        },
+        {
+          "hora": "",
+          "titulo": "Opcional: Floatfest en Pasadena",
+          "detalle": "Los carros del Desfile de las Rosas de cerca, junto a Victory Park. El sábado 2 abre de 9 a. m. a 5 p. m. 26.50 USD por adulto, gratis para Diego; boletos solo en línea en sharpseating.com. Solo bolsas transparentes. Son como 2.5 millas a pie.",
+          "sitio": "floatfest",
+          "estado": "sugerencia",
+          "dura": 120,
+          "alternativa": true
+        },
+        {
+          "hora": "17:00",
+          "titulo": "Regreso a la casa",
+          "detalle": "Llegada aproximada a las 7 p. m., según el tráfico.",
+          "sitio": "casa",
+          "estado": "sugerencia",
+          "dura": 15,
+          "traslado": true
+        }
+      ]
+    },
+    {
+      "fecha": "2027-01-03",
+      "titulo": "Capistrano y Laguna Beach",
+      "resumen": "Misión antigua, playa bonita y empacar en la tarde.",
+      "zonas": [
+        "capistrano",
+        "laguna",
+        "ruta-i5"
+      ],
+      "llevar": [
+        "Comprobante I-94",
+        "Bloqueador",
+        "Toalla"
+      ],
+      "bloques": [
+        {
+          "hora": "08:00",
+          "titulo": "Desayuno en casa",
+          "detalle": "",
+          "estado": "sugerencia",
+          "dura": 60,
+          "sitio": "casa"
+        },
+        {
+          "hora": "09:00",
+          "titulo": "Salir hacia San Juan Capistrano",
+          "detalle": "Como 1 h 15 min.",
+          "estado": "sugerencia",
+          "dura": 75,
+          "traslado": true
+        },
+        {
+          "hora": "10:15",
+          "titulo": "Misión de San Juan Capistrano",
+          "detalle": "Jardines, fuentes y ruinas de la iglesia de piedra. Domingo de 9 a. m. a 5 p. m. 19 USD por adulto; la tarifa de Diego está por confirmar. Las luces navideñas terminan el 30 dic.",
+          "sitio": "capistrano",
+          "estado": "sugerencia",
+          "dura": 120
+        },
+        {
+          "hora": "12:30",
+          "titulo": "Comida",
+          "detalle": "Ver sugerencias abajo.",
+          "estado": "sugerencia",
+          "dura": 60
+        },
+        {
+          "hora": "14:00",
+          "titulo": "Laguna Beach",
+          "detalle": "Playa principal y jardín con vista al mar.",
+          "sitio": "laguna",
+          "estado": "sugerencia",
+          "dura": 120
+        },
+        {
+          "hora": "16:30",
+          "titulo": "Regreso y empacar",
+          "detalle": "Como 1 h 20 min de camino. Al llegar, dejar listas las maletas para mañana.",
+          "sitio": "casa",
+          "estado": "sugerencia",
+          "dura": 90,
+          "traslado": true
+        },
+        {
+          "hora": "18:15",
+          "titulo": "Súper rápido (opcional)",
+          "detalle": "Solo lo del desayuno de mañana. Ver «Súper y farmacia» en los lugares de abajo.",
+          "estado": "sugerencia",
+          "dura": 30
+        }
+      ]
+    },
+    {
+      "fecha": "2027-01-04",
+      "titulo": "Regreso a casa",
+      "resumen": "Últimas compras, entregar el auto, CBX y vuelo de regreso.",
+      "zonas": [
+        "las-americas",
+        "chula-vista"
+      ],
+      "llevar": [
+        "Pasaportes y visas",
+        "Boletos CBX",
+        "Revisar que no se quede nada en la casa"
+      ],
+      "bloques": [
+        {
+          "hora": "08:00",
+          "titulo": "Desayuno en casa y últimos detalles",
+          "detalle": "",
+          "estado": "sugerencia",
+          "dura": 60,
+          "sitio": "casa"
+        },
+        {
+          "hora": "10:00",
+          "titulo": "Salida de la casa",
+          "detalle": "Hora de salida por confirmar.",
+          "sitio": "casa",
+          "estado": "por-confirmar",
+          "dura": 15
+        },
+        {
+          "hora": "10:00",
+          "titulo": "Últimas compras en Las Americas",
+          "detalle": "De 10 a. m. a 2 p. m.",
+          "sitio": "las-americas",
+          "estado": "sugerencia",
+          "dura": 240
+        },
+        {
+          "hora": "14:30",
+          "titulo": "Entregar el auto",
+          "detalle": "En la misma terminal de CBX donde se rentó. Luego se cruza a pie.",
+          "estado": "por-confirmar",
+          "dura": 45,
+          "sitio": "cbx"
+        },
+        {
+          "hora": "16:00",
+          "titulo": "Estar en CBX",
+          "detalle": "Cruzar hacia el aeropuerto de Tijuana con el mismo boleto redondo (el regreso ya está pagado) + pase de abordar del vuelo y pasaportes.",
+          "sitio": "cbx",
+          "estado": "confirmado",
+          "dura": 60,
+          "fijo": true
+        },
+        {
+          "hora": "19:32",
+          "titulo": "Vuelo VB 5070 · Tijuana → AIFA",
+          "detalle": "Llega a las 12:46 a. m. del martes 5, hora CDMX, al AIFA (no al AICM).",
+          "sitio": "tij",
+          "estado": "confirmado",
+          "dura": 0,
+          "fijo": true
+        }
+      ]
+    }
+  ],
+  "info": [
+    {
+      "titulo": "Vuelo de ida",
+      "texto": "Lun 28 dic · VB 1232 · CDMX (AICM T1, puerta 5) 5:00 a. m. → Tijuana 6:38 a. m."
+    },
+    {
+      "titulo": "Vuelo de regreso",
+      "texto": "Lun 4 ene · VB 5070 · Tijuana 7:32 p. m. → AIFA 12:46 a. m. del martes 5. Llega al AIFA, no al AICM."
+    },
+    {
+      "titulo": "Equipaje",
+      "texto": "1 artículo personal y 15 kg documentados por persona."
+    },
+    {
+      "titulo": "Cruce",
+      "texto": "Por CBX (Cross Border Xpress) ida y vuelta: boleto familiar redondo para 6 ya comprado, a nombre de Isra (el QR está en su correo). El 4 de enero, estar en CBX como a las 4:00 p. m."
+    },
+    {
+      "titulo": "Hora",
+      "texto": "California tiene 2 horas menos que la Ciudad de México."
+    },
+    {
+      "titulo": "I-94",
+      "texto": "Se necesita para ir a más de 25 millas de la frontera: Julian, Los Ángeles, Capistrano, Laguna Beach y Carlsbad."
+    },
+    {
+      "titulo": "Seguro de viaje Viva",
+      "texto": "+52 55 9302 9670",
+      "tel": "+525593029670"
+    },
+    {
+      "titulo": "Seguro médico de viaje",
+      "texto": "Panamerican, del 28 dic al 4 ene, comprado con el boleto de CBX. El teléfono de asistencia y el número de orden están en el voucher (correo de Isra)."
+    },
+    {
+      "titulo": "Emergencias en EE. UU.",
+      "texto": "911",
+      "tel": "911"
+    }
+  ]
+}

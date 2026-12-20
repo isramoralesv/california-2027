@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>California 2027 · Plan del viaje</title>
+<meta name="description" content="Plan del viaje familiar a California, del 28 de diciembre al 4 de enero.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b7a93">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="California">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header class="cabeza">
+  <div class="marca">
+    <span class="sol" aria-hidden="true"></span>
+    <span>California 2027</span>
+    <span id="sin-red" class="sin-red" hidden>Sin internet · copia guardada</span>
+    <button id="menu-boton" class="menu-boton" type="button" aria-label="Menú" aria-expanded="false" aria-controls="menu">
+      <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+    </button>
+  </div>
+  <nav id="dias" class="dias" aria-label="Días del viaje"></nav>
+</header>
+
+<div id="menu-fondo" class="menu-fondo" hidden></div>
+<nav id="menu" class="menu" aria-label="Menú" hidden>
+  <button type="button" data-abrir="mapa"><span aria-hidden="true">🗺️</span> Mapa del día</button>
+  <button type="button" data-abrir="cambiar" class="solo-con-claude"><span aria-hidden="true">✏️</span> Agregar, cambiar o quitar</button>
+  <button type="button" data-abrir="antes"><span aria-hidden="true">✓</span> Antes de salir</button>
+  <button type="button" data-abrir="info"><span aria-hidden="true">ℹ️</span> Datos del viaje</button>
+</nav>
+
+<section id="capa-mapa" class="capa-mapa" role="dialog" aria-modal="true" aria-labelledby="titulo-mapa" hidden>
+  <header class="capa-cabeza">
+    <h2 id="titulo-mapa">Mapa</h2>
+    <button id="solo-banos" class="boton claro solo-banos" type="button" aria-pressed="false">🚻 Solo baños</button>
+    <button id="cerrar-mapa" class="boton claro" type="button" aria-label="Cerrar el mapa">✕ Cerrar</button>
+  </header>
+  <div class="mapa-caja">
+    <div id="mapa" class="mapa"></div>
+    <a id="ir-casa" class="boton ir-casa" href="#" target="_blank" rel="noopener">🏠 Ir a casa</a>
+  </div>
+  <p class="capa-pie sub">Números = paradas del plan · 🚻 = baños · íconos = lugares cercanos · punto azul = ustedes. Toca un punto para ver cómo llegar.</p>
+</section>
+
+<section id="capa-bano" class="capa-bano" role="dialog" aria-modal="true" aria-labelledby="titulo-bano" hidden>
+  <div class="hoja">
+    <header class="capa-cabeza">
+      <h2 id="titulo-bano">🚻 ¿Dónde hay baño?</h2>
+      <button id="cerrar-bano" class="boton claro" type="button" aria-label="Cerrar">✕</button>
+    </header>
+    <div id="lista-bano" class="lista-bano"></div>
+    <button id="banos-mapa" class="boton ancho" type="button">🗺️ Ver los baños en el mapa</button>
+  </div>
+</section>
+
+<main id="vista" tabindex="-1"></main>
+
+<button id="boton-bano" class="boton-bano" type="button" aria-label="¿Dónde hay baño?">🚻</button>
+
+<nav class="pasos" aria-label="Cambiar de día">
+  <button id="anterior" type="button" aria-label="Día anterior">‹ <span></span></button>
+  <button id="siguiente" type="button" aria-label="Día siguiente"><span></span> ›</button>
+</nav>
+
+<script src="app.js" type="module"></script>
+</body>
+</html>
