@@ -30,6 +30,7 @@
 ## Bitácora
 | Fecha | Qué | Lección |
 |---|---|---|
+| 2026-12-20 | 12 costos confirmados (estacionamientos, Julian, ice!) con fuente y nivel de confianza. | Varios sitios oficiales bloquean consultas automáticas: decir cuándo el dato es de tercero. |
 | 2026-12-20 | Fichas de 24 sitios (qué hay, costos, Para Diego, tiempo) y 56 videos de YouTube verificados por oEmbed; 6 sitios nuevos. | Varios costos solo tienen precio de años pasados: marcarlos con año o «por confirmar». |
 | 2026-12-20 | 48 baños nuevos (61), zonas cbx/centro-sd/mission-bay/mission-valley; boleto CBX y seguro médico en el plan. | Marcar `verificado:false` con el motivo; los números de boletos solo van a `privado/`. |
 | 2026-12-20 | 74 lugares, 18 sitios con coordenadas, renta de auto en CBX, opciones de Año Nuevo, desayunos y súper. | Revisar horarios oficiales del año: el desfile era 8 AM, no 10. |

@@ -2,6 +2,9 @@
 
 Versión MAYOR.MEDIO.BAJO: mayor = cambio grande · medio = función nueva · bajo = arreglo o ajuste.
 
+## 0.4.2 · 2026-12-20
+- Arreglo: Costos confirmados (estacionamientos, Julian, ice!) y aviso del estacionamiento de Mariner's Point
+
 ## 0.4.1 · 2026-12-20
 - Arreglo: Notas: secreto ACCESO del Worker
 

@@ -37,6 +37,9 @@
 4. Minivan de 7 plazas; voucher del seguro (a quién cubre).
 
 ## Qué sigue (Gaviota)
-- Costos por confirmar: estacionamientos, mina de Julian (precios 2023), Julian Pie, ice! después del 25 dic.
+- Costos confirmados en local (sin publicar): estacionamiento de 9 lugares, mina de Julian ($20/$10, Diego $2), pay de
+  Julian, ice! del 26 dic al 3 ene. Siguen por confirmar: tarifa exacta del lote de Griffith, rebanada de pay, ice! el 31.
+- Avisos para la familia: lote de Mariner's Point cierra a las 10 PM (fuegos a las 9); Griffith gratis antes de las 10 AM
+  y solo tarjeta; mina de Julian llevar efectivo; Las Americas cierra a las 6 PM el 31.
 - Replanear con Claude no conoce el campo `ficha`: si Claude rehace el 1 de enero, el desfile puede volver a mostrar trayecto.
 - Avisos: Heal the Bay (muelle de Santa Monica) sin horario de fin de semana; Mission Bay baños hasta fin de 2026.

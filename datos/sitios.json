@@ -161,7 +161,7 @@
       "Área de juegos para niños",
       "Comida rápida y food trucks en el estacionamiento"
     ],
-    "costo": "Entrada gratis. Estacionamiento: por confirmar.",
+    "costo": "Entrada gratis. Estacionamiento gratis en los lotes del centro comercial (dato de guías de estacionamiento; el sitio oficial no lo publica). Se llena en temporada: lleguen temprano.",
     "con_diego": "Ubiquen el área de juegos para hacer pausas entre tiendas. Carriola indispensable: es un recorrido largo a pie.",
     "tiempo": "3 a 4 horas",
     "videos": [
@@ -184,7 +184,8 @@
     "fuentes_ficha": [
       "https://www.premiumoutlets.com/outlet/las-americas",
       "https://www.simon.com/brands/play-area",
-      "https://govisitsandiego.com/things-to-do/shopping/las-americas-premium-outlets"
+      "https://govisitsandiego.com/things-to-do/shopping/las-americas-premium-outlets",
+      "https://parkmobile.io/parking/locations/ca/san-diego-parking/destination/adidas-outlet-store-san-diego-las-americas-premium-outlets"
     ]
   },
   "coronado": {
@@ -203,7 +204,7 @@
       "Ver por fuera el hotel histórico de techos rojos",
       "Baños públicos sobre Ocean Blvd"
     ],
-    "costo": "Gratis. Estacionamiento en la calle: por confirmar.",
+    "costo": "Gratis. Estacionamiento en la calle gratis, también en Ocean Blvd junto a la playa: Coronado quitó los parquímetros en 2021. Respeten los letreros de tiempo límite (en Orange Ave son 2 horas).",
     "con_diego": "Llévenle cubeta y pala: la arena es fina y perfecta para castillos. Hace frío al bajar el sol: suéter y cambio de ropa por si se moja.",
     "tiempo": "1 a 2 horas",
     "videos": [
@@ -219,7 +220,8 @@
       }
     ],
     "fuentes_ficha": [
-      "https://www.openstreetmap.org/node/358845839"
+      "https://www.openstreetmap.org/node/358845839",
+      "https://thecoronadonews.com/2026/04/cant-find-parking-in-coronado-this-misery-is-expressed-by-many/"
     ]
   },
   "julian-mina": {
@@ -238,7 +240,7 @@
       "Taladro de aire y cuarto de máquinas del elevador",
       "Al final: lavar arena para buscar oro"
     ],
-    "costo": "Por confirmar. En 2023: adulto $10, niños de 5 a 15 años $5, menores de 5 $1.",
+    "costo": "Adulto $20; niños de 5 a 11 años $10; de 4 años o menos $2 (Diego paga $2). Sin reservación. Entre semana abre de 10 AM a 4 PM, así que el miércoles 30 dic sí abre (cierra en Navidad y Año Nuevo, según prensa local).",
     "con_diego": "Le gustarán los túneles y buscar «oro» al final. Adentro está fresco y oscuro: chamarra y llevarlo de la mano.",
     "tiempo": "1 a 1.5 horas",
     "videos": [
@@ -261,7 +263,8 @@
     "fuentes_ficha": [
       "https://showcaves.com/english/usa/mines/EaglePeak.html",
       "https://www.aaa.com/travelinfo/ca/julian/attractions/eagle-and-high-peak-gold-mine-504293.html",
-      "https://thecoastnews.com/take-an-underground-tour-of-the-real-julian/"
+      "https://thecoastnews.com/take-an-underground-tour-of-the-real-julian/",
+      "https://theeaglemining.com/tour"
     ]
   },
   "julian-pay": {
@@ -280,7 +283,7 @@
       "Tienda de regalos",
       "Calle principal de Julian para pasear después"
     ],
-    "costo": "Precios por confirmar.",
+    "costo": "Julian Pie Company: rebanada unos $5 a $8 y pay entero unos $20 a $25 (reseñas de 2025; precio exacto por confirmar en la tienda). En su tienda en línea, el pay holandés de manzana entero cuesta $25.95. Mom's Pie House: pay de manzana entero para llevar $21.95.",
     "con_diego": "Una rebanada para compartir y caminar la calle principal. Los baños públicos están a una cuadra.",
     "tiempo": "30 a 45 minutos",
     "videos": [
@@ -297,7 +300,10 @@
     ],
     "fuentes_ficha": [
       "https://www.julianpie.com/",
-      "https://visitjulian.com/wp-content/uploads/2026/03/Dining-Bakeries-01-26.pdf"
+      "https://visitjulian.com/wp-content/uploads/2026/03/Dining-Bakeries-01-26.pdf",
+      "https://www.smalltownsca.com/journal/pie-company-vs-moms",
+      "https://julianpie.com/products/dutch-apple-pie",
+      "https://www.toasttab.com/local/order/moms-julian"
     ]
   },
   "sesame": {
@@ -359,7 +365,7 @@
       "Pozas y acantilados de la costa de La Jolla",
       "Baños públicos junto a la playa"
     ],
-    "costo": "Gratis. Estacionamiento en la calle: por confirmar (se llena).",
+    "costo": "Gratis. Estacionamiento en la calle gratis en Coast Blvd, con límite de 2 o 3 horas según la cuadra; se llena, mejor llegar antes de las 9 AM. Hay lotes de pago en Prospect St (tarifa por confirmar).",
     "con_diego": "Cárguenlo para que vea por encima del muro. No acercarse ni hacer ruido: las crías están chiquitas.",
     "tiempo": "1 a 1.5 horas",
     "videos": [
@@ -380,7 +386,9 @@
       }
     ],
     "fuentes_ficha": [
-      "https://documents.coastal.ca.gov/reports/2019/6/Th21a&Th21b/Th21a&Th21b-6-2019-report.pdf"
+      "https://documents.coastal.ca.gov/reports/2019/6/Th21a&Th21b/Th21a&Th21b-6-2019-report.pdf",
+      "https://lajollamom.com/childrens-pool-beach-la-jolla/",
+      "https://lajolla.ca/news/local-impact/la-jolla-beach-parking-would-remain-free-under-new-ordinance/"
     ]
   },
   "griffith": {
@@ -400,7 +408,7 @@
       "Terrazas con vista panorámica",
       "Show de planetario (boleto aparte)"
     ],
-    "costo": "Entrada gratis. Planetario: adulto $12, niños 5–12 $8; menores de 5 gratis solo en la primera función del día. Estacionamiento de pago solo con tarjeta (tarifa por confirmar). Bus DASH: 50 centavos; menores de 4 gratis.",
+    "costo": "Entrada gratis. Planetario: adulto $12, niños 5–12 $8; menores de 5 gratis solo en la primera función del día. Estacionamiento arriba: unos $10 la hora según guías de 2026 (la ciudad puede subirlo hasta $20 en temporada de fiestas), solo tarjeta y sin límite de tiempo; sáb y dom se cobra de 10 AM a 10 PM, antes es gratis. Gratis junto al Greek Theatre, caminando hasta una milla de subida. Bus DASH: 50 centavos; niños de 4 años o menos gratis.",
     "con_diego": "Vayan temprano (abre 10 a.m. el sábado). Los menores de 5 solo entran a la primera función del planetario, sentados en las piernas.",
     "tiempo": "1.5 a 2 horas",
     "videos": [
@@ -423,7 +431,8 @@
     "fuentes_ficha": [
       "https://griffithobservatory.lacity.gov/visit/",
       "https://griffithobservatory.lacity.gov/visit/getting-here/",
-      "https://griffithobservatory.lacity.gov/exhibits/samuel-oschin-planetarium/"
+      "https://griffithobservatory.lacity.gov/exhibits/samuel-oschin-planetarium/",
+      "https://griffithparktours.com/blog/griffith-observatory-parking-visitor-guide/"
     ]
   },
   "paseo-fama": {
@@ -442,7 +451,7 @@
       "Plaza Ovation Hollywood, al lado, con vista al letrero",
       "Tiendas de recuerdos sobre Hollywood Blvd"
     ],
-    "costo": "Gratis verlo. Estacionamiento en Ovation Hollywood: por confirmar.",
+    "costo": "Gratis verlo. Estacionamiento en Ovation Hollywood: $2.50 cada 20 minutos ($7.50 la hora), máximo $25 al día. Con sello de una tienda o restaurante participante: $3 hasta 2 horas.",
     "con_diego": "Hay mucha gente y personajes disfrazados que piden propina: Diego de la mano. Que compare su mano con las huellas famosas.",
     "tiempo": "45 minutos a 1 hora",
     "videos": [
@@ -458,7 +467,9 @@
       }
     ],
     "fuentes_ficha": [
-      "https://www.openstreetmap.org/way/424105908"
+      "https://www.openstreetmap.org/way/424105908",
+      "https://ovation-hollywood.squarespace.com/visit",
+      "https://dolbytheatre.com/parking/"
     ]
   },
   "santa-monica": {
@@ -478,7 +489,7 @@
       "Caminar sobre el muelle y jugar en la arena",
       "Baños gratis en el muelle"
     ],
-    "costo": "Entrada gratis. Juegos de Pacific Park: $5 a $15 cada uno. Estacionamiento en lotes con tarifa publicada (por confirmar).",
+    "costo": "Entrada gratis. Juegos de Pacific Park: $5 a $15 cada uno. Estacionamiento (tarifas de la ciudad 2026, fin de semana de invierno): lotes de playa junto al muelle (1 Norte y 1 Sur) $12 por entrada; lote sobre el muelle (Pier Deck) $4 la hora, máximo $18. En días festivos la ciudad puede cobrar más.",
     "con_diego": "Kid's Cove tiene 6 juegos para chiquitos. Ojo: el acuario Heal the Bay pausó sus horarios de fin de semana desde oct 2026.",
     "tiempo": "1.5 a 2 horas",
     "videos": [
@@ -501,7 +512,8 @@
     "fuentes_ficha": [
       "https://www.santamonicapier.org/faqs",
       "https://pacpark.com/faq/",
-      "https://healthebay.org/aquarium/"
+      "https://healthebay.org/aquarium/",
+      "https://www.santamonica.gov/media/Parking/Parking%20Prices/Approved%20Pricing%20Table%20-%20FINAL%20RATES.pdf"
     ]
   },
   "floatfest": {
@@ -604,7 +616,7 @@
       "Pozas de marea cuando baja la marea",
       "Galerías, heladerías y tiendas del centro"
     ],
-    "costo": "Gratis. Estacionamiento con parquímetro: tarifa por confirmar.",
+    "costo": "Gratis. Estacionamiento del centro en temporada baja (sep 2026 – jun 2027): $4 la hora, máximo 3 horas, de 8 AM a 7 PM; los lotes 10 y 11 (Laguna Canyon Rd) cuestan $4 todo el día. Se paga con tarjeta, monedas o la app de la ciudad (no aceptan American Express). Trolley gratis.",
     "con_diego": "Los juegos de Main Beach están junto a la arena. En las pozas, sandalias que agarren bien y no levantar animalitos.",
     "tiempo": "2 a 3 horas",
     "videos": [
@@ -620,7 +632,9 @@
       }
     ],
     "fuentes_ficha": [
-      "https://www.openstreetmap.org/relation/7099358"
+      "https://www.openstreetmap.org/relation/7099358",
+      "https://movingtolagunabeach.com/laguna-beach-parking/",
+      "https://www.lagunabeachcity.net/live-here/parking-and-transportation/parking"
     ]
   },
   "nordstrom-mv": {
@@ -669,7 +683,7 @@
       "Restaurantes y comida rápida",
       "Cerca de LEGOLAND y Carlsbad Village"
     ],
-    "costo": "Entrada gratis. Estacionamiento: por confirmar.",
+    "costo": "Entrada gratis. Estacionamiento gratis en los lotes del centro comercial (dato de guías; el sitio oficial no lo publica). Se llena los fines de semana.",
     "con_diego": "Pasillos al aire libre, buenos para la carriola. Combínenlo con un rato en la playa de Carlsbad para que descanse de tiendas.",
     "tiempo": "2 a 3 horas",
     "videos": [
@@ -685,7 +699,8 @@
       }
     ],
     "fuentes_ficha": [
-      "https://www.premiumoutlets.com/outlet/carlsbad"
+      "https://www.premiumoutlets.com/outlet/carlsbad",
+      "https://govisitsandiego.com/things-to-do/shopping/carlsbad-premium-outlets"
     ]
   },
   "living-coast": {
@@ -750,7 +765,7 @@
       "Más de 3 millones de luces navideñas en el hotel",
       "Cena en Old Hickory Steakhouse (reservar mesa para 6)"
     ],
-    "costo": "ice!: precio según fecha y hora, solo en línea (oficial: «desde $20» con código SAVE30 hasta el 25 dic; después por confirmar). Diego paga; 3 años o menos gratis. Estacionamiento $45 por día (valet $65).",
+    "costo": "ice!: precio según fecha y hora, solo en línea. Del 26 dic al 3 ene, en horario normal: adulto (12+) unos $36 y niños de 4 a 11 unos $31, con cargos incluidos; en hora pico (sáb 26 dic desde 1:45 PM y 2 ene desde 5:15 PM): $48 y $38. El 31 dic no aparece como hora pico. Precios de una guía del 29 nov; confirmar en la página de boletos. El descuento SAVE30 solo fue hasta el 25 dic. Diego paga; 3 años o menos gratis. Estacionamiento $45 por día (valet $65).",
     "con_diego": "Adentro de ice! no entran carriolas y hace muchísimo frío: les prestan parka, pero lleven guantes y gorro. Menores de 4 años o de 40 pulgadas solo usan la resbaladilla de niños.",
     "tiempo": "ice!: 20 a 40 minutos; con cena y luces, 2 a 3 horas",
     "videos": [
@@ -775,7 +790,8 @@
       "https://www.christmasatgaylordpacific.com/faqs",
       "https://tickets.gaylordpacific.com/eventperformances.asp?evt=21",
       "https://www.opentable.com/r/old-hickory-steakhouse-at-gaylord-pacific-resort-chula-vista",
-      "https://www.kpbs.org/events/ongoing/a-charlie-brown-christmas-holiday-attraction-at-gaylord-pacific"
+      "https://www.kpbs.org/events/ongoing/a-charlie-brown-christmas-holiday-attraction-at-gaylord-pacific",
+      "https://hauntedattractionnetwork.com/gaylord-pacific-ice-charlie-brown/"
     ]
   },
   "seaworld-fuegos": {
@@ -795,7 +811,7 @@
       "Juegos y baños en Bonita Cove, junto",
       "Alternativa pagada: fiesta familiar dentro de SeaWorld"
     ],
-    "costo": "Gratis desde fuera. Estacionamiento: por confirmar. Dentro de SeaWorld, la Family Bash cuesta adulto $74.99 y niño $39.99, más la entrada al parque.",
+    "costo": "Gratis desde fuera. Estacionamiento gratis en Mariner's Point; el lote cierra a las 10 PM (de 10 PM a 4 AM no se permiten autos). Dentro de SeaWorld, la Family Bash cuesta adulto $74.99 y niño $39.99, más la entrada al parque.",
     "con_diego": "Fuegos a las 9 p.m.: lleguen antes de las 8:30 con chamarras y cobija. Si le molesta el ruido, lleven orejeras o audífonos.",
     "tiempo": "1.5 a 2.5 horas",
     "videos": [
@@ -813,7 +829,9 @@
     "fuentes_ficha": [
       "https://seaworld.com/san-diego/events/new-years-eve",
       "https://www.openstreetmap.org/way/31357299",
-      "https://www.sandiego.gov/park-and-recreation/parks/regional/missionbay/bonitacove"
+      "https://www.sandiego.gov/park-and-recreation/parks/regional/missionbay/bonitacove",
+      "https://www.sandiego.gov/park-and-recreation/parks/regional/missionbay/marinerspoint",
+      "https://www.sandiego.gov/park-and-recreation/parks/night"
     ]
   },
   "nordstrom-plaza-bonita": {
