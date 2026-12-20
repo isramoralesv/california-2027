@@ -1,6 +1,6 @@
 // Copia en el celular para abrir sin señal. Datos: primero la red y, si no hay, la copia.
 // Sube VERSION cuando cambie el HTML, el CSS o el JS.
-const VERSION = 'california-2027-v8';
+const VERSION = 'california-2027-v9';
 const BASE = ['./', 'index.html', 'estilos.css', 'app.js', 'motor.js', 'manifest.webmanifest', 'icono.svg',
   'datos/plan.json', 'datos/sitios.json', 'datos/lugares.json'];
 

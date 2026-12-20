@@ -2,6 +2,9 @@
 
 Versión MAYOR.MEDIO.BAJO: mayor = cambio grande · medio = función nueva · bajo = arreglo o ajuste.
 
+## 0.3.2 · 2026-12-20
+- Arreglo: Botón «Deshacer el último cambio» en el celular de Isra
+
 ## 0.3.1 · 2026-12-20
 - Arreglo: Bitácoras y estado actual tras publicar
 

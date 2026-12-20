@@ -282,6 +282,7 @@ function seccionCambio() {
         <button class="boton" type="submit" ${ocupado ? 'disabled' : ''}>${ocupado === 'editar' ? 'Pensando…' : '✨ Proponer cambio'}</button>
       </form>
       ${propuesta ? propuestaHTML(propuesta) : ''}
+      ${localStorage.getItem('pin') ? '<button class="boton claro chico deshacer" type="button" data-accion="deshacer">↩︎ Deshacer el último cambio</button>' : ''}
       <div id="pin-caja" class="pin-caja"></div>
     </section>`;
 }
@@ -394,6 +395,22 @@ async function guardar(dias) {
   } catch (e) {
     if (e.status === 401) { localStorage.removeItem('pin'); return pedirPin(() => guardar(dias), 'Ese PIN no es. Intenta otra vez.'); }
     avisar('No se pudo guardar. Revisa la señal e intenta de nuevo.');
+  }
+}
+
+// Regresa el plan a como estaba antes del último cambio aceptado (solo en el celular que ya tiene el PIN).
+async function deshacer() {
+  const pin = localStorage.getItem('pin');
+  if (!pin) return pedirPin(deshacer);
+  try {
+    await json(`${CONFIG.worker}/plan/deshacer`, { method: 'POST', headers: { 'X-PIN': pin } });
+    plan = await planDelWorker();
+    propuesta = null;
+    refrescar();
+    avisar('Listo: el plan regresó a como estaba antes del último cambio.');
+  } catch (e) {
+    if (e.status === 401) { localStorage.removeItem('pin'); return pedirPin(deshacer, 'Ese PIN no es. Intenta otra vez.'); }
+    avisar(e.datos?.error === 'sin-anterior' ? 'No hay un cambio anterior que deshacer.' : 'No se pudo deshacer. Revisa la señal.');
   }
 }
 
@@ -784,6 +801,7 @@ function eventos() {
     const a = e.target.closest('[data-accion]')?.dataset.accion;
     const d = plan.dias.find((x) => x.fecha === actual);
     if (a === 'ir-cambio') { irACambio(''); return; }
+    if (a === 'deshacer') { deshacer(); return; }
     if (a === 'agregar') { irACambio(`Agrega el ${diaLargo(actual)}: `); return; }
     if (a === 'replanear') pedirCambio('replanear');
     if (a === 'descartar') { propuesta = null; refrescar(); }
