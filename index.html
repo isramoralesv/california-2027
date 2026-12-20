@@ -45,7 +45,6 @@
 
 <div id="menu-fondo" class="menu-fondo" hidden></div>
 <nav id="menu" class="menu" aria-label="Menú" hidden>
-  <button type="button" data-abrir="claude" class="solo-con-claude"><span aria-hidden="true">💬</span> Pregúntale a Claude</button>
   <button type="button" data-abrir="mapa"><span aria-hidden="true">🗺️</span> Mapa del día</button>
   <button type="button" data-abrir="pedir-cambio" class="solo-con-claude"><span aria-hidden="true">✏️</span> Pedir un cambio a Claude (Isra)</button>
   <button type="button" data-abrir="deshacer" class="solo-con-claude"><span aria-hidden="true">↩︎</span> Deshacer el último cambio</button>
@@ -101,10 +100,11 @@
   </form>
 </section>
 
+<button id="boton-claude" class="boton-claude solo-con-claude" type="button" aria-label="Pregúntale a Claude"><span aria-hidden="true">💬</span></button>
+
 <nav class="pasos" aria-label="Cambiar de día">
   <button id="anterior" type="button" aria-label="Día anterior">‹ <span></span></button>
   <button id="boton-bano" class="paso-icono" type="button" aria-label="¿Dónde hay baño?"><span aria-hidden="true">🚻</span><small>Baño</small></button>
-  <button id="boton-claude" class="paso-icono solo-con-claude" type="button" aria-label="Pregúntale a Claude"><span aria-hidden="true">💬</span><small>Claude</small></button>
   <button id="siguiente" type="button" aria-label="Día siguiente"><span></span> ›</button>
 </nav>
 

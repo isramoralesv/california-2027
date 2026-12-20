@@ -2,7 +2,7 @@
 
 # Dónde quedamos
 
-**Hoy:** 2026-12-20 · **Faltan 8 días** para el viaje (28 dic). **Publicado: 0.5.1** (app instalable y sin internet, 🏠 en el mapa, Claude en el menú; antes: rediseño, contraseña, costos).
+**Hoy:** 2026-12-20 · **Faltan 8 días** para el viaje (28 dic). **Publicado: 0.5.2** (app instalable y sin internet, 🏠 en el mapa, Claude en el menú; antes: rediseño, contraseña, costos).
 
 ## Qué hay en vivo
 - **Página:** https://isramoralesv.github.io/california-2027/ (repo público `isramoralesv/california-2027`, Pages desde `main`).
@@ -35,7 +35,7 @@
   Mosaicos del mapa y miniaturas: solo los ya vistos (caché `california-2027-extras`, tope 1500; nunca descarga en masa,
   por la política de OpenStreetMap). El último plan del Worker queda en `localStorage` (`plan-guardado`) y se usa sin
   señal; aviso «Sin señal · plan del d/m» en la cabecera. Probado sin red: abre al instante, mapa con lo visto, chat avisa.
-- **Menú ☰:** ahora incluye «💬 Pregúntale a Claude» (misma hoja que el botón de abajo). SW v15.
+- **Claude:** botón fijo redondo 💬 abajo a la derecha (sobre la barra de días); ya no está en el menú ni en la barra.
 - **Instalar:** sin botón en el menú (Isra no lo quiso); se instala desde el navegador (Safari: Compartir → Agregar a inicio;
   Chrome: ⋮ → Instalar app). Manifest en blanco.
 - **Casa en el mapa:** marcador 🏠 con `plan.casa.lat/lng` (32.621998, -117.092035; OpenStreetMap, coincidencia exacta,

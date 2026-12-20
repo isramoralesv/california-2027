@@ -2,6 +2,9 @@
 
 Versión MAYOR.MEDIO.BAJO: mayor = cambio grande · medio = función nueva · bajo = arreglo o ajuste.
 
+## 0.5.2 · 2026-12-20
+- Arreglo: Claude como botón fijo abajo a la derecha
+
 ## 0.5.1 · 2026-12-20
 - Arreglo: Quitar «Instalar en el celular» del menú
 

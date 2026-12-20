@@ -1137,7 +1137,6 @@ function eventos() {
     if (a === 'mapa') abrirMapa();
     else if (a === 'pedir-cambio') irACambio('');
     else if (a === 'deshacer') deshacer();
-    else if (a === 'claude') abrirHoja({ tipo: 'claude' });
     else ir(a);
   });
   $('#cerrar-mapa').addEventListener('click', cerrarMapa);

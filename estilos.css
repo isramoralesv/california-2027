@@ -397,3 +397,14 @@ html:not(.adentro) body > :not(#capa-acceso):not(script) { visibility: hidden; }
 .sin-red { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; margin-right: 4px; background: #fff4e0; border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
 .marca .menu-boton { flex: 0 0 auto; }
 .punto-mapa.casa-m { background: #fff4e0; border: 3px solid #b86e00; box-shadow: 0 2px 8px rgb(0 0 0 / .35); font-size: 20px; width: 40px !important; height: 40px !important; }
+
+/* ---------- Botón fijo de Claude (abajo a la derecha) ---------- */
+.boton-claude {
+  position: fixed; right: 14px; bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 15;
+  width: 58px; height: 58px; border-radius: 50%; border: 3px solid #fff;
+  background: var(--sea); color: #fff; font-size: 26px; line-height: 1; cursor: pointer;
+  display: grid; place-items: center; box-shadow: 0 4px 14px rgb(0 0 0 / .3);
+}
+.boton-claude:active { transform: scale(.95); }
+.boton-claude[hidden] { display: none; }
+body { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
