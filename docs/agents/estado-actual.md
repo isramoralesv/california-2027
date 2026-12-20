@@ -7,7 +7,7 @@
 ## Qué hay en vivo
 - **Página:** https://isramoralesv.github.io/california-2027/ (repo público `isramoralesv/california-2027`, Pages desde `main`).
 - **Worker:** https://california-2027.nido-fiel-server.workers.dev (KV `california-2027-datos`, secretos
-  `ANTHROPIC_API_KEY` y `PIN` puestos; el PIN lo puso Isra). El plan vivo está en la KV (`plan`) y hoy es igual a
+  `ANTHROPIC_API_KEY`, `PIN` (lo puso Isra) y `ACCESO` (huella de la contraseña de la familia) puestos). El plan vivo está en la KV (`plan`) y hoy es igual a
   `datos/plan.json` de 0.4.0. Subir el plan: `npx wrangler kv key put plan --binding DATOS --path ../datos/plan.json --remote`
   (pisa cambios hechos en la página: antes comparar con `curl …/plan`).
 - **Llave de Claude:** `california-2027` (org «Crad», Default), vence 19 ene 2027; límite 40 consultas/día.
@@ -17,7 +17,7 @@
   sal `california-2027:` y en minúsculas, así que no importan mayúsculas ni espacios). Es una barrera ligera: los
   JSON y `GET /plan` siguen abiertos para quien los busque directo. El chat y Replanear (`/pregunta`, `/editar`)
   sí piden la contraseña: la página manda otra huella (sal `california-2027-worker:`, cabecera `X-ACCESO`) que el
-  Worker compara con el secreto `ACCESO`. Sin ese secreto, el chat queda abierto.
+  Worker compara con el secreto `ACCESO`. Si se cambia la contraseña: nueva huella en `app.js` y `wrangler secret put ACCESO`.
 - **Rediseño UX en blanco** (sin modo oscuro): línea de tiempo con tarjetas y etiquetas (Fijo / En el plan / Sugerencia),
   «o bien» y grupos «Opciones · elijan una», panel inteligente solo si hay aviso.
 - **Ficha (hoja de abajo)** al tocar actividad o lugar: llegada, costo, horario, tiempo, baño, Cómo llegar, Qué hay,

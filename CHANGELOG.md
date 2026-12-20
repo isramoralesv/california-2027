@@ -2,6 +2,9 @@
 
 Versión MAYOR.MEDIO.BAJO: mayor = cambio grande · medio = función nueva · bajo = arreglo o ajuste.
 
+## 0.4.1 · 2026-12-20
+- Arreglo: Notas: secreto ACCESO del Worker
+
 ## 0.4.0 · 2026-12-20
 - Nuevo: Rediseño en blanco: fichas de cada lugar con qué hay, costos, videos y chat con Claude; agregar, pasar a otro día o quitar; contraseña de entrada
 
