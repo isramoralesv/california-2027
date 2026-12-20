@@ -82,6 +82,7 @@ const LugarCercano = z.object({
 const Contexto = z.object({
   fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   hora: z.string().regex(/^\d{2}:\d{2}$/),
+  hoy: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   ubicacion: Punto.nullable(),
   cercanos: z.array(LugarCercano).max(25).default([]),
   avisos: z.array(z.string().max(300)).max(10).default([]),
@@ -137,7 +138,11 @@ function contexto(c: z.infer<typeof Contexto>) {
     : '- (sin lista)';
   const avisos = c.avisos.length ? c.avisos.map((a) => `- ${a}`).join('\n') : '- (ninguno)';
   const ids = c.sitios.length ? c.sitios.map((x) => `${x.id} = ${x.nombre}`).join('; ') : '(ninguno)';
-  return `Sitios conocidos (id = nombre): ${ids}\n\nDía que están viendo: ${c.fecha}. Hora actual en California: ${c.hora}. Ubicación del celular: ${ubic}.\n\nLugares cercanos de nuestra lista (tiempo aproximado):\n${cerca}\n\nAvisos que calculó la página:\n${avisos}`;
+  const hoy = c.hoy ?? c.fecha;
+  const cuando = hoy === c.fecha
+    ? `Hoy es ${hoy} y están en ese día. Hora actual en California: ${c.hora}. Ubicación del celular: ${ubic}.`
+    : `Hoy es ${hoy} (hora actual en California: ${c.hora}), pero están viendo el día ${c.fecha}: es un día ${c.fecha > hoy ? 'que todavía no llega' : 'que ya pasó'}. No supongas que ya están en ese día ni uses la hora actual para él; planea ese día desde su inicio. Ubicación del celular: ${ubic}.`;
+  return `Sitios conocidos (id = nombre): ${ids}\n\n${cuando}\n\nLugares cercanos de nuestra lista (tiempo aproximado):\n${cerca}\n\nAvisos que calculó la página:\n${avisos}`;
 }
 
 async function planVigente(env: Env, origen: string): Promise<unknown> {

@@ -2,6 +2,9 @@
 
 Versión MAYOR.MEDIO.BAJO: mayor = cambio grande · medio = función nueva · bajo = arreglo o ajuste.
 
+## 0.2.1 · 2026-12-20
+- Arreglo: Claude distingue el día de hoy del día que están viendo
+
 ## 0.2.0 · 2026-12-20
 - Nuevo: Primera versión de la página: plan por día, plan inteligente, mapa con baños e «Ir a casa», cambios con Claude (PIN) y Worker en Cloudflare; boleto CBX y seguro médico
 

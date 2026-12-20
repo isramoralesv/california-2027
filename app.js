@@ -323,6 +323,7 @@ function contextoClaude(d) {
   return {
     fecha: d.fecha,
     hora: aHHMM(ahoraMin()),
+    hoy: hoyISO(),
     ubicacion: pos ? { lat: +pos.lat.toFixed(4), lng: +pos.lng.toFixed(4) } : null,
     cercanos,
     avisos: esHoy ? pr.avisos.map((a) => a.texto).slice(0, 10) : [],
