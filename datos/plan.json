@@ -219,7 +219,8 @@
           "direccion": "3010 Plaza Bonita Rd, National City, CA 91950",
           "estado": "sugerencia",
           "dura": 90,
-          "alternativa": true
+          "alternativa": true,
+          "sitio": "nordstrom-plaza-bonita"
         }
       ]
     },
@@ -327,20 +328,22 @@
         {
           "hora": "18:00",
           "titulo": "Año Nuevo: fiesta familiar en el Living Coast",
-          "detalle": "«Color Me Wild in 2027», de 6 a 9 p. m., a 10 min de la casa. En años pasados costó 25–30 USD por persona; precio de 2026 por confirmar. Comprar boleto antes.",
+          "detalle": "«Color Me Wild in 2027», de 6 a 9 p. m., a 10 min de la casa. 27 USD por persona (Diego también paga; gratis solo de 0 a 2 años). Comprar boleto antes.",
           "direccion": "1000 Gunpowder Point Dr, Chula Vista, CA 91910",
           "estado": "sugerencia",
           "dura": 180,
-          "alternativa": true
+          "alternativa": true,
+          "sitio": "living-coast"
         },
         {
           "hora": "18:30",
           "titulo": "Año Nuevo: cena en el Gaylord Pacific + ice!",
-          "detalle": "Cena en Old Hickory Steakhouse (reservar mesa para 6) y la exhibición de hielo ice! de Charlie Brown (34–44 USD por persona, solo en línea).",
+          "detalle": "Cena en Old Hickory Steakhouse (reservar mesa para 6) y la exhibición de hielo ice! de Charlie Brown (el precio cambia según día y hora; boletos solo en línea). No entran carriolas y adentro hace mucho frío: llevar chamarras.",
           "direccion": "1000 H St, Chula Vista, CA 91910",
           "estado": "sugerencia",
           "dura": 180,
-          "alternativa": true
+          "alternativa": true,
+          "sitio": "gaylord-pacific"
         },
         {
           "hora": "19:00",
@@ -349,7 +352,8 @@
           "direccion": "Mariner's Point, Mission Bay, San Diego, CA 92109",
           "estado": "sugerencia",
           "dura": 150,
-          "alternativa": true
+          "alternativa": true,
+          "sitio": "seaworld-fuegos"
         },
         {
           "hora": "20:00",
@@ -380,7 +384,9 @@
           "titulo": "Desfile de las Rosas (por TV)",
           "detalle": "De 8 a 10 a. m. desde Pasadena. Muchos lugares cierran o abren tarde el 1 de enero.",
           "estado": "sugerencia",
-          "dura": 120
+          "dura": 120,
+          "sitio": "casa",
+          "ficha": "rose-parade"
         },
         {
           "hora": "09:00",

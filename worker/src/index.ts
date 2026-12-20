@@ -20,6 +20,7 @@ interface Env {
   DATOS: KVNamespace;
   ANTHROPIC_API_KEY: string;
   PIN: string;
+  ACCESO?: string; // huella de la contraseña de la familia (salt «california-2027-worker:»); sin ella, el chat queda abierto
   LIMITE_DIARIO: string;
   ORIGENES: string; // separados por coma
 }
@@ -37,7 +38,7 @@ function cors(req: Request, env: Env): Record<string, string> {
     ? {
         'Access-Control-Allow-Origin': origen,
         'Access-Control-Allow-Methods': 'GET, PUT, POST, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type, X-PIN',
+        'Access-Control-Allow-Headers': 'Content-Type, X-PIN, X-ACCESO',
         'Access-Control-Max-Age': '86400',
         Vary: 'Origin',
       }
@@ -48,6 +49,19 @@ const json = (datos: unknown, status = 200, extra: Record<string, string> = {}) 
     status,
     headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extra },
   });
+
+/** Solo la familia (quien escribió la contraseña en la página) puede gastar consultas de Claude. */
+async function accesoCorrecto(req: Request, env: Env): Promise<boolean> {
+  if (!env.ACCESO) return true;
+  const dado = req.headers.get('X-ACCESO') ?? '';
+  const enc = new TextEncoder();
+  const [a, b] = await Promise.all([
+    crypto.subtle.digest('SHA-256', enc.encode(dado)),
+    crypto.subtle.digest('SHA-256', enc.encode(env.ACCESO)),
+  ]);
+  return crypto.subtle.timingSafeEqual(a, b);
+}
+const SIN_ACCESO = { error: 'acceso', mensaje: 'Vuelvan a abrir la página y escriban la contraseña del viaje.' };
 
 async function pinCorrecto(req: Request, env: Env): Promise<boolean> {
   const dado = req.headers.get('X-PIN') ?? '';
@@ -92,7 +106,19 @@ const PedidoEditar = Contexto.extend({
   modo: z.enum(['replanear', 'editar']),
   instruccion: z.string().max(800).default(''),
 });
-const PedidoPregunta = Contexto.extend({ pregunta: z.string().min(2).max(800) });
+const LugarFicha = z.object({
+  nombre: z.string().max(120),
+  direccion: z.string().max(200).optional(),
+  descripcion: z.string().max(600).optional(),
+  nota: z.string().max(300).optional(),
+  horario: z.string().max(200).optional(),
+  costo: z.string().max(300).optional(),
+});
+const PedidoPregunta = Contexto.extend({
+  pregunta: z.string().min(2).max(800),
+  lugar: LugarFicha.optional(), // pregunta hecha desde la ficha de un lugar
+  historial: z.array(z.object({ rol: z.enum(['familia', 'claude']), texto: z.string().max(1500) })).max(8).default([]),
+});
 
 // ---------- Lo que devuelve Claude ----------
 const Estado = z.enum(['confirmado', 'plan', 'sugerencia', 'por-confirmar']);
@@ -191,22 +217,43 @@ async function preguntar(req: Request, env: Env) {
   const uso = await contar(env);
   if (!uso.ok) return json({ error: 'limite', mensaje: `Ya se usaron las ${uso.limite} consultas de hoy. Mañana se reinicia.` }, 429);
   const plan = await planVigente(env, req.headers.get('Origin') ?? '');
-  const respuesta = await cliente(env).beta.messages.create({
+  const l = pedido.lugar;
+  const sobreLugar = l
+    ? `\n\nLa familia pregunta desde la ficha de este lugar: ${l.nombre}${l.direccion ? ` (${l.direccion})` : ''}.` +
+      `${l.descripcion ? `\nLo que ya dice la ficha: ${l.descripcion}` : ''}${l.nota ? `\nNota: ${l.nota}` : ''}` +
+      `${l.horario ? `\nHorario en la ficha: ${l.horario}` : ''}${l.costo ? `\nCosto en la ficha: ${l.costo}` : ''}` +
+      `\nSi preguntan por precios, horarios, estacionamiento, boletos o eventos, BUSCA en internet antes de contestar (de preferencia el sitio oficial, para estas fechas) y di de dónde sale el dato (nombre del sitio). No digas «según la ficha». Si aun así no lo confirmas, di «por confirmar».`
+    : '';
+  const mensajes: Anthropic.Beta.Messages.BetaMessageParam[] = [];
+  pedido.historial.forEach((h, i) => {
+    const texto = i === 0 ? `${contexto(pedido)}\n\nPregunta: ${h.texto}` : h.texto;
+    mensajes.push({ role: h.rol === 'familia' ? 'user' : 'assistant', content: texto });
+  });
+  mensajes.push({ role: 'user', content: mensajes.length ? pedido.pregunta : `${contexto(pedido)}\n\nPregunta: ${pedido.pregunta}` });
+  const base = {
     model: MODELO,
     max_tokens: 16000,
     betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
-    output_config: { effort: 'low' },
+    fallbacks: 'default' as const,
+    output_config: { effort: 'low' as const },
     system: [
-      { type: 'text', text: `${REGLAS}\n\nContesta la pregunta en máximo 120 palabras, práctico, con nombres de lugares concretos cuando aplique.` },
-      { type: 'text', text: `Plan completo del viaje (JSON):\n${JSON.stringify(plan)}`, cache_control: { type: 'ephemeral' } },
+      { type: 'text' as const, text: `${REGLAS}\n\nContesta la pregunta en máximo 120 palabras, práctico, con nombres de lugares concretos cuando aplique.` },
+      { type: 'text' as const, text: `Plan completo del viaje (JSON):\n${JSON.stringify(plan)}`, cache_control: { type: 'ephemeral' as const } },
+      ...(sobreLugar ? [{ type: 'text' as const, text: sobreLugar }] : []),
     ],
-    messages: [{ role: 'user', content: `${contexto(pedido)}\n\nPregunta: ${pedido.pregunta}` }],
-  });
+    ...(l ? { tools: [{ type: 'web_search_20260318' as const, name: 'web_search' as const, max_uses: 3,
+      user_location: { type: 'approximate' as const, city: 'San Diego', region: 'California', country: 'US', timezone: 'America/Los_Angeles' } }] } : {}),
+  };
+  let respuesta = await cliente(env).beta.messages.create({ ...base, messages: mensajes });
+  // La búsqueda en internet puede pausar el turno: se continúa hasta 2 veces.
+  for (let i = 0; i < 2 && respuesta.stop_reason === 'pause_turn'; i++) {
+    mensajes.push({ role: 'assistant', content: respuesta.content });
+    respuesta = await cliente(env).beta.messages.create({ ...base, messages: mensajes });
+  }
   if (respuesta.stop_reason === 'refusal') {
     return json({ error: 'sin-respuesta', mensaje: 'Claude no pudo contestar esa pregunta.' }, 502);
   }
-  const texto = respuesta.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('\n').trim();
+  const texto = respuesta.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('').trim();
   return json({ respuesta: texto, usadas: uso.usadas, limite: uso.limite });
 }
 
@@ -254,6 +301,8 @@ export default {
             r = json({ ok: true });
           }
         }
+      } else if ((pathname === '/editar' || pathname === '/pregunta') && req.method === 'POST' && !(await accesoCorrecto(req, env))) {
+        r = json(SIN_ACCESO, 401);
       } else if (pathname === '/editar' && req.method === 'POST') {
         r = await editar(req, env);
       } else if (pathname === '/pregunta' && req.method === 'POST') {

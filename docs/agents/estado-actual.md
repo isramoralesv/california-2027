@@ -2,34 +2,41 @@
 
 # Dónde quedamos
 
-**Hoy:** 2026-12-20 · **Faltan 8 días** para el viaje (28 dic). **Publicado** (versión 0.3.0).
+**Hoy:** 2026-12-20 · **Faltan 8 días** para el viaje (28 dic). **Publicado: 0.4.0** (rediseño en blanco, fichas por lugar y contraseña de entrada).
 
 ## Qué hay en vivo
-- **Página:** https://isramoralesv.github.io/california-2027/ (repo público `isramoralesv/california-2027`, GitHub
-  Pages desde `main`). Un día por pantalla, ☰ (Mapa del día, Agregar/cambiar/quitar, Antes de salir, Datos).
-- **Worker:** https://california-2027.nido-fiel-server.workers.dev (Cloudflare, KV `california-2027-datos`
-  id `e36cd071…`, secreto `ANTHROPIC_API_KEY` puesto; **falta el secreto `PIN`**, lo pone Isra).
-  El plan vivo está en la KV (`plan`); `datos/plan.json` es la base. Si se edita `plan.json` a mano, subirlo con
-  `npx wrangler kv key put plan --binding DATOS --path ../datos/plan.json --remote` (pisa cambios hechos en la página).
-- **Cambiar el plan con Claude:** botón ✏️ Cambiar junto a «El plan», «＋ Agregar algo a este día», ✏️ en cada bloque y
-  la entrada del menú. Claude propone, Isra acepta con PIN, todos lo ven en ≤ 60 s. Deshacer existe en el Worker.
-- **Baños:** botón 🚻 flotante siempre visible (los 4 más cercanos y «Ver en el mapa»), todos en el mapa (61) con
-  «Solo baños», «🚻 Baño cerca» en cada parada, y Claude los menciona siempre.
-- **Mapa:** botón «🏠 Ir a casa» (Google Maps a la dirección de la casa).
-- **CBX y seguro:** boleto Family Round Trip Pack 6P (28 dic / 4 ene) y seguro médico Panamerican, marcados «Listo» en
-  Antes de salir. Números en `privado/reservaciones.md` (fuera de git).
-- **Llave de Claude:** `california-2027`, espacio Default de la org «Crad» en Claude Console, vence 19 ene 2027.
-  Límite 40 consultas/día. Copia local en `worker/.dev.vars` (ignorado).
+- **Página:** https://isramoralesv.github.io/california-2027/ (repo público `isramoralesv/california-2027`, Pages desde `main`).
+- **Worker:** https://california-2027.nido-fiel-server.workers.dev (KV `california-2027-datos`, secretos
+  `ANTHROPIC_API_KEY` y `PIN` puestos; el PIN lo puso Isra). El plan vivo está en la KV (`plan`) y hoy es igual a
+  `datos/plan.json` de 0.4.0. Subir el plan: `npx wrangler kv key put plan --binding DATOS --path ../datos/plan.json --remote`
+  (pisa cambios hechos en la página: antes comparar con `curl …/plan`).
+- **Llave de Claude:** `california-2027` (org «Crad», Default), vence 19 ene 2027; límite 40 consultas/día.
+
+## Lo nuevo en 0.4.0
+- **Contraseña de entrada:** pantalla al abrir; el celular la recuerda. En el código solo va su huella SHA-256 (con
+  sal `california-2027:` y en minúsculas, así que no importan mayúsculas ni espacios). Es una barrera ligera: los
+  JSON y `GET /plan` siguen abiertos para quien los busque directo. El chat y Replanear (`/pregunta`, `/editar`)
+  sí piden la contraseña: la página manda otra huella (sal `california-2027-worker:`, cabecera `X-ACCESO`) que el
+  Worker compara con el secreto `ACCESO`. Sin ese secreto, el chat queda abierto.
+- **Rediseño UX en blanco** (sin modo oscuro): línea de tiempo con tarjetas y etiquetas (Fijo / En el plan / Sugerencia),
+  «o bien» y grupos «Opciones · elijan una», panel inteligente solo si hay aviso.
+- **Ficha (hoja de abajo)** al tocar actividad o lugar: llegada, costo, horario, tiempo, baño, Cómo llegar, Qué hay,
+  Para Diego, 56 videos de YouTube verificados + buscar en TikTok/YouTube, y chat con Claude sobre el lugar (busca en
+  internet). Acciones: Agregar al plan / Otro día (día + mañana/tarde/noche) / Quitar / Pedir cambio, con PIN y Deshacer.
+- **Barra de abajo:** ‹ día · 🚻 Baño · 💬 Claude · día ›.
+- **Datos:** 24 sitios con ficha completa (6 nuevos: living-coast, gaylord-pacific, seaworld-fuegos,
+  nordstrom-plaza-bonita, doheny, rose-parade) y bloques ligados. Bloque con `ficha` = muestra la ficha de ese sitio sin
+  trayecto (Desfile de las Rosas por TV). Precio Living Coast 27 USD; ice! sin precio fijo.
+- **Worker:** el chat de lugar siempre busca en internet precios/horarios (desplegado).
+- Service worker `california-2027-v11`. Pruebas del motor 10/10.
 
 ## Lo que espera a Isra
-1. **Poner su PIN:** Terminal → `cd ~/Documents/GitHub/viaje-california/worker && npx wrangler secret put PIN`.
-2. Probar la página en su celular y compartir el enlace con la familia (WhatsApp).
-3. **21 dic:** I-94 de los 6 y check-in del vuelo de ida.
-4. Minivan de 7 plazas (Avis CBX u otra) — «al final lo vemos».
-5. Cena de Año Nuevo: escoger entre las 4 opciones del 31 dic.
-6. Revisar en el voucher del seguro a quiénes cubre y el teléfono de asistencia.
+1. Mandar el enlace y la contraseña a la familia por WhatsApp.
+2. **21 dic:** I-94 de los 6 y check-in del vuelo de ida.
+3. Cena de Año Nuevo: elegir entre las 4 opciones del 31.
+4. Minivan de 7 plazas; voucher del seguro (a quién cubre).
 
 ## Qué sigue (Gaviota)
-- Tras el PIN: probar en la página publicada aceptar un cambio y deshacer.
-- Pulir: decir «Siguiente» en lugar de «Ahora» antes de llegar; 33 baños quedaron `verificado: false` (ver nota de cada uno).
-- Avisos de baños: Mission Bay abierto solo hasta fin de 2026; Living Coast cierra lunes y martes.
+- Costos por confirmar: estacionamientos, mina de Julian (precios 2023), Julian Pie, ice! después del 25 dic.
+- Replanear con Claude no conoce el campo `ficha`: si Claude rehace el 1 de enero, el desfile puede volver a mostrar trayecto.
+- Avisos: Heal the Bay (muelle de Santa Monica) sin horario de fin de semana; Mission Bay baños hasta fin de 2026.

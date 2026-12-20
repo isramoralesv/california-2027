@@ -7,7 +7,33 @@
     "horario": null,
     "nota": "Llegada 6:38 a.m. Sigan letreros a CBX; tengan a la mano los pases de abordar.",
     "fuente": "https://www.openstreetmap.org/relation/6714045",
-    "verificado": "2026-12-20"
+    "verificado": "2026-12-20",
+    "descripcion": "El aeropuerto de Tijuana, donde aterriza el vuelo de Viva. De aquí sale directo el puente de CBX hacia San Diego, sin salir a la calle.",
+    "que_hay": [
+      "Banda de equipaje documentado en llegadas",
+      "Baños antes de la salida y en el pasillo a CBX",
+      "Letreros «CBX» que llevan al puente",
+      "Cafés y comida rápida en la terminal"
+    ],
+    "costo": "No aplica (vuelo ya comprado).",
+    "con_diego": "Pasen al baño antes de ir a CBX: luego vienen filas de migración. Un snack a la mano ayuda con la desmañanada.",
+    "tiempo": "30 a 45 minutos (equipaje y caminar a CBX)",
+    "videos": [
+      {
+        "titulo": "AEROPUERTO de TIJUANA 🇲🇽 | TIJ | Guía de Aeropuerto",
+        "url": "https://www.youtube.com/watch?v=saLBczRW3ig",
+        "fuente": "youtube"
+      },
+      {
+        "titulo": "WALKING THROUGH AEROPUERTO DE TIJUANA | MÉXICO",
+        "url": "https://www.youtube.com/watch?v=Q4I2yJKbJHw",
+        "fuente": "youtube"
+      }
+    ],
+    "fuentes_ficha": [
+      "https://www.crossborderxpress.com/en/",
+      "https://www.openstreetmap.org/relation/6714045"
+    ]
   },
   "cbx": {
     "nombre": "Cross Border Xpress (lado EE. UU.)",
@@ -17,7 +43,34 @@
     "horario": "Abierto las 24 horas, todos los días",
     "nota": "Boleto familiar (4–6 personas) solo en mostradores CBX. 4 ene: llegar ~4 p.m.",
     "fuente": "https://www.crossborderxpress.com/en/tickets",
-    "verificado": "2026-12-20"
+    "verificado": "2026-12-20",
+    "descripcion": "Puente peatonal que une el aeropuerto de Tijuana con San Diego. Se cruza a pie con el boleto CBX y se pasa migración de EE. UU. dentro del mismo edificio.",
+    "que_hay": [
+      "Escaneo del boleto CBX (QR) y pase de abordar",
+      "Migración y aduana de EE. UU. (pasaportes, visas e I-94)",
+      "Rentadoras de autos en la terminal del lado EE. UU.",
+      "Estacionamiento y transporte a otras ciudades"
+    ],
+    "costo": "Boleto ya comprado (paquete familiar redondo para 6).",
+    "con_diego": "Llevarlo de la mano o en carriola en las filas. Tengan los 6 documentos juntos en una sola bolsa.",
+    "tiempo": "30 minutos a 1 hora, según la fila",
+    "videos": [
+      {
+        "titulo": "Cruzando del Aeropuerto de Tijuana Hacia San Diego por CBX",
+        "url": "https://www.youtube.com/watch?v=6N9RG4M-tVM",
+        "fuente": "youtube"
+      },
+      {
+        "titulo": "CBX el Puente Directo del Aeropuerto de TIJUANA a USA 🇲🇽🇺🇸 Guía Completa ✅",
+        "url": "https://www.youtube.com/watch?v=OiP9Chc6Xn0",
+        "fuente": "youtube"
+      }
+    ],
+    "fuentes_ficha": [
+      "https://www.crossborderxpress.com/en/",
+      "https://www.crossborderxpress.com/en/services/",
+      "https://www.crossborderxpress.com/en/tickets"
+    ]
   },
   "bayfront-cv": {
     "nombre": "Harbor Park (antes Bayside Park), Chula Vista",
@@ -27,7 +80,33 @@
     "horario": "Todos los días 6:00 a.m. – 10:30 p.m.",
     "nota": "Juegos náuticos nuevos (oct 2026), baños y estacionamiento gratis. Zona sur en obra.",
     "fuente": "https://www.portofsandiego.org/where-to-go/chula-vista/chula-vista-bayside-park",
-    "verificado": "2026-12-20"
+    "verificado": "2026-12-20",
+    "descripcion": "Parque frente a la bahía de Chula Vista, junto al hotel Gaylord Pacific. En octubre de 2026 estrenó juegos con tema náutico, y es ideal para estirar las piernas al llegar.",
+    "que_hay": [
+      "Juegos nuevos con tema náutico: resbaladillas, columpios, para trepar",
+      "Muelle de pesca con vista a la bahía",
+      "Playita de arena y ciclovía",
+      "Aparatos de ejercicio al aire libre",
+      "Baños y estacionamiento gratis"
+    ],
+    "costo": "Gratis (entrada y estacionamiento).",
+    "con_diego": "Los juegos nuevos son perfectos para que corra después del vuelo. La fuente de agua no abre sino hasta primavera de 2027.",
+    "tiempo": "1 a 2 horas",
+    "videos": [
+      {
+        "titulo": "New nautical-themed playground opens in Chula Vista",
+        "url": "https://www.youtube.com/watch?v=2AFDUs4VMxY",
+        "fuente": "youtube"
+      },
+      {
+        "titulo": "New playground opens on Chula Vista bayfront near Gaylord Pacific Hotel",
+        "url": "https://www.youtube.com/watch?v=5XR5lVEBdKY",
+        "fuente": "youtube"
+      }
+    ],
+    "fuentes_ficha": [
+      "https://www.portofsandiego.org/where-to-go/chula-vista/chula-vista-bayside-park"
+    ]
   },
   "holiday-bowl-desfile": {
     "nombre": "Desfile del Holiday Bowl – verlo en Waterfront Park",
@@ -37,7 +116,33 @@
     "horario": "Lun 28 dic 2026, 8:00 a.m. (carrera 5 km 7:45 a.m.); calles cerradas 6:30–11:45 a.m.",
     "nota": "Parque con juegos y fuente sobre la ruta. Llegar temprano; mejor trolebús o app.",
     "fuente": "https://holidaybowl.com/holiday-bowl-parade/",
-    "verificado": "2026-12-20"
+    "verificado": "2026-12-20",
+    "descripcion": "El desfile del Holiday Bowl recorre la bahía del centro de San Diego con globos gigantes, bandas de marcha y carros alegóricos. Presume tener más globos que cualquier otro desfile.",
+    "que_hay": [
+      "Globos gigantes inflables",
+      "Bandas de marcha y escoltas",
+      "Carros alegóricos",
+      "Carrera de 5 km antes del desfile (7:45 a.m.)",
+      "Waterfront Park: juegos y fuente junto a la ruta"
+    ],
+    "costo": "Gratis verlo en la calle. Gradas con boleto en Eventbrite (precio por confirmar).",
+    "con_diego": "Le van a encantar los globos. Lleguen antes para agarrar lugar adelante, y usen los juegos de Waterfront Park mientras empieza.",
+    "tiempo": "1.5 a 2 horas",
+    "videos": [
+      {
+        "titulo": "San Diego Holiday Bowl Parade highlights",
+        "url": "https://www.youtube.com/watch?v=2mjT1XoxFXA",
+        "fuente": "youtube"
+      },
+      {
+        "titulo": "Celebrating the Holiday Bowl Game & Parade in San Diego",
+        "url": "https://www.youtube.com/watch?v=mDZzYORkucQ",
+        "fuente": "youtube"
+      }
+    ],
+    "fuentes_ficha": [
+      "https://holidaybowl.com/holiday-bowl-parade/"
+    ]
   },
   "las-americas": {
     "nombre": "Las Americas Premium Outlets",
@@ -48,7 +153,39 @@
     "nota": "Área de juegos y comida rápida. No hay Nordstrom Rack; el más cercano: Plaza Bonita.",
     "fuente": "https://www.premiumoutlets.com/outlet/las-americas",
     "verificado": "2026-12-20",
-    "cierra": "20:00"
+    "cierra": "20:00",
+    "descripcion": "Outlet al aire libre junto a la frontera, a 15 minutos de la casa, con más de 150 tiendas de marca con descuento. Es el más cercano y no necesita I-94.",
+    "que_hay": [
+      "Tiendas de ropa, tenis y marcas deportivas con descuento",
+      "Tiendas para niños y outlet de Disney",
+      "Área de juegos para niños",
+      "Comida rápida y food trucks en el estacionamiento"
+    ],
+    "costo": "Entrada gratis. Estacionamiento: por confirmar.",
+    "con_diego": "Ubiquen el área de juegos para hacer pausas entre tiendas. Carriola indispensable: es un recorrido largo a pie.",
+    "tiempo": "3 a 4 horas",
+    "videos": [
+      {
+        "titulo": "Las Americas Premium Outlets: ¿Vale la pena? Guía completa y consejos de compras | SAN DIEGO",
+        "url": "https://www.youtube.com/watch?v=XkwOnkL_xw8",
+        "fuente": "youtube"
+      },
+      {
+        "titulo": "🛍️ Las Americas Premium Outlets: el paraíso de las compras en San Diego, California (USA)",
+        "url": "https://www.youtube.com/watch?v=JYmx9Unl5T0",
+        "fuente": "youtube"
+      },
+      {
+        "titulo": "Qué tiendas hay en los Outlet las Americas?",
+        "url": "https://www.youtube.com/watch?v=efEPDAFjhuQ",
+        "fuente": "youtube"
+      }
+    ],
+    "fuentes_ficha": [
+      "https://www.premiumoutlets.com/outlet/las-americas",
+      "https://www.simon.com/brands/play-area",
+      "https://govisitsandiego.com/things-to-do/shopping/las-americas-premium-outlets"
+    ]
   },
   "coronado": {
     "nombre": "Central Beach, Coronado (junto al Hotel del Coronado)",
@@ -58,7 +195,32 @@
     "horario": null,
     "nota": "Arena amplia y baños públicos en Ocean Blvd. Llevar suéter para el atardecer.",
     "fuente": "https://www.openstreetmap.org/node/358845839",
-    "verificado": "2026-12-20"
+    "verificado": "2026-12-20",
+    "descripcion": "Una de las playas más bonitas de San Diego, con arena ancha frente al histórico Hotel del Coronado. Al atardecer se pone espectacular.",
+    "que_hay": [
+      "Caminar por la arena amplia frente al Hotel del Coronado",
+      "Ver el atardecer sobre el Pacífico",
+      "Ver por fuera el hotel histórico de techos rojos",
+      "Baños públicos sobre Ocean Blvd"
+    ],
+    "costo": "Gratis. Estacionamiento en la calle: por confirmar.",
+    "con_diego": "Llévenle cubeta y pala: la arena es fina y perfecta para castillos. Hace frío al bajar el sol: suéter y cambio de ropa por si se moja.",
+    "tiempo": "1 a 2 horas",
+    "videos": [
+      {
+        "titulo": "Hotel del Coronado Beach at Sunset  | Coronado Island San Diego Walking Tour [4K]",
+        "url": "https://www.youtube.com/watch?v=0QzK8BvBZpo",
+        "fuente": "youtube"
+      },
+      {
+        "titulo": "Hotel del Coronado Full Tour 2026 |  America's Most Iconic Beach Resort",
+        "url": "https://www.youtube.com/watch?v=toh5xggyu2U",
+        "fuente": "youtube"
+      }
+    ],
+    "fuentes_ficha": [
+      "https://www.openstreetmap.org/node/358845839"
+    ]
   },
   "julian-mina": {
     "nombre": "Eagle and High Peak Mine (Eagle Mining Co.)",
@@ -68,7 +230,39 @@
     "horario": null,
     "nota": "Recorrido ~1 h con lavado de oro. ~$10 adulto; horario por confirmar: 760-765-0036.",
     "fuente": "https://www.openstreetmap.org/node/369172274",
-    "verificado": "2026-12-20"
+    "verificado": "2026-12-20",
+    "descripcion": "Mina de oro de la década de 1870 en el pueblito de Julian, en la montaña. Un guía los lleva por los túneles y explica cómo sacaban el oro.",
+    "que_hay": [
+      "Recorrido guiado por dos niveles de túneles",
+      "Herramientas, carritos y rieles de mina originales",
+      "Taladro de aire y cuarto de máquinas del elevador",
+      "Al final: lavar arena para buscar oro"
+    ],
+    "costo": "Por confirmar. En 2023: adulto $10, niños de 5 a 15 años $5, menores de 5 $1.",
+    "con_diego": "Le gustarán los túneles y buscar «oro» al final. Adentro está fresco y oscuro: chamarra y llevarlo de la mano.",
+    "tiempo": "1 a 1.5 horas",
+    "videos": [
+      {
+        "titulo": "Eagle Mining Co. Has A Great Guided Gold Mine Tour",
+        "url": "https://www.youtube.com/watch?v=tUQpVLpgOJA",
+        "fuente": "youtube"
+      },
+      {
+        "titulo": "About San Diego: Experience History in Julian's Eagle Mine",
+        "url": "https://www.youtube.com/watch?v=rD_aILK7gDM",
+        "fuente": "youtube"
+      },
+      {
+        "titulo": "Must Visit: Eagle Mining Co in Julian, CA #goldmine #mining #highpeakmine #goldrush #1870s #shorts",
+        "url": "https://www.youtube.com/watch?v=i56ltusEuJ0",
+        "fuente": "youtube"
+      }
+    ],
+    "fuentes_ficha": [
+      "https://showcaves.com/english/usa/mines/EaglePeak.html",
+      "https://www.aaa.com/travelinfo/ca/julian/attractions/eagle-and-high-peak-gold-mine-504293.html",
+      "https://thecoastnews.com/take-an-underground-tour-of-the-real-julian/"
+    ]
   },
   "julian-pay": {
     "nombre": "Julian Pie Company",
@@ -78,7 +272,33 @@
     "horario": "Todos los días 9:00 a.m. – 5:00 p.m. (fiestas por confirmar)",
     "nota": "Pay de manzana para llevar o comer ahí. Baños públicos a una cuadra.",
     "fuente": "https://visitjulian.com/wp-content/uploads/2026/03/Dining-Bakeries-01-26.pdf",
-    "verificado": "2026-12-20"
+    "verificado": "2026-12-20",
+    "descripcion": "La pastelería más famosa de Julian, pueblo conocido por sus manzanas. Hornean pays de manzana todos los días; hay fila, pero vale la pena.",
+    "que_hay": [
+      "Pay de manzana por rebanada o entero",
+      "Otros panes y repostería",
+      "Tienda de regalos",
+      "Calle principal de Julian para pasear después"
+    ],
+    "costo": "Precios por confirmar.",
+    "con_diego": "Una rebanada para compartir y caminar la calle principal. Los baños públicos están a una cuadra.",
+    "tiempo": "30 a 45 minutos",
+    "videos": [
+      {
+        "titulo": "Julian Pie Company",
+        "url": "https://www.youtube.com/watch?v=l3nbCGNqy7c",
+        "fuente": "youtube"
+      },
+      {
+        "titulo": "Julian Pie Company",
+        "url": "https://www.youtube.com/watch?v=buhduvQIF-Y",
+        "fuente": "youtube"
+      }
+    ],
+    "fuentes_ficha": [
+      "https://www.julianpie.com/",
+      "https://visitjulian.com/wp-content/uploads/2026/03/Dining-Bakeries-01-26.pdf"
+    ]
   },
   "sesame": {
     "nombre": "Sesame Place San Diego",
@@ -88,7 +308,40 @@
     "horario": null,
     "nota": "Navidad «Very Furry» hasta 3 ene. Horario del 31 dic por confirmar. Baños con cambiador.",
     "fuente": "https://sesameplace.com/san-diego/park-info",
-    "verificado": "2026-12-20"
+    "verificado": "2026-12-20",
+    "descripcion": "Parque de diversiones de Plaza Sésamo, hecho para niños chiquitos, a 10 minutos de la casa. En estas fechas tiene su Navidad «A Very Furry Christmas».",
+    "que_hay": [
+      "Juegos mecánicos para niños de la edad de Diego",
+      "Desfile navideño «Sesame Street Christmas Cavalcade»",
+      "Fiesta de baile navideña con los personajes",
+      "Encendido diario del árbol de Navidad de 24 pies",
+      "Fotos con Elmo y sus amigos vestidos de Navidad"
+    ],
+    "costo": "Boleto desde $49.99 por persona en línea (oferta navideña; varía por fecha). Diego paga; menores de 2 o 3 años no (el sitio se contradice). Estacionamiento desde $35.",
+    "con_diego": "Revisen la hora del desfile y del encendido del árbol en la app para no perderlos. Los baños tienen cambiador.",
+    "tiempo": "4 a 6 horas",
+    "videos": [
+      {
+        "titulo": "A Very Furry Christmas at Sesame Place San Diego",
+        "url": "https://www.youtube.com/watch?v=yNIu8Gkby_4",
+        "fuente": "youtube"
+      },
+      {
+        "titulo": "A Very Furry Christmas at Sesame Place San Diego 2024 - What's New? And Everything to See and Do!",
+        "url": "https://www.youtube.com/watch?v=5L1QfzyufLk",
+        "fuente": "youtube"
+      },
+      {
+        "titulo": "A Very Furry Christmas at Sesame Place San Diego 2022 Guide",
+        "url": "https://www.youtube.com/watch?v=l1pTEBqGJnk",
+        "fuente": "youtube"
+      }
+    ],
+    "fuentes_ficha": [
+      "https://sesameplace.com/san-diego/tickets/",
+      "https://sesameplace.com/san-diego/faq/general-information",
+      "https://sesameplace.com/san-diego/events/a-very-furry-christmas/"
+    ]
   },
   "la-jolla-focas": {
     "nombre": "Children's Pool, La Jolla (focas)",
@@ -98,7 +351,37 @@
     "horario": null,
     "nota": "Playa cerrada 15 dic–15 may por crías; se ven desde el malecón. Baños junto.",
     "fuente": "https://documents.coastal.ca.gov/reports/2019/6/Th21a&Th21b/Th21a&Th21b-6-2019-report.pdf",
-    "verificado": "2026-12-20"
+    "verificado": "2026-12-20",
+    "descripcion": "Pequeña playa de La Jolla protegida por un muro, donde descansan decenas de focas. Del 15 de diciembre al 15 de mayo es temporada de crías: la arena se cierra, pero se ven perfecto desde el malecón.",
+    "que_hay": [
+      "Ver focas y crías desde el muro y el malecón",
+      "Caminar por Coast Blvd con vista al mar",
+      "Pozas y acantilados de la costa de La Jolla",
+      "Baños públicos junto a la playa"
+    ],
+    "costo": "Gratis. Estacionamiento en la calle: por confirmar (se llena).",
+    "con_diego": "Cárguenlo para que vea por encima del muro. No acercarse ni hacer ruido: las crías están chiquitas.",
+    "tiempo": "1 a 1.5 horas",
+    "videos": [
+      {
+        "titulo": "Harbor seal pupping season begins in La Jolla | NBC 7 San Diego",
+        "url": "https://www.youtube.com/watch?v=XSRflD0LMk8",
+        "fuente": "youtube"
+      },
+      {
+        "titulo": "Harbor seal pupping season begins in La Jolla on Tuesday",
+        "url": "https://www.youtube.com/watch?v=UInBssY-PJk",
+        "fuente": "youtube"
+      },
+      {
+        "titulo": "Children's Pool, La Jolla | Famous spot for viewing harbor seals #california",
+        "url": "https://www.youtube.com/watch?v=LcNxTlzoKi8",
+        "fuente": "youtube"
+      }
+    ],
+    "fuentes_ficha": [
+      "https://documents.coastal.ca.gov/reports/2019/6/Th21a&Th21b/Th21a&Th21b-6-2019-report.pdf"
+    ]
   },
   "griffith": {
     "nombre": "Observatorio Griffith",
@@ -109,7 +392,39 @@
     "nota": "Entrada gratis. Estacionamiento de pago (solo tarjeta) y se llena; opción DASH.",
     "fuente": "https://griffithobservatory.lacity.gov/visit/",
     "verificado": "2026-12-20",
-    "cierra": "22:00"
+    "cierra": "22:00",
+    "descripcion": "Observatorio en lo alto de las colinas de Los Ángeles, con vista al letrero de Hollywood y a toda la ciudad. La entrada es gratis.",
+    "que_hay": [
+      "Vista al letrero de Hollywood y a la ciudad",
+      "Exhibiciones del espacio y péndulo gigante",
+      "Terrazas con vista panorámica",
+      "Show de planetario (boleto aparte)"
+    ],
+    "costo": "Entrada gratis. Planetario: adulto $12, niños 5–12 $8; menores de 5 gratis solo en la primera función del día. Estacionamiento de pago solo con tarjeta (tarifa por confirmar). Bus DASH: 50 centavos; menores de 4 gratis.",
+    "con_diego": "Vayan temprano (abre 10 a.m. el sábado). Los menores de 5 solo entran a la primera función del planetario, sentados en las piernas.",
+    "tiempo": "1.5 a 2 horas",
+    "videos": [
+      {
+        "titulo": "What you should know visiting Griffith Observatory",
+        "url": "https://www.youtube.com/watch?v=JPJNqAcfSpw",
+        "fuente": "youtube"
+      },
+      {
+        "titulo": "How to Get to Griffith Observatory: Hiking vs. Driving vs. Bus",
+        "url": "https://www.youtube.com/watch?v=Y7e9mh2UmuA",
+        "fuente": "youtube"
+      },
+      {
+        "titulo": "Griffith Observatory Tour - Los Angeles, California",
+        "url": "https://www.youtube.com/watch?v=P_Pxot31StM",
+        "fuente": "youtube"
+      }
+    ],
+    "fuentes_ficha": [
+      "https://griffithobservatory.lacity.gov/visit/",
+      "https://griffithobservatory.lacity.gov/visit/getting-here/",
+      "https://griffithobservatory.lacity.gov/exhibits/samuel-oschin-planetarium/"
+    ]
   },
   "paseo-fama": {
     "nombre": "Paseo de la Fama – TCL Chinese Theatre",
@@ -119,7 +434,32 @@
     "horario": null,
     "nota": "Huellas de estrellas en el patio. Mucha gente: Diego de la mano. Plaza Ovation al lado.",
     "fuente": "https://www.openstreetmap.org/way/424105908",
-    "verificado": "2026-12-20"
+    "verificado": "2026-12-20",
+    "descripcion": "La calle de las estrellas de Hollywood y el famoso Teatro Chino TCL, con las huellas de manos y pies de artistas en su patio.",
+    "que_hay": [
+      "Buscar estrellas famosas en la banqueta",
+      "Huellas de manos y pies en el patio del Teatro Chino",
+      "Plaza Ovation Hollywood, al lado, con vista al letrero",
+      "Tiendas de recuerdos sobre Hollywood Blvd"
+    ],
+    "costo": "Gratis verlo. Estacionamiento en Ovation Hollywood: por confirmar.",
+    "con_diego": "Hay mucha gente y personajes disfrazados que piden propina: Diego de la mano. Que compare su mano con las huellas famosas.",
+    "tiempo": "45 minutos a 1 hora",
+    "videos": [
+      {
+        "titulo": "Hollywood Walk of Fame & TCL Chinese Theatre - LA’s Most Iconic Landmarks!",
+        "url": "https://www.youtube.com/watch?v=fLPBZHVlr8E",
+        "fuente": "youtube"
+      },
+      {
+        "titulo": "Exploring Hollywood Boulevard, Walk of Fame and the imprints at TCL Chinese Theatre",
+        "url": "https://www.youtube.com/watch?v=Cc8qhdWHOUw",
+        "fuente": "youtube"
+      }
+    ],
+    "fuentes_ficha": [
+      "https://www.openstreetmap.org/way/424105908"
+    ]
   },
   "santa-monica": {
     "nombre": "Muelle de Santa Monica",
@@ -129,7 +469,40 @@
     "horario": "Todos los días 6:00 a.m. – 10:00 p.m.",
     "nota": "Baños gratis en el muelle y juegos en la arena. Estacionar en lotes del centro.",
     "fuente": "https://www.santamonicapier.org/faqs",
-    "verificado": "2026-12-20"
+    "verificado": "2026-12-20",
+    "descripcion": "El muelle clásico de Los Ángeles, con su rueda de la fortuna frente al mar. Entrar al muelle es gratis; los juegos de Pacific Park se pagan aparte.",
+    "que_hay": [
+      "Rueda de la fortuna y juegos de Pacific Park",
+      "Zona de juegos para niños chicos (Kid's Cove, 6 juegos)",
+      "Carrusel histórico",
+      "Caminar sobre el muelle y jugar en la arena",
+      "Baños gratis en el muelle"
+    ],
+    "costo": "Entrada gratis. Juegos de Pacific Park: $5 a $15 cada uno. Estacionamiento en lotes con tarifa publicada (por confirmar).",
+    "con_diego": "Kid's Cove tiene 6 juegos para chiquitos. Ojo: el acuario Heal the Bay pausó sus horarios de fin de semana desde oct 2026.",
+    "tiempo": "1.5 a 2 horas",
+    "videos": [
+      {
+        "titulo": "Santa Monica Pier Rides | Pacific Park (Everything in 8 minutes)",
+        "url": "https://www.youtube.com/watch?v=-9hP1NqmtW0",
+        "fuente": "youtube"
+      },
+      {
+        "titulo": "Santa Monica Pier Walk 🚧 | Changes, Crowds & Ocean Views",
+        "url": "https://www.youtube.com/watch?v=PflVNMiPDMM",
+        "fuente": "youtube"
+      },
+      {
+        "titulo": "🎡 POV: Pacific Wheel at Pacific Park on the Santa Monica Pier",
+        "url": "https://www.youtube.com/watch?v=PGkUIWxrbOo",
+        "fuente": "youtube"
+      }
+    ],
+    "fuentes_ficha": [
+      "https://www.santamonicapier.org/faqs",
+      "https://pacpark.com/faq/",
+      "https://healthebay.org/aquarium/"
+    ]
   },
   "floatfest": {
     "nombre": "Floatfest 2027 (carros del Desfile de las Rosas)",
@@ -140,7 +513,37 @@
     "nota": "Adulto $26.50, ≤5 años gratis; solo en línea (sharpseating.com). Bolsa transparente.",
     "fuente": "https://www.visitpasadena.com/events/annual-events/floatfest/",
     "verificado": "2026-12-20",
-    "cierra": "17:00"
+    "cierra": "17:00",
+    "descripcion": "Después del Desfile de las Rosas, los carros alegóricos se quedan estacionados para verlos de cerca. Están cubiertos de flores, semillas y hojas naturales.",
+    "que_hay": [
+      "Carros alegóricos del desfile, de cerca",
+      "Ver los detalles hechos con flores y semillas",
+      "Puestos de comida y food trucks",
+      "Shuttle gratis desde estacionamientos (con el boleto)"
+    ],
+    "costo": "Adulto $26.50; 5 años o menos gratis (Diego no paga). Solo en línea en sharpseating.com. Shuttle gratis con el boleto.",
+    "con_diego": "Son como 2.5 millas a pie: la carriola cuesta trabajo por el terreno, mejor la carriola ligera o cargarlo. Pueden llevar snacks, no hieleras.",
+    "tiempo": "2 horas o más",
+    "videos": [
+      {
+        "titulo": "Rose Parade floats on display for Floatfest in Pasadena",
+        "url": "https://www.youtube.com/watch?v=S8DdS4COXVg",
+        "fuente": "youtube"
+      },
+      {
+        "titulo": "Checking out the Rose Parade floats at Floatfest",
+        "url": "https://www.youtube.com/watch?v=ltLN1eekpFU",
+        "fuente": "youtube"
+      },
+      {
+        "titulo": "Floatfest opens in Pasadena with up‑close look at Rose Parade floats",
+        "url": "https://www.youtube.com/watch?v=O-Cr73NiRv8",
+        "fuente": "youtube"
+      }
+    ],
+    "fuentes_ficha": [
+      "https://www.visitpasadena.com/events/annual-events/floatfest/"
+    ]
   },
   "capistrano": {
     "nombre": "Misión San Juan Capistrano",
@@ -151,7 +554,39 @@
     "nota": "Adulto $19, 5–17 años $11; Diego (4) por confirmar. Dom 3 ene abre normal.",
     "fuente": "https://www.missionsjc.com/",
     "verificado": "2026-12-20",
-    "cierra": "17:00"
+    "cierra": "17:00",
+    "descripcion": "La «joya de las misiones de California», fundada en 1776. Tiene jardines preciosos, la capilla Serra (la más antigua en uso en California) y las ruinas de la Gran Iglesia de Piedra.",
+    "que_hay": [
+      "Capilla Serra, todavía en pie",
+      "Ruinas de la Gran Iglesia de Piedra",
+      "Jardines y fuentes",
+      "Museo e historia de los pueblos nativos",
+      "3 audioguías gratis, también en español"
+    ],
+    "costo": "Adulto $19, mayores de 60 $16, de 5 a 17 años $11; niños de 4 o menos gratis (Diego no paga). Incluye audioguías.",
+    "con_diego": "Los jardines y patios son buenos para que camine sin peligro. Hay una audioguía pensada para niños y jóvenes.",
+    "tiempo": "1.5 a 2 horas",
+    "videos": [
+      {
+        "titulo": "Mission San Juan Capistrano - The Jewel of the California Missions",
+        "url": "https://www.youtube.com/watch?v=d4lAzBs_dfY",
+        "fuente": "youtube"
+      },
+      {
+        "titulo": "How to visit San Juan Capistrano CA",
+        "url": "https://www.youtube.com/watch?v=P-OoCj8NV8I",
+        "fuente": "youtube"
+      },
+      {
+        "titulo": "Mission San Juan Capistrano Tour and History",
+        "url": "https://www.youtube.com/watch?v=3MeOE3Hm8Ho",
+        "fuente": "youtube"
+      }
+    ],
+    "fuentes_ficha": [
+      "https://www.missionsjc.com/",
+      "https://www.missionsjc.com/visit/"
+    ]
   },
   "laguna": {
     "nombre": "Main Beach Park / Heisler Park, Laguna Beach",
@@ -161,7 +596,32 @@
     "horario": null,
     "nota": "Juegos y baños junto a la arena; Heisler Park caminando al norte por el malecón.",
     "fuente": "https://www.openstreetmap.org/relation/7099358",
-    "verificado": "2026-12-20"
+    "verificado": "2026-12-20",
+    "descripcion": "Pueblo de playa con galerías de arte y caletas. Main Beach está en pleno centro, y caminando al norte por el malecón llegan a Heisler Park, con miradores sobre el mar.",
+    "que_hay": [
+      "Main Beach: arena, juegos y baños junto a la playa",
+      "Malecón hasta Heisler Park con miradores",
+      "Pozas de marea cuando baja la marea",
+      "Galerías, heladerías y tiendas del centro"
+    ],
+    "costo": "Gratis. Estacionamiento con parquímetro: tarifa por confirmar.",
+    "con_diego": "Los juegos de Main Beach están junto a la arena. En las pozas, sandalias que agarren bien y no levantar animalitos.",
+    "tiempo": "2 a 3 horas",
+    "videos": [
+      {
+        "titulo": "Laguna Beach Full Walk 4K | A Beautiful Stroll from Heisler Park to Main Beach",
+        "url": "https://www.youtube.com/watch?v=Eo5hzkO0P_Q",
+        "fuente": "youtube"
+      },
+      {
+        "titulo": "LAGUNA BEACH, CALIFORNIA 🇺🇸 | Village, Main Beach & Heisler Park | 4K Walking Tour",
+        "url": "https://www.youtube.com/watch?v=dtQeiEITdDQ",
+        "fuente": "youtube"
+      }
+    ],
+    "fuentes_ficha": [
+      "https://www.openstreetmap.org/relation/7099358"
+    ]
   },
   "nordstrom-mv": {
     "nombre": "Nordstrom Rack Mission Valley",
@@ -172,7 +632,27 @@
     "nota": "Abre el 1 de enero. Hay otro más cerca de la casa: Plaza Bonita, National City.",
     "fuente": "https://stores.nordstromrack.com/us/ca/san-diego/1640-camino-del-rio-n",
     "verificado": "2026-12-20",
-    "cierra": "21:00"
+    "cierra": "21:00",
+    "descripcion": "Tienda de descuento de Nordstrom en Mission Valley, junto al centro comercial Fashion Valley. Ropa, zapatos y bolsas de marca a precio rebajado.",
+    "que_hay": [
+      "Ropa de marca con descuento para toda la familia",
+      "Zapatos y tenis",
+      "Bolsas, accesorios y artículos de casa",
+      "Centros comerciales de Mission Valley cerca"
+    ],
+    "costo": "Entrada gratis.",
+    "con_diego": "Es tienda grande sin juegos: vayan por turnos, mientras unos compran otros pasean a Diego.",
+    "tiempo": "1 a 2 horas",
+    "videos": [
+      {
+        "titulo": "Christmas 2021 Deals/discounts @ NORDSTROM RACK Shopping tour -Mission Valley Oct 16, 2021",
+        "url": "https://www.youtube.com/watch?v=LlaFgilYi5k",
+        "fuente": "youtube"
+      }
+    ],
+    "fuentes_ficha": [
+      "https://stores.nordstromrack.com/us/ca/san-diego/1640-camino-del-rio-n"
+    ]
   },
   "carlsbad-outlets": {
     "nombre": "Carlsbad Premium Outlets",
@@ -182,6 +662,269 @@
     "horario": null,
     "nota": "Horario de fiestas por confirmar. Requiere I-94 (más de 25 millas de la frontera).",
     "fuente": "https://www.premiumoutlets.com/outlet/carlsbad",
-    "verificado": "2026-12-20"
+    "verificado": "2026-12-20",
+    "descripcion": "Outlet al aire libre en Carlsbad, a unos 50 minutos de la casa y cerca de LEGOLAND. Más tranquilo que Las Americas, pero requiere I-94.",
+    "que_hay": [
+      "Tiendas de marca con descuento al aire libre",
+      "Restaurantes y comida rápida",
+      "Cerca de LEGOLAND y Carlsbad Village"
+    ],
+    "costo": "Entrada gratis. Estacionamiento: por confirmar.",
+    "con_diego": "Pasillos al aire libre, buenos para la carriola. Combínenlo con un rato en la playa de Carlsbad para que descanse de tiendas.",
+    "tiempo": "2 a 3 horas",
+    "videos": [
+      {
+        "titulo": "Carlsbad Premium Outlets Shopping Spree! BEST Deals, Top Brands & Family Fun",
+        "url": "https://www.youtube.com/watch?v=_7p5D_YdY7Y",
+        "fuente": "youtube"
+      },
+      {
+        "titulo": "Carlsbad Premium Outlets | Full Walking Tour [4K UHD]",
+        "url": "https://www.youtube.com/watch?v=UdXIkux8k3o",
+        "fuente": "youtube"
+      }
+    ],
+    "fuentes_ficha": [
+      "https://www.premiumoutlets.com/outlet/carlsbad"
+    ]
+  },
+  "living-coast": {
+    "nombre": "The Living Coast Discovery Center – Año Nuevo «Color Me Wild in 2027»",
+    "direccion": "1000 Gunpowder Point Dr, Chula Vista, CA 91910",
+    "lat": 32.6402,
+    "lng": -117.11004,
+    "horario": "Jue 31 dic 2026, 6:00–9:00 p.m. (horario normal: mié–vie 10–4, sáb–dom 10–5)",
+    "nota": "Fiesta familiar de Año Nuevo, a 10 min de la casa. $27 por persona; comprar antes en línea.",
+    "fuente": "https://www.thelivingcoast.org/programs-events-upcoming-events/color-me-wild-in-2027/",
+    "verificado": "2026-12-20",
+    "cierra": "21:00",
+    "descripcion": "Pequeño zoológico y acuario en la reserva natural de la bahía de Chula Vista, con águilas, tortugas marinas, tiburones y rayas. El 31 de diciembre hace su fiesta familiar de Año Nuevo, con cuenta regresiva temprana.",
+    "que_hay": [
+      "Pasaporte de colores: sellos por estación y calcomanía de premio",
+      "Pista de baile con DJ y cuenta regresiva",
+      "Conocer a los animales embajadores del centro",
+      "Manualidades de camuflaje y cabina de fotos",
+      "Burbujas, magia y bichos nocturnos con luz UV",
+      "Puestos de comida (se paga aparte)"
+    ],
+    "costo": "Fiesta: $27 por persona (Diego paga; de 0 a 2 años gratis), en línea. Alimentar tiburones y rayas $15 y pintacaritas $5, aparte. Estacionamiento gratis.",
+    "con_diego": "Es para familias y termina a las 9: Diego llega a la «medianoche» sin desvelarse. Vístanlo de colores, como pide la fiesta.",
+    "tiempo": "2 a 3 horas",
+    "videos": [
+      {
+        "titulo": "Chula Vista On the Road Special: A look at the Living Coast Discovery Center",
+        "url": "https://www.youtube.com/watch?v=jnEpAyQKHuQ",
+        "fuente": "youtube"
+      },
+      {
+        "titulo": "What Is The Living Coast Discovery Center?",
+        "url": "https://www.youtube.com/watch?v=JU7EXh0tN1w",
+        "fuente": "youtube"
+      },
+      {
+        "titulo": "Full Tour of the LIVING COAST DISCOVERY CENTER | Eagles, Turtles, Sharks & More!",
+        "url": "https://www.youtube.com/watch?v=MRZTLV8D1-4",
+        "fuente": "youtube"
+      }
+    ],
+    "fuentes_ficha": [
+      "https://www.thelivingcoast.org/programs-events-upcoming-events/color-me-wild-in-2027/",
+      "https://115547.blackbaudhosting.com/115547/Color-Me-Wild-in-2027",
+      "https://www.thelivingcoast.org/visit/admissions/"
+    ]
+  },
+  "gaylord-pacific": {
+    "nombre": "Gaylord Pacific Resort – ice! y Old Hickory Steakhouse",
+    "direccion": "1000 H St, Chula Vista, CA 91910",
+    "lat": 32.62816,
+    "lng": -117.10392,
+    "horario": "ice!: 20 nov 2026 – 3 ene 2027, boletos con horario. Old Hickory: cena 5:30–10 p.m., cerrado los martes (por confirmar).",
+    "nota": "Hotel en la bahía de Chula Vista con la Navidad de Charlie Brown en hielo. Todo se paga con tarjeta.",
+    "fuente": "https://www.christmasatgaylordpacific.com/",
+    "verificado": "2026-12-20",
+    "descripcion": "Hotel nuevo frente a la bahía de Chula Vista que en Navidad se llena de luces. Su atracción estrella es ice!: escenas de «A Charlie Brown Christmas» talladas en más de 2 millones de libras de hielo, a 9 °F (−13 °C).",
+    "que_hay": [
+      "ice!: Charlie Brown y Snoopy esculpidos en hielo",
+      "Resbaladillas de hielo (hay una para niños chicos)",
+      "Tubing en nieve, decorar galletas de jengibre, fotos con Santa",
+      "Más de 3 millones de luces navideñas en el hotel",
+      "Cena en Old Hickory Steakhouse (reservar mesa para 6)"
+    ],
+    "costo": "ice!: precio según fecha y hora, solo en línea (oficial: «desde $20» con código SAVE30 hasta el 25 dic; después por confirmar). Diego paga; 3 años o menos gratis. Estacionamiento $45 por día (valet $65).",
+    "con_diego": "Adentro de ice! no entran carriolas y hace muchísimo frío: les prestan parka, pero lleven guantes y gorro. Menores de 4 años o de 40 pulgadas solo usan la resbaladilla de niños.",
+    "tiempo": "ice!: 20 a 40 minutos; con cena y luces, 2 a 3 horas",
+    "videos": [
+      {
+        "titulo": "We Went Inside San Diego's Freezing Christmas Wonderland at Gaylord Pacific!",
+        "url": "https://www.youtube.com/watch?v=1RVsrWwYMyQ",
+        "fuente": "youtube"
+      },
+      {
+        "titulo": "ICE! A Charlie Brown Christmas at Gaylord Pacific 2026 | Full Tour & Holiday Activities",
+        "url": "https://www.youtube.com/watch?v=jE4q1vUL9lQ",
+        "fuente": "youtube"
+      },
+      {
+        "titulo": "I got a sneak peek at the ice! Featuring A Charlie Brown Christmas in #chulavista",
+        "url": "https://www.youtube.com/watch?v=6PEndlsxo6Q",
+        "fuente": "youtube"
+      }
+    ],
+    "fuentes_ficha": [
+      "https://www.christmasatgaylordpacific.com/",
+      "https://www.christmasatgaylordpacific.com/faqs",
+      "https://tickets.gaylordpacific.com/eventperformances.asp?evt=21",
+      "https://www.opentable.com/r/old-hickory-steakhouse-at-gaylord-pacific-resort-chula-vista",
+      "https://www.kpbs.org/events/ongoing/a-charlie-brown-christmas-holiday-attraction-at-gaylord-pacific"
+    ]
+  },
+  "seaworld-fuegos": {
+    "nombre": "Mariner's Point, Mission Bay – fuegos artificiales de SeaWorld",
+    "direccion": "Mariners Way (Mariner's Point Park), Mission Bay, San Diego, CA 92109",
+    "lat": 32.76605,
+    "lng": -117.24545,
+    "horario": "Fuegos de SeaWorld: jue 31 dic 2026, 9:00 p.m.",
+    "nota": "Ver gratis los fuegos desde fuera del parque. Baños y juegos en Bonita Cove, al lado.",
+    "fuente": "https://seaworld.com/san-diego/events/new-years-eve",
+    "verificado": "2026-12-20",
+    "cierra": "22:00",
+    "descripcion": "Parque de pasto a la orilla de Mission Bay, del lado de Mission Beach. La noche del 31 de diciembre SeaWorld lanza fuegos artificiales a las 9 p.m. y se ven desde la orilla de la bahía, a unos 2 km.",
+    "que_hay": [
+      "Ver los fuegos de SeaWorld de las 9 p.m. sobre la bahía",
+      "Pasto amplio para extender una cobija",
+      "Juegos y baños en Bonita Cove, junto",
+      "Alternativa pagada: fiesta familiar dentro de SeaWorld"
+    ],
+    "costo": "Gratis desde fuera. Estacionamiento: por confirmar. Dentro de SeaWorld, la Family Bash cuesta adulto $74.99 y niño $39.99, más la entrada al parque.",
+    "con_diego": "Fuegos a las 9 p.m.: lleguen antes de las 8:30 con chamarras y cobija. Si le molesta el ruido, lleven orejeras o audífonos.",
+    "tiempo": "1.5 a 2.5 horas",
+    "videos": [
+      {
+        "titulo": "SeaWorld San Diego Fireworks Parade of Happy New Year of December 31, 2024.",
+        "url": "https://www.youtube.com/watch?v=euDzibaMjzo",
+        "fuente": "youtube"
+      },
+      {
+        "titulo": "Mission Bay Fest takes center stage at Mariner's Point Park this weekend",
+        "url": "https://www.youtube.com/watch?v=XUIAjrF-vIY",
+        "fuente": "youtube"
+      }
+    ],
+    "fuentes_ficha": [
+      "https://seaworld.com/san-diego/events/new-years-eve",
+      "https://www.openstreetmap.org/way/31357299",
+      "https://www.sandiego.gov/park-and-recreation/parks/regional/missionbay/bonitacove"
+    ]
+  },
+  "nordstrom-plaza-bonita": {
+    "nombre": "Nordstrom Rack – Westfield Plaza Bonita",
+    "direccion": "3010 Plaza Bonita Rd, Ste 2036, National City, CA 91950",
+    "lat": 32.65705,
+    "lng": -117.06537,
+    "horario": "Lun–sáb 10 a.m. – 9 p.m.; dom 11 a.m. – 7 p.m.; 31 dic y 1 ene 10 a.m. – 9 p.m.",
+    "nota": "El Nordstrom Rack más cercano a la casa (unos 10 min), dentro del centro comercial.",
+    "fuente": "https://stores.nordstromrack.com/us/ca/national-city/3010-plaza-bonita-rd",
+    "verificado": "2026-12-20",
+    "cierra": "21:00",
+    "descripcion": "Tienda de descuento de Nordstrom dentro del centro comercial Westfield Plaza Bonita, a unos 10 minutos de la casa. Es la opción más cómoda para el Nordstrom Rack que querían.",
+    "que_hay": [
+      "Ropa de marca con descuento",
+      "Zapatos, tenis y bolsas",
+      "Todo el centro comercial Plaza Bonita alrededor",
+      "Sala familiar con baños y cambiador en la planta 1"
+    ],
+    "costo": "Entrada gratis.",
+    "con_diego": "La sala familiar de Plaza Bonita (planta 1) tiene baños con cambiador. El domingo cierra a las 7 p.m.",
+    "tiempo": "1 a 2 horas",
+    "videos": [
+      {
+        "titulo": "Store Tour Of Nordstrom Rack Plaza Bonita National City CA",
+        "url": "https://www.youtube.com/watch?v=HhIFn5Rq5d8",
+        "fuente": "youtube"
+      }
+    ],
+    "fuentes_ficha": [
+      "https://stores.nordstromrack.com/us/ca/national-city/3010-plaza-bonita-rd",
+      "https://www.westfield.com/plazabonita/service-detail/Wheelchairs",
+      "https://www.openstreetmap.org/node/596884339"
+    ]
+  },
+  "doheny": {
+    "nombre": "Doheny State Beach, Dana Point",
+    "direccion": "25300 Dana Point Harbor Dr, Dana Point, CA 92629",
+    "lat": 33.46383,
+    "lng": -117.6874,
+    "horario": "Todos los días 6:00 a.m. – 10:00 p.m.; centro de visitantes sáb y dom 10 a.m. – 4 p.m.",
+    "nota": "Plan B de Laguna: playa tranquila con pasto, mesas y baños, a 10 min de la Misión.",
+    "fuente": "https://www.parks.ca.gov/?page_id=645",
+    "verificado": "2026-12-20",
+    "cierra": "22:00",
+    "descripcion": "Playa estatal junto al puerto de Dana Point, a 10 minutos de la Misión de San Juan Capistrano. Es más tranquila y fácil que Laguna: se estaciona junto a la arena y hay un pasto enorme para picnic.",
+    "que_hay": [
+      "Playa amplia junto al puerto de Dana Point",
+      "Pasto de 5 acres con mesas para picnic",
+      "Centro de visitantes con acuarios y poza de marea (fines de semana)",
+      "Baños accesibles y regaderas"
+    ],
+    "costo": "Estacionamiento: $15 por auto por día (temporada baja). La playa es gratis.",
+    "con_diego": "El centro de visitantes con peceras abre sáb y dom de 10 a 4: el domingo 3 le toca. Lleven cambio de ropa por si se moja.",
+    "tiempo": "1.5 a 2 horas",
+    "videos": [
+      {
+        "titulo": "Doheny State Beach - Dana Point California | Overview",
+        "url": "https://www.youtube.com/watch?v=s2nx2T7v4Ps",
+        "fuente": "youtube"
+      },
+      {
+        "titulo": "Doheny State Beach Picnic Area Dana Point California | Relaxing Oceanfront Park in 4K",
+        "url": "https://www.youtube.com/watch?v=s9TDHLzl3A4",
+        "fuente": "youtube"
+      }
+    ],
+    "fuentes_ficha": [
+      "https://www.parks.ca.gov/?page_id=645",
+      "https://www.openstreetmap.org/way/428958600"
+    ]
+  },
+  "rose-parade": {
+    "nombre": "Desfile de las Rosas (Rose Parade), Pasadena – por TV",
+    "direccion": "Colorado Blvd, Pasadena, CA (ruta del desfile)",
+    "lat": 34.14584,
+    "lng": -118.1437,
+    "horario": "Vie 1 ene 2027, 8:00 a.m. hora del Pacífico (unas 2 horas)",
+    "nota": "Lo verán por TV desde la casa. KTLA lo transmite desde las 6 a.m. y gratis en KTLA.com.",
+    "fuente": "https://ktla.com/morning-news/gayle-on-the-go/2027-rose-parade-float-preview-2-trader-joes-kaiser-permanente/amp/",
+    "verificado": "2026-12-20",
+    "descripcion": "El desfile de Año Nuevo más famoso de EE. UU.: carros alegóricos cubiertos solo de flores y materiales naturales, bandas de marcha y caballos por Colorado Blvd en Pasadena. El de 2027 es el número 138, con el tema «Welcome» y en honor a Dolly Parton.",
+    "que_hay": [
+      "Carros alegóricos hechos de flores, semillas y hojas",
+      "Bandas de marcha de todo el país (y de otros)",
+      "Caballos y jinetes",
+      "Después: el partido del Rose Bowl en la tarde",
+      "Los mismos carros se ven de cerca en Floatfest (1–3 ene)"
+    ],
+    "costo": "Gratis por TV. 2027: KTLA confirmado (6 a.m.; streaming gratis en KTLA.com y la app KTLA+). En 2026 lo pasaron también ABC, NBC y, en español, Telemundo; para 2027, confirmar en la guía de la tele.",
+    "con_diego": "Desayuno en pijama viendo el desfile: que cuente caballos y busque su carro favorito para ir a verlo el 2 en Floatfest.",
+    "tiempo": "2 horas",
+    "videos": [
+      {
+        "titulo": "Ring in the New Year with the 2026 Rose Parade presented by Honda, live from Pasadena!",
+        "url": "https://www.youtube.com/watch?v=DA08fnUh2PM",
+        "fuente": "youtube"
+      },
+      {
+        "titulo": "Rose Parade 2026 Pasadena, California | World’s Grandest Cinematic Floral Procession (8K HDR)",
+        "url": "https://www.youtube.com/watch?v=xlcf0OaiKeA",
+        "fuente": "youtube"
+      }
+    ],
+    "fuentes_ficha": [
+      "https://ktla.com/morning-news/gayle-on-the-go/2027-rose-parade-float-preview-2-trader-joes-kaiser-permanente/amp/",
+      "https://abc7news.com/story/dolly-parton-posthumously-named-2027-rose-parade-grand-marshal/20175066/",
+      "https://www.nbclosangeles.com/entertainment/entertainment-news/2026-rose-parade-date-start-time-how-to-watch-stream/3824650/",
+      "https://abc.com/news/f931c5a6-8154-48d3-964b-b8fdd5f226d3/category/1138628",
+      "https://tournamentofroses.com/broadcast-partners/",
+      "https://www.openstreetmap.org/way/405328914"
+    ]
   }
 }

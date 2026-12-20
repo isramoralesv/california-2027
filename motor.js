@@ -82,7 +82,7 @@ export function proyectar(dia, ahora, pos, coords, lugares = []) {
     if (b.fijo) {
       filas[i] = { inicio: plan, retraso: 0, viaje };
       if (listo > plan + 5) {
-        avisos.push({ tipo: 'urgente', i, texto: `¡Van tarde para «${b.titulo}»! Les toma como ${viaje} min llegar y es a las ${b.hora}. Salgan ya.` });
+        avisos.push({ tipo: 'urgente', i, texto: `¡Van tarde para «${b.titulo}»! ${viaje ? `Les toma como ${viaje} min llegar y empieza` : 'Empieza'} a las ${b.hora}. Salgan ya.` });
       }
       t = plan + (b.dura ?? 0);
       if (c) aqui = c;

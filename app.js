@@ -17,7 +17,6 @@ const TIPOS = {
   ninos: ['🧸', 'Niños'],
   super: ['🛒', 'Súper y farmacia'],
 };
-const ESTADOS = { confirmado: 'Confirmado', plan: 'Plan', sugerencia: 'Sugerencia', opcional: 'Opcional', 'por-confirmar': 'Por confirmar' };
 const ES_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -33,7 +32,6 @@ let filtro = 'todo';
 let verTodos = false;
 let vigia = null;
 let propuesta = null; // lo último que propuso Claude para el día abierto
-let respuestaClaude = '';
 let ocupado = '';
 
 // Modo prueba (solo para revisar la página): ?simular=2027-01-03T14:30&pos=33.50,-117.66
@@ -80,8 +78,11 @@ function textoDistancia(desde, l) {
 }
 
 // ---------- Datos ----------
+const conAcceso = () => ({ 'Content-Type': 'application/json', 'X-ACCESO': localStorage.getItem('acceso-worker') ?? '' });
+
 async function json(url, op) {
   const r = await fetch(url, { cache: 'no-cache', ...op });
+  if (r.status === 401 && op?.headers?.['X-ACCESO'] !== undefined) localStorage.removeItem('acceso-worker'); // pedirá la contraseña otra vez
   if (!r.ok) {
     const e = new Error(`${url}: ${r.status}`);
     e.status = r.status;
@@ -115,6 +116,7 @@ function centroCasa() {
   return { lat: cv.reduce((a, l) => a + l.lat, 0) / cv.length, lng: cv.reduce((a, l) => a + l.lng, 0) / cv.length };
 }
 function coordsBloque(b) {
+  if (!b.sitio && typeof b.lat === 'number') return { lat: b.lat, lng: b.lng }; // agregado desde «Cerca de ti»
   if (!b.sitio) return null;
   if (b.sitio === 'casa') return centroCasa();
   const s = sitios[b.sitio];
@@ -144,7 +146,7 @@ function pintarDias() {
 }
 function ir(v, { empuja = true, arriba = true } = {}) {
   if (!vistas.includes(v)) v = inicial();
-  if (v !== actual) { verTodos = false; propuesta = null; respuestaClaude = ''; }
+  if (v !== actual) { verTodos = false; propuesta = null; }
   actual = v;
   if (empuja && location.hash !== `#${v}`) history.replaceState(null, '', `${location.search}#${v}`);
   pintarDias();
@@ -154,6 +156,7 @@ function ir(v, { empuja = true, arriba = true } = {}) {
   if (v !== 'antes' && v !== 'info') pintarCerca();
   if (!$('#capa-mapa').hidden) pintarMapa(diaDelMapa());
   if (v === 'antes') conectarTareas();
+  if (hoja) pintarHoja();
   window.scrollTo({ top: arriba ? 0 : y });
 }
 const refrescar = () => ir(actual, { empuja: false, arriba: false });
@@ -169,27 +172,117 @@ function pintarPasos() {
 const mover = (paso) => { const v = vistas[vistas.indexOf(actual) + paso]; if (v) ir(v); };
 
 // ---------- Vista de un día ----------
+// Estados que ve la familia: fijo (vuelos y CBX), en el plan (ya decidido) y sugerencia (aún por decidir).
+const ETQ = {
+  fijo: ['fijo', '🔒 Fijo'], plan: ['plan', 'En el plan'], confirmado: ['plan', 'En el plan'],
+  sugerencia: ['sug', 'Sugerencia'], opcional: ['sug', 'Opcional'], 'por-confirmar': ['sug', 'Por confirmar'],
+};
+const etiquetaDe = (b) => (b.fijo ? ETQ.fijo : ETQ[b.estado] ?? ETQ.sugerencia);
+const tienePin = () => Boolean(CONFIG.worker && localStorage.getItem('pin'));
+const duracionTexto = (m) => (!m ? '' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`);
+const sinPrefijo = (t) => t.replace(/^(o bien|alternativa|opcional)\s*:\s*/i, '');
+const diaNumero = (iso) => aFecha(iso).getUTCDate();
+const diaSemana = (iso) => fmt(iso, { weekday: 'long' });
+
+/** Junta las opciones alternativas: «o bien» bajo su bloque (misma hora) o en un grupo «elijan una». */
+function agrupar(bloques) {
+  const items = [];
+  bloques.forEach((b, i) => {
+    if (!b.alternativa) { items.push({ i, alts: [] }); return; }
+    const prev = items[items.length - 1];
+    if (prev && prev.i != null && b.hora && bloques[prev.i].hora === b.hora) { prev.alts.push(i); return; }
+    if (prev && prev.grupo) { prev.grupo.push(i); return; }
+    items.push({ grupo: [i] });
+  });
+  return items;
+}
+
 function vistaDia(d) {
   const n = plan.dias.indexOf(d) + 1;
   const esHoy = d.fecha === hoyISO();
   const pr = esHoy ? proyectar(d, ahoraMin(), pos, coordsBloque, lugares) : null;
-  const bloques = d.bloques.map((b, i) => bloqueHTML(b, i, pr)).join('');
+  const siguiente = esHoy
+    ? d.bloques.findIndex((b, i) => i > pr.actual && !b.alternativa && b.hora && b.sitio !== 'casa' && coordsBloque(b))
+    : -1;
+  const cuenta = d.bloques.filter((b) => !b.fijo && !b.alternativa && !b.traslado);
+  const enPlan = cuenta.filter((b) => etiquetaDe(b)[0] === 'plan').length;
+  const items = agrupar(d.bloques)
+    .map((it) => (it.grupo ? grupoHTML(d, it.grupo) : bloqueHTML(d, it.i, pr, it.alts, it.i === siguiente))).join('');
   return `
     <section class="portada">
-      <div class="fecha">Día ${n} de ${plan.dias.length} · ${diaLargo(d.fecha)}${esHoy ? '<span class="etiqueta-hoy">HOY</span>' : ''}</div>
+      <div class="fecha">Día ${n} de ${plan.dias.length} · ${diaLargo(d.fecha)}${esHoy ? ' <span class="etiqueta-hoy">HOY</span>' : ''}</div>
       <h1>${esc(d.titulo)}</h1>
-      <p>${esc(d.resumen)}</p>
+      ${d.resumen ? `<p>${esc(d.resumen)}</p>` : ''}
+      ${d.llevar?.length ? `<div class="llevar"><b>Llevar:</b>${d.llevar.map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
     </section>
+    ${esHoy ? panelInteligente(d, pr) : ''}
     <section class="seccion">
-      <h2 class="con-accion">El plan ${CONFIG.worker ? '<button class="boton claro chico" type="button" data-accion="ir-cambio">✏️ Cambiar</button>' : ''}</h2>
-      ${esHoy ? panelInteligente(d, pr) : ''}
-      <ol class="linea">${bloques}</ol>
-      ${CONFIG.worker ? '<button class="agregar" type="button" data-accion="agregar">＋ Agregar algo a este día</button>' : ''}
+      <h2 class="con-accion">El plan ${cuenta.length ? `<span class="cuenta-plan">${enPlan} de ${cuenta.length} ya en el plan</span>` : ''}</h2>
+      <p class="ayuda">Toca una actividad para ver qué hay, costos, videos y preguntarle a Claude.</p>
+      <ol class="tiempo">${items}</ol>
+      ${tienePin() ? '<button class="agregar" type="button" data-accion="agregar">＋ Agregar algo a este día</button>' : ''}
     </section>
-    ${d.llevar?.length ? `<section class="seccion"><h2>Llevar hoy</h2><div class="llevar">${d.llevar.map((x) => `<span>${esc(x)}</span>`).join('')}</div></section>` : ''}
-    ${CONFIG.worker ? seccionCambio() + seccionPregunta() : ''}
     <section class="seccion" id="cerca"></section>
     <p class="pie">Plan actualizado el ${esc(fmt((plan.actualizado || '').slice(0, 10) || INICIO, { day: 'numeric', month: 'long' }))}.</p>`;
+}
+
+function bloqueHTML(d, i, pr, alts = [], esSiguiente = false) {
+  const b = d.bloques[i];
+  const f = pr?.filas[i];
+  const esAhora = pr && i === pr.actual;
+  const movido = f && !f.noAlcanza && !f.salta && f.retraso >= 10 && !b.fijo;
+  const [cls, texto] = etiquetaDe(b);
+  const nodo = f?.noAlcanza ? '!' : b.fijo ? '🔒' : cls === 'plan' ? '✓' : '';
+  const hora = movido ? aHHMM(f.inicio) : b.hora;
+  const meta = f?.noAlcanza ? '<span class="t-alerta">Ya no alcanza · Ver qué hacer ›</span>'
+    : f && f.viaje > 0 && !b.traslado ? `🚗 ~${f.viaje} min`
+      : !b.fijo && duracionTexto(b.dura) ? `⏱ ${duracionTexto(b.dura)}` : '';
+  const destinoIr = b.sitio ? sitio(b.sitio) : b.direccion ? { direccion: b.direccion } : null;
+  return `
+    <li class="act ${cls}${esAhora ? ' ahora' : ''}${f?.noAlcanza ? ' no-alcanza' : ''}">
+      <span class="nodo" aria-hidden="true">${nodo}</span>
+      <button class="tarjeta" type="button" data-ficha="${i}">
+        <span class="t-hora">${hora ? horaHTML(hora) : '<small>sin hora</small>'}${movido ? `<small class="antes">antes ${hora12(b.hora)}</small>` : ''}${b.zona_hora ? `<small class="antes">${esc(b.zona_hora)}</small>` : ''}</span>
+        <span class="t-cuerpo">
+          <span class="t-titulo">${esc(b.titulo)}</span>
+          <span class="t-meta"><span class="etq ${cls}">${texto}</span>${esAhora ? '<span class="etq ahora">Ahora</span>' : ''}${esSiguiente ? '<span class="etq ahora">Próximo destino</span>' : ''}${meta ? `<span>${meta}</span>` : ''}</span>
+        </span>
+        <span class="chev" aria-hidden="true">›</span>
+      </button>
+      ${esSiguiente && destinoIr ? `<a class="boton ir" href="${urlGoogle(destinoIr)}" target="_blank" rel="noopener">🚗 Ir a ${esc(sinPrefijo(b.titulo))}</a>` : ''}
+      ${alts.length ? `<div class="obien">o bien: ${alts.map((j) => `<button type="button" data-ficha="${j}">${esc(sinPrefijo(d.bloques[j].titulo))} ›</button>`).join('')}</div>` : ''}
+    </li>`;
+}
+
+function grupoHTML(d, is) {
+  return `
+    <li class="act grupo">
+      <span class="nodo" aria-hidden="true">?</span>
+      <div class="opciones-grupo">
+        <p class="g-titulo">${is.length > 1 ? 'Opciones · elijan una' : 'Otra opción'}</p>
+        ${is.map((j) => {
+          const b = d.bloques[j];
+          return `<button class="opcion-fila" type="button" data-ficha="${j}">
+            <span class="t-hora">${b.hora ? horaHTML(b.hora) : ''}</span><span class="t-titulo">${esc(sinPrefijo(b.titulo))}</span><span class="chev" aria-hidden="true">›</span></button>`;
+        }).join('')}
+      </div>
+    </li>`;
+}
+
+// ---------- Plan inteligente: solo aparece si hay algo que avisar ----------
+function panelInteligente(d, pr) {
+  const avisos = pr.avisos.filter((a) => a.tipo !== 'atraso' || pr.atraso >= 15);
+  if (!avisos.length) return '';
+  return `
+    <div class="inteligente" role="status">
+      ${avisos.map((a) => `<p class="aviso-${a.tipo}">${esc(a.tipo === 'atraso' ? `Van ${pr.atraso} min tarde. Ya movimos los horarios.` : a.texto)}</p>`).join('')}
+      ${tienePin()
+        ? `<div class="acciones">
+            ${pr.hayCambios ? '<button class="boton chico" type="button" data-accion="aceptar-reglas">Guardar horarios para todos</button>' : ''}
+            <button class="boton claro chico" type="button" data-accion="replanear">✨ Replanear con Claude</button>
+          </div>`
+        : pr.hayCambios && CONFIG.worker ? '<p class="sub">Isra puede guardar estos horarios para todos.</p>' : ''}
+    </div>`;
 }
 
 // ---------- Baños: siempre a la mano ----------
@@ -214,79 +307,7 @@ function puntoDeBusqueda(d) {
 }
 const textoViaje = (v) => (v.modo === 'pie' ? `~${v.min} min a pie` : `~${v.min} min en auto`);
 
-function bloqueHTML(b, i, pr) {
-  const s = b.sitio ? sitio(b.sitio) : b.direccion ? { nombre: '', direccion: b.direccion } : null;
-  const f = pr?.filas[i];
-  const esAhora = pr && i === pr.actual;
-  const movido = f && !f.noAlcanza && !f.salta && f.retraso >= 10 && !b.fijo;
-  const clases = ['bloque', esAhora && 'ahora', b.estado === 'opcional' && 'opcional', f?.noAlcanza && 'no-alcanza'].filter(Boolean).join(' ');
-  return `
-    <li class="${clases}">
-      <div class="hora">${b.hora ? (movido ? `<s>${hora12(b.hora)}</s>${horaHTML(aHHMM(f.inicio))}` : horaHTML(b.hora)) : '—'}
-        ${b.zona_hora ? `<small>${esc(b.zona_hora)}</small>` : ''}
-        ${esAhora ? '<span class="ahora-texto">Ahora</span>' : ''}</div>
-      <div>
-        <span class="estado ${b.estado}">${ESTADOS[b.estado] ?? ''}</span>
-        ${b.fijo ? '<span class="estado fijo">Fijo</span>' : ''}
-        ${movido ? `<span class="estado movido">+${f.retraso} min</span>` : ''}
-        ${f?.noAlcanza ? '<span class="estado no-alcanza">Ya no alcanza</span>' : ''}
-        ${b.alternativa ? '<span class="estado alternativa">Una opción</span>' : ''}
-        <h3>${esc(b.titulo)}</h3>
-        ${b.detalle ? `<p>${textoClaude(b.detalle)}</p>` : ''}
-        ${CONFIG.worker && !b.fijo ? `<button class="editar-b" type="button" data-editar="${i}" aria-label="Cambiar ${esc(b.titulo)} con Claude">✏️ Cambiar</button>` : ''}
-        ${f?.noAlcanza ? `<p class="alerta">Cierra a las ${hora12(f.cierra)} y llegarían como a las ${hora12(aHHMM(f.inicio))}.</p>
-          ${f.opciones.length ? `<div class="opciones"><b>En su lugar, cerca:</b>${f.opciones.map((o) => `
-            <a class="opcion" href="${urlGoogle(o)}" target="_blank" rel="noopener">${TIPOS[o.tipo]?.[0] ?? '📍'} ${esc(o.nombre)} <span>~${o.viaje.min} min</span></a>`).join('')}</div>` : ''}` : ''}
-        ${s ? `<div class="sitio">
-          <div class="dir">${s.nombre ? `<b>${esc(s.nombre)}</b> · ` : ''}${esc(s.direccion ?? '')}</div>
-          ${s.horario ? `<div class="horario">🕒 ${esc(s.horario)}</div>` : ''}
-          ${f && f.viaje > 0 && !b.traslado ? `<div class="horario">🚗 ~${f.viaje} min desde donde van</div>` : ''}
-          ${banoDeParada(b)}
-          ${botonesMapa(s)}
-        </div>` : ''}
-      </div>
-    </li>`;
-}
-
-function banoDeParada(b) {
-  if (b.sitio === 'casa' || b.traslado) return ''; // en la casa hay baño 😄
-  const c = coordsBloque(b);
-  const [x] = c ? banosCerca(c, 1) : [];
-  if (!x || x.viaje.m > 2500) return '';
-  return `<div class="horario">🚻 Baño cerca: <a href="${urlGoogle(x)}" target="_blank" rel="noopener">${esc(x.nombre)}</a> · ${textoViaje(x.viaje)}</div>`;
-}
-
-// ---------- Plan inteligente: avisos, aceptar y Claude ----------
-function panelInteligente(d, pr) {
-  const avisos = pr.avisos.map((a) => `<p class="aviso-${a.tipo}">${esc(a.texto)}</p>`).join('');
-  const puedeAceptar = CONFIG.worker && pr.hayCambios;
-  return `
-    <div class="inteligente">
-      ${avisos || '<p>Van a tiempo. 👌</p>'}
-      ${!pos ? '<p class="sub">Activa tu ubicación (abajo) para que el plan considere dónde están.</p>' : ''}
-      <div class="acciones">
-        ${puedeAceptar ? '<button class="boton" type="button" data-accion="aceptar-reglas">Aceptar para todos</button>' : ''}
-        ${CONFIG.worker ? `<button class="boton claro" type="button" data-accion="replanear" ${ocupado ? 'disabled' : ''}>${ocupado === 'replanear' ? 'Pensando…' : '✨ Replanear con Claude'}</button>` : ''}
-      </div>
-    </div>`;
-}
-
 // ---------- Cambiar el plan con Claude (cualquiera propone, Isra acepta con PIN) ----------
-function seccionCambio() {
-  return `
-    <section class="seccion" id="cambio">
-      <h2>Cambiar el plan con Claude</h2>
-      <form class="pregunta" id="form-cambio">
-        <label class="sub" for="texto-cambio">Agrega, mueve o quita lo que quieran. Claude acomoda horas y lugares; Isra acepta con su PIN.</label>
-        <textarea id="texto-cambio" rows="2" maxlength="800" placeholder="Ej.: agrega SeaWorld el viernes en la tarde · quita Coronado · el domingo queremos ir a la playa primero" required></textarea>
-        <button class="boton" type="submit" ${ocupado ? 'disabled' : ''}>${ocupado === 'editar' ? 'Pensando…' : '✨ Proponer cambio'}</button>
-      </form>
-      ${propuesta ? propuestaHTML(propuesta) : ''}
-      ${localStorage.getItem('pin') ? '<button class="boton claro chico deshacer" type="button" data-accion="deshacer">↩︎ Deshacer el último cambio</button>' : ''}
-      <div id="pin-caja" class="pin-caja"></div>
-    </section>`;
-}
-
 function propuestaHTML(p) {
   if (p.error) return `<div class="propuesta"><p class="alerta">${esc(p.mensaje)}</p></div>`;
   const marca = { movido: 'Se movió', nuevo: 'Nuevo', editado: 'Cambió', igual: '' };
@@ -303,7 +324,7 @@ function propuestaHTML(p) {
       ${p.quitados.length ? `<p><b>Se quita:</b></p><ul>${p.quitados.map((q) => `
         <li>${esc(q.titulo)} <small>(${esc(diaCorto(q.fecha))} ${aFecha(q.fecha).getUTCDate()}) · ${esc(q.motivo)}</small></li>`).join('')}</ul>` : ''}
       <div class="acciones">
-        <button class="boton" type="button" data-accion="aceptar-claude">Aceptar para todos</button>
+        <button class="boton" type="button" data-accion="aceptar-claude">Guardar para todos</button>
         <button class="boton claro" type="button" data-accion="descartar">Descartar</button>
       </div>
       <p class="sub">Consultas a Claude hoy: ${p.usadas} de ${p.limite}.</p>
@@ -333,12 +354,14 @@ function contextoClaude(d) {
 }
 
 async function pedirCambio(modo, instruccion = '') {
-  const d = plan.dias.find((x) => x.fecha === actual);
+  const d = diaDelMapa();
+  if (hoja?.tipo !== 'cambio') abrirHoja({ tipo: 'cambio', texto: instruccion });
+  else hoja.texto = instruccion;
   ocupado = modo;
   refrescar();
   try {
     propuesta = await json(`${CONFIG.worker}/editar`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      method: 'POST', headers: conAcceso(),
       body: JSON.stringify({ ...contextoClaude(d), modo, instruccion }),
     });
   } catch (e) {
@@ -346,7 +369,7 @@ async function pedirCambio(modo, instruccion = '') {
   }
   ocupado = '';
   refrescar();
-  $('#cambio .propuesta')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('#ficha-cuerpo .propuesta')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 /** Aplica la propuesta: reemplaza los días que cambian. Lo fijo (vuelos, CBX) se respeta tal cual. */
@@ -379,9 +402,9 @@ function diasConPropuesta(p) {
   });
 }
 
-async function guardar(dias) {
+async function guardar(dias, mensaje = 'Listo: el plan nuevo ya lo ve toda la familia.') {
   const pin = localStorage.getItem('pin');
-  if (!pin) return pedirPin(() => guardar(dias));
+  if (!pin) return pedirPin(() => guardar(dias, mensaje));
   try {
     await json(`${CONFIG.worker}/plan`, {
       method: 'PUT',
@@ -390,12 +413,45 @@ async function guardar(dias) {
     });
     plan = await planDelWorker();
     propuesta = null;
+    cerrarHoja();
     refrescar();
-    avisar('Listo: el plan nuevo ya lo ve toda la familia.');
+    avisar(mensaje, { deshacer: true });
+    return true;
   } catch (e) {
-    if (e.status === 401) { localStorage.removeItem('pin'); return pedirPin(() => guardar(dias), 'Ese PIN no es. Intenta otra vez.'); }
+    if (e.status === 401) { localStorage.removeItem('pin'); return pedirPin(() => guardar(dias, mensaje), 'Ese PIN no es. Intenta otra vez.'); }
     avisar('No se pudo guardar. Revisa la señal e intenta de nuevo.');
   }
+}
+
+// ---------- Cambios directos al plan (sin Claude): aceptar, mover, quitar, agregar ----------
+const ordenarBloques = (bs) => bs.slice().sort((a, b) => (minutos(a.hora) ?? 9999) - (minutos(b.hora) ?? 9999));
+function conDia(fecha, fn) {
+  return plan.dias.map((d) => (d.fecha === fecha ? { ...d, bloques: fn(d.bloques.map((b) => ({ ...b }))) } : d));
+}
+function aceptarBloque(fecha, i) {
+  const b = plan.dias.find((d) => d.fecha === fecha)?.bloques[i];
+  if (!b || b.fijo) return;
+  const dias = conDia(fecha, (bs) => { bs[i].estado = 'plan'; delete bs[i].alternativa; return bs; });
+  return guardar(dias, `Listo: «${b.titulo}» ya está en el plan.`);
+}
+function moverBloque(fecha, i, destino, hora = undefined) {
+  const b = plan.dias.find((d) => d.fecha === fecha)?.bloques[i];
+  if (!b || b.fijo || destino === fecha) return;
+  const movido = { ...b, hora: hora ?? b.hora };
+  delete movido.alternativa;
+  let dias = conDia(fecha, (bs) => bs.filter((_, j) => j !== i));
+  dias = dias.map((d) => (d.fecha === destino ? { ...d, bloques: ordenarBloques([...d.bloques, movido]) } : d));
+  return guardar(dias, `Listo: «${sinPrefijo(b.titulo)}» pasó al ${diaSemana(destino)} ${diaNumero(destino)}${movido.hora ? ` a las ${hora12(movido.hora)}` : ''}.`);
+}
+function quitarBloque(fecha, i) {
+  const b = plan.dias.find((d) => d.fecha === fecha)?.bloques[i];
+  if (!b || b.fijo) return;
+  return guardar(conDia(fecha, (bs) => bs.filter((_, j) => j !== i)), `Listo: se quitó «${b.titulo}». Puedes deshacerlo.`);
+}
+function agregarLugar(l, fecha, hora) {
+  const nuevo = { hora, titulo: l.nombre, detalle: l.nota ?? '', direccion: l.direccion, lat: l.lat, lng: l.lng,
+    lugar: l.id, estado: 'plan', dura: 60 };
+  return guardar(conDia(fecha, (bs) => ordenarBloques([...bs, nuevo])), `Listo: «${l.nombre}» quedó el ${diaLargo(fecha)} a las ${hora12(hora)}.`);
 }
 
 // Regresa el plan a como estaba antes del último cambio aceptado (solo en el celular que ya tiene el PIN).
@@ -406,6 +462,7 @@ async function deshacer() {
     await json(`${CONFIG.worker}/plan/deshacer`, { method: 'POST', headers: { 'X-PIN': pin } });
     plan = await planDelWorker();
     propuesta = null;
+    cerrarHoja();
     refrescar();
     avisar('Listo: el plan regresó a como estaba antes del último cambio.');
   } catch (e) {
@@ -414,70 +471,358 @@ async function deshacer() {
   }
 }
 
-function pedirPin(despues, error = '') {
-  const caja = $('#pin-caja');
-  if (!caja) return;
-  caja.innerHTML = `
-    <form class="pin" id="form-pin">
-      <label for="pin">Solo Isra puede cambiar el plan de todos. PIN:</label>
-      <div class="acciones">
-        <input id="pin" type="password" inputmode="numeric" autocomplete="off" required>
-        <button class="boton" type="submit">Aceptar</button>
-      </div>
-      ${error ? `<p class="alerta">${esc(error)}</p>` : ''}
-    </form>`;
-  caja.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  $('#pin').focus({ preventScroll: true });
-  $('#form-pin').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const pin = $('#pin').value.trim();
-    try {
-      await json(`${CONFIG.worker}/pin`, { method: 'POST', headers: { 'X-PIN': pin } });
-      localStorage.setItem('pin', pin);
-      caja.innerHTML = '';
-      despues();
-    } catch {
-      pedirPin(despues, 'Ese PIN no es. Intenta otra vez.');
+// ---------- Hoja inferior: ficha del lugar, Claude y cambios ----------
+// hoja = { tipo: 'bloque', fecha, i } | { tipo: 'lugar', id } | { tipo: 'claude' } | { tipo: 'cambio', texto }
+let hoja = null;
+let paso = 'info'; // info · dia · quitar · mas
+let eleccion = { fecha: '', momento: '' };
+const chats = {};
+const MOMENTOS = { manana: '10:00', tarde: '15:00', noche: '19:00' };
+
+function abrirHoja(h) {
+  hoja = h;
+  paso = 'info';
+  eleccion = { fecha: '', momento: '' };
+  pintarHoja();
+  $('#capa-ficha').hidden = false;
+  document.body.classList.add('sin-scroll');
+  $('#ficha-cuerpo').scrollTop = 0;
+  $('#cerrar-ficha').focus({ preventScroll: true });
+}
+function cerrarHoja() {
+  if (!hoja) return;
+  hoja = null;
+  $('#capa-ficha').hidden = true;
+  if ($('#capa-mapa').hidden) document.body.classList.remove('sin-scroll');
+}
+
+function pintarHoja() {
+  if (!hoja) return;
+  const escrito = $('#chat-texto')?.value ?? '';
+  const r = hoja.tipo === 'claude' ? hojaClaude() : hoja.tipo === 'cambio' ? hojaCambio() : hojaLugar();
+  if (!r) { cerrarHoja(); return; }
+  $('#ficha-cuerpo').innerHTML = r.cuerpo;
+  $('#ficha-acciones').innerHTML = r.acciones || '';
+  $('#ficha-acciones').hidden = !r.acciones;
+  if (escrito && $('#chat-texto')) $('#chat-texto').value = escrito;
+}
+
+/** Junta lo que se sabe de un bloque del plan o de un lugar de la lista. */
+function fichaDe(h) {
+  if (h.tipo === 'lugar') {
+    const l = lugares.find((x) => x.id === h.id);
+    return l ? { l, d: diaDelMapa(), titulo: l.nombre, info: l, coords: l } : null;
+  }
+  const d = plan.dias.find((x) => x.fecha === h.fecha);
+  const b = d?.bloques[h.i];
+  if (!b) return null;
+  // b.ficha: el bloque se vive en otro lado (p. ej. el desfile por TV en la casa), pero se muestra la ficha de ese sitio
+  const info = b.ficha ? sitio(b.ficha) ?? {}
+    : b.sitio ? sitio(b.sitio) ?? {}
+    : b.lugar ? lugares.find((x) => x.id === b.lugar) ?? { direccion: b.direccion }
+      : b.direccion ? { direccion: b.direccion } : {};
+  return { b, i: h.i, d, titulo: b.titulo, info, coords: coordsBloque(b) };
+}
+
+/** Desde dónde calcular la llegada: el celular (si es hoy), la parada anterior del día o la casa. */
+function desdeDonde(F) {
+  const esHoy = F.d?.fecha === hoyISO();
+  if (pos && (esHoy || F.l)) return [pos, 'desde donde están'];
+  if (F.b) {
+    for (let j = F.i - 1; j >= 0; j--) {
+      const p = F.d.bloques[j];
+      const c = !p.alternativa && coordsBloque(p);
+      if (c) return [c, p.sitio === 'casa' ? 'desde la casa' : `desde ${sinPrefijo(p.titulo)}`];
     }
-  });
+    return [centroCasa(), 'desde la casa'];
+  }
+  return [puntoDeBusqueda(F.d), 'desde la parada del día'];
 }
 
-function avisar(texto) {
-  let t = $('#toast');
-  if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); document.body.append(t); }
-  t.textContent = texto;
-  t.hidden = false;
-  clearTimeout(avisar.t);
-  avisar.t = setTimeout(() => (t.hidden = true), 4000);
-}
-
-// ---------- Pregúntale a Claude ----------
-function seccionPregunta() {
+const idYoutube = (u) => u.match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/)?.[1];
+function videosHTML(F) {
+  const nombre = F.info.nombre || sinPrefijo(F.titulo);
+  const ciudad = (F.info.direccion ?? '').split(',')[1]?.trim() || 'California';
+  const q = encodeURIComponent(`${nombre} ${ciudad}`);
+  const lista = (F.info.videos ?? []).filter((v) => /^https:\/\/(www\.)?(youtube\.com|youtu\.be|tiktok\.com)\//.test(v.url));
   return `
-    <section class="seccion">
-      <h2>Pregúntale a Claude</h2>
-      <form class="pregunta" id="form-pregunta">
-        <label class="sub" for="texto-pregunta">Sabe el plan de hoy, la hora y dónde están.</label>
-        <textarea id="texto-pregunta" rows="2" maxlength="800" placeholder="¿Dónde comemos algo rápido con Diego cerca de aquí?" required></textarea>
-        <button class="boton" type="submit" ${ocupado ? 'disabled' : ''}>${ocupado === 'pregunta' ? 'Pensando…' : 'Preguntar'}</button>
-      </form>
-      ${respuestaClaude ? `<div class="respuesta">${textoClaude(respuestaClaude)}</div>` : ''}
+    <section class="f-seccion">
+      <h3>🎬 Videos</h3>
+      ${lista.length ? `<div class="videos">${lista.map((v) => {
+        const id = idYoutube(v.url);
+        return `<a class="video" href="${esc(v.url)}" target="_blank" rel="noopener">
+          ${id ? `<img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" loading="lazy">` : '<span class="v-sin" aria-hidden="true">▶</span>'}
+          <span>${esc(v.titulo)}<small>${v.fuente === 'tiktok' || /tiktok/.test(v.url) ? 'TikTok' : 'YouTube'}</small></span></a>`;
+      }).join('')}</div>` : ''}
+      <div class="buscar-videos">
+        <a class="boton claro" href="https://www.tiktok.com/search?q=${q}" target="_blank" rel="noopener">Buscar en TikTok</a>
+        <a class="boton claro" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">Buscar en YouTube</a>
+      </div>
     </section>`;
 }
-async function preguntar(texto) {
-  const d = plan.dias.find((x) => x.fecha === actual);
-  ocupado = 'pregunta';
-  refrescar();
+
+function chatHTML(clave, rapidas, placeholder) {
+  if (!CONFIG.worker) return '';
+  const ms = chats[clave] ?? [];
+  const pensando = ms.some((m) => m.pensando);
+  return `
+    <div class="chat" id="chat">
+      ${ms.map((m) => `<div class="burbuja ${m.rol}${m.error ? ' error' : ''}">${m.pensando
+        ? '<span class="pensando">Claude está pensando<i>.</i><i>.</i><i>.</i></span>'
+        : m.rol === 'claude' ? textoClaude(m.texto) : esc(m.texto)}</div>`).join('')}
+      ${ms.length ? '' : `<div class="chips">${rapidas.map((p) => `<button type="button" class="chip" data-pregunta="${esc(p)}">${esc(p)}</button>`).join('')}</div>`}
+      <form class="chat-form" id="form-chat">
+        <input id="chat-texto" type="text" maxlength="500" placeholder="${esc(placeholder)}" autocomplete="off" enterkeyhint="send" aria-label="Tu pregunta">
+        <button class="boton" type="submit" ${pensando ? 'disabled' : ''}>Preguntar</button>
+      </form>
+      ${navigator.onLine ? '' : '<p class="sub">Sin señal: Claude vuelve cuando haya internet.</p>'}
+    </div>`;
+}
+
+function hojaLugar() {
+  const F = fichaDe(hoja);
+  if (!F) return null;
+  if (paso === 'dia') return pasoDia(F);
+  if (paso === 'quitar') return pasoQuitar(F);
+  const { b, d, info, l } = F;
+  const enCasa = b?.sitio === 'casa';
+  const esLugar = Boolean(l || (b && !enCasa && (b.sitio || b.lugar || b.direccion)));
+  const [cls, texto] = b ? etiquetaDe(b) : ['lugar', `${TIPOS[l.tipo]?.[0] ?? '📍'} ${TIPOS[l.tipo]?.[1] ?? 'Lugar'}`];
+
+  // Datos rápidos (si falta uno, no se muestra)
+  const chips = [];
+  const [origen, desdeTexto] = desdeDonde(F);
+  if (F.coords && !enCasa && origen) {
+    const v = minutosViaje(origen, F.coords);
+    if (v.m > 40) chips.push(`🚗 ${textoViaje(v)} ${desdeTexto}`);
+  }
+  if (info.costo) chips.push(info.costo.length <= 48 ? `💲 ${info.costo}` : '💲 Costos abajo');
+  if (info.cierra) chips.push(`🕒 Abierto hasta ${hora12(info.cierra)}`);
+  else if (info.horario && info.horario.length <= 42) chips.push(`🕒 ${info.horario}`);
+  if (info.tiempo) chips.push(`⏱ ${info.tiempo}`);
+  if (F.coords && !enCasa && l?.tipo !== 'bano') {
+    const [x] = banosCerca(F.coords, 1);
+    if (x && x.viaje.m <= 2500) chips.push(`🚻 Baño a ${x.viaje.min} min`);
+  }
+
+  // Si hoy ya no alcanza: qué hacer en su lugar
+  const pr = b && d.fecha === hoyISO() ? proyectar(d, ahoraMin(), pos, coordsBloque, lugares) : null;
+  const f = pr?.filas[F.i];
+  const noAlcanza = f?.noAlcanza ? `
+    <div class="f-alerta"><b>Ya no alcanza:</b> cierra a las ${hora12(f.cierra)} y llegarían como a las ${hora12(aHHMM(f.inicio))}.
+      ${f.opciones.length ? `<p>En su lugar, cerca:</p>${filasLugares(f.opciones)}` : ''}</div>` : '';
+
+  // Para comida, súper o café sin lugar fijo: opciones cercanas de la lista
+  const tipoCerca = b && !esLugar && !enCasa
+    ? /súper|super/i.test(b.titulo) ? 'super' : /café|cafe/i.test(b.titulo) ? 'cafe' : /comida|desayuno|tacos|cena|comer/i.test(b.titulo) ? 'comida' : null
+    : null;
+  const cercanos = tipoCerca && origen
+    ? lugares.filter((x) => x.tipo === tipoCerca).map((x) => ({ ...x, viaje: minutosViaje(origen, x) }))
+        .sort((a, z) => a.viaje.m - z.viaje.m).slice(0, 3)
+    : [];
+
+  const destinoMapa = info.direccion || typeof info.lat === 'number' ? info : null;
+  const cuando = b
+    ? `${mayuscula(diaSemana(d.fecha))} ${diaNumero(d.fecha)} · ${b.hora ? hora12(b.hora) : 'sin hora'}${b.zona_hora ? ` (${esc(b.zona_hora)})` : ''}`
+    : esc(info.direccion ?? '');
+  const queHay = info.que_hay?.length ? `<ul class="que-hay">${info.que_hay.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+  const fuentes = [info.fuente, ...(info.fuentes_ficha ?? [])].filter((u) => /^https?:\/\//.test(u ?? ''));
+  const rapidas = esLugar
+    ? ['¿Dónde nos estacionamos?', '¿Cuánto cuesta?', '¿Qué llevamos para Diego?', '¿Hay dónde comer cerca?']
+    : ['¿Qué opciones hay cerca?', '¿Cuánto tiempo nos toma?', '¿Qué llevamos para Diego?'];
+
+  const cuerpo = `
+    <span class="etq ${cls}">${texto}</span>
+    <h2 id="ficha-titulo">${esc(F.titulo)}</h2>
+    <p class="f-cuando">${cuando}</p>
+    ${chips.length ? `<div class="chips-datos">${chips.map((c) => `<span>${esc(c)}</span>`).join('')}</div>` : ''}
+    ${destinoMapa && !enCasa ? `<div class="f-ir"><a class="boton" href="${urlGoogle(destinoMapa)}" target="_blank" rel="noopener">🚗 Cómo llegar</a>
+      ${ES_IOS ? `<a class="boton claro" href="${urlApple(destinoMapa)}" target="_blank" rel="noopener">Apple Maps</a>` : ''}</div>` : ''}
+    ${noAlcanza}
+    ${b?.detalle ? `<p class="f-detalle">${textoClaude(b.detalle)}</p>` : ''}
+    ${info.descripcion || queHay || info.con_diego || (info.costo && info.costo.length > 48) ? `
+      <section class="f-seccion">
+        <h3>Qué hay</h3>
+        ${info.descripcion ? `<p>${esc(info.descripcion)}</p>` : ''}
+        ${queHay}
+        ${info.con_diego ? `<p class="para-diego"><b>Para Diego:</b> ${esc(info.con_diego)}</p>` : ''}
+        ${info.costo && info.costo.length > 48 ? `<p><b>Costos:</b> ${esc(info.costo)}</p>` : ''}
+      </section>` : l?.nota ? `<p class="f-detalle">${esc(l.nota)}</p>` : ''}
+    ${cercanos.length ? `<section class="f-seccion"><h3>Opciones cerca</h3>${filasLugares(cercanos)}</section>` : ''}
+    ${esLugar || info.videos?.length ? videosHTML(F) : ''}
+    ${CONFIG.worker ? `<section class="f-seccion"><h3>💬 Pregúntale a Claude ${esLugar ? 'sobre este lugar' : ''}</h3>
+      ${chatHTML(claveChat(), rapidas, esLugar ? `Algo sobre ${sinPrefijo(F.titulo)}…` : 'Tu pregunta…')}</section>` : ''}
+    ${info.direccion || info.horario || info.nota ? `<details class="f-mas"><summary>Dirección y horario completo</summary>
+      ${info.direccion ? `<p>${esc(info.direccion)}</p>` : ''}${info.horario ? `<p>🕒 ${esc(info.horario)}</p>` : ''}${info.nota && !l ? `<p>${esc(info.nota)}</p>` : ''}</details>` : ''}
+    ${fuentes.length || info.verificado != null ? `<details class="f-mas"><summary>De dónde sale esta info</summary>
+      ${fuentes.map((u) => `<p><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\/(www\.)?/, '').slice(0, 60))}</a></p>`).join('')}
+      <p class="sub">${info.verificado ? `Revisado: ${esc(String(info.verificado))}` : 'Sin confirmar en fuente oficial.'}</p></details>` : ''}`;
+  return { cuerpo, acciones: accionesFicha(F) };
+}
+
+function filasLugares(lista) {
+  return `<div class="lista-mini">${lista.map((o) => `<button class="mini" type="button" data-ficha-lugar="${esc(o.id)}">
+    <span aria-hidden="true">${TIPOS[o.tipo]?.[0] ?? '📍'}</span><span>${esc(o.nombre)}<small>${o.viaje ? textoViaje(o.viaje) : ''}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>`;
+}
+
+function accionesFicha(F) {
+  if (!CONFIG.worker) return '';
+  if (F.l) return '<button class="boton" type="button" data-hoja="agregar">＋ Agregar a un día</button>';
+  if (F.b.fijo) return '';
+  if (paso === 'mas') {
+    return `<button class="boton claro peligro" type="button" data-hoja="quitar">Quitar del día</button>
+      <button class="boton claro" type="button" data-hoja="claude-cambio">✏️ Pedir cambio</button>
+      <button class="boton claro" type="button" data-hoja="volver">Cancelar</button>`;
+  }
+  if (etiquetaDe(F.b)[0] === 'plan') {
+    return `<button class="boton claro" type="button" data-hoja="dia">📅 Otro día</button>
+      <button class="boton claro peligro" type="button" data-hoja="quitar">Quitar</button>`;
+  }
+  return `<button class="boton" type="button" data-hoja="aceptar">✓ Agregar al plan</button>
+    <button class="boton claro" type="button" data-hoja="dia">📅 Otro día</button>
+    <button class="boton claro mas-b" type="button" data-hoja="mas" aria-label="Más opciones">⋯</button>`;
+}
+
+function pasoDia(F) {
+  const agregar = Boolean(F.l);
+  const origen = F.b ? F.d.fecha : null;
+  const filas = plan.dias.map((d) => {
+    const ref = d.bloques.filter((b) => b.sitio !== 'casa').map(coordsBloque).find(Boolean);
+    const lejos = F.coords && ref && minutosViaje(F.coords, ref).min > 60;
+    const este = d.fecha === origen;
+    const cosas = d.bloques.filter((b) => !b.alternativa).length;
+    return `<button class="dia-fila${eleccion.fecha === d.fecha ? ' elegido' : ''}" type="button" data-elegir-dia="${d.fecha}"
+      ${este ? 'disabled' : ''} aria-pressed="${eleccion.fecha === d.fecha}">
+      <b>${mayuscula(diaSemana(d.fecha))} ${diaNumero(d.fecha)}</b> · ${esc(d.titulo)}
+      <small>${cosas} cosas${este ? ' · (este día)' : ''}${lejos ? ' · queda lejos' : ''}</small></button>`;
+  }).join('');
+  const momentos = [...(F.b?.hora ? [['misma', `Misma hora (${hora12(F.b.hora)})`]] : []), ['manana', 'Mañana'], ['tarde', 'Tarde'], ['noche', 'Noche']];
+  const elegido = eleccion.momento || (F.b?.hora ? 'misma' : 'tarde');
+  return {
+    cuerpo: `
+      <h2 id="ficha-titulo">${agregar ? 'Agregar' : 'Pasar'} «${esc(sinPrefijo(F.titulo))}»</h2>
+      <p class="sub">¿A qué día?</p>
+      <div class="dias-lista">${filas}</div>
+      <p class="sub">¿A qué hora?</p>
+      <div class="segmento">${momentos.map(([k, t]) => `<button type="button" class="seg${elegido === k ? ' activo' : ''}" data-momento="${k}" aria-pressed="${elegido === k}">${t}</button>`).join('')}</div>`,
+    acciones: `<button class="boton claro" type="button" data-hoja="volver">← Volver</button>
+      <button class="boton" type="button" data-hoja="confirmar-dia" ${eleccion.fecha ? '' : 'disabled'}>${eleccion.fecha
+        ? `${agregar ? 'Agregar al' : 'Pasar al'} ${diaSemana(eleccion.fecha)} ${diaNumero(eleccion.fecha)}` : 'Elige un día'}</button>`,
+  };
+}
+
+function pasoQuitar(F) {
+  return {
+    cuerpo: `<h2 id="ficha-titulo">¿Quitar «${esc(sinPrefijo(F.titulo))}» del ${diaSemana(F.d.fecha)}?</h2>
+      <p>Se puede deshacer.</p>`,
+    acciones: `<button class="boton claro" type="button" data-hoja="volver">Cancelar</button>
+      <button class="boton peligro-lleno" type="button" data-hoja="confirmar-quitar">Quitar</button>`,
+  };
+}
+
+function hojaClaude() {
+  return {
+    cuerpo: `<h2 id="ficha-titulo">💬 Pregúntale a Claude</h2>
+      <p class="sub">Sabe el plan, la hora y dónde están.</p>
+      ${chatHTML('claude', ['¿Dónde comemos algo rápido cerca?', '¿Cómo vamos de tiempo hoy?', '¿Qué hacemos si llueve?'], '¿Qué quieres saber?')}`,
+  };
+}
+
+function hojaCambio() {
+  return {
+    cuerpo: `<h2 id="ficha-titulo">✏️ Pedir un cambio a Claude</h2>
+      <p class="sub">Escribe qué agregar, mover o quitar. Claude acomoda horas y lugares; tú lo guardas para todos.</p>
+      <form class="pregunta" id="form-cambio">
+        <textarea id="texto-cambio" rows="3" maxlength="800" placeholder="Ej.: agrega SeaWorld el viernes en la tarde · quita Coronado" required>${esc(hoja.texto ?? '')}</textarea>
+        <button class="boton" type="submit" ${ocupado ? 'disabled' : ''}>${ocupado ? 'Claude está pensando…' : '✨ Proponer cambio'}</button>
+      </form>
+      ${propuesta ? propuestaHTML(propuesta) : ''}`,
+  };
+}
+
+const claveChat = () => (hoja.tipo === 'claude' ? 'claude' : hoja.tipo === 'lugar' ? `l:${hoja.id}` : `b:${hoja.fecha}:${fichaDe(hoja)?.titulo}`);
+function lugarParaClaude(F) {
+  const r = (t, n) => (t ? String(t).slice(0, n) : undefined);
+  const i = F.info;
+  return {
+    nombre: r(i.nombre || sinPrefijo(F.titulo), 120), direccion: r(i.direccion, 200),
+    descripcion: r(i.descripcion || F.b?.detalle, 600), nota: r(i.nota, 300), horario: r(i.horario, 200), costo: r(i.costo, 300),
+  };
+}
+async function enviarChat(texto) {
+  texto = texto.trim();
+  if (!hoja || !texto) return;
+  const clave = claveChat();
+  const lista = (chats[clave] ??= []);
+  if (lista.some((m) => m.pensando)) return;
+  const historial = lista.filter((m) => !m.error).slice(-8).map((m) => ({ rol: m.rol, texto: m.texto.slice(0, 1500) }));
+  const resp = { rol: 'claude', texto: '', pensando: true };
+  lista.push({ rol: 'familia', texto }, resp);
+  if ($('#chat-texto')) $('#chat-texto').value = '';
+  pintarHoja();
+  bajarChat();
+  const F = hoja.tipo === 'bloque' || hoja.tipo === 'lugar' ? fichaDe(hoja) : null;
+  const d = F?.d ?? diaDelMapa();
   try {
     const r = await json(`${CONFIG.worker}/pregunta`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...contextoClaude(d), pregunta: texto }),
+      method: 'POST', headers: conAcceso(),
+      body: JSON.stringify({ ...contextoClaude(d), pregunta: texto, historial, ...(F ? { lugar: lugarParaClaude(F) } : {}) }),
     });
-    respuestaClaude = r.respuesta;
+    resp.texto = r.respuesta;
   } catch (e) {
-    respuestaClaude = e.datos?.mensaje ?? 'No hubo conexión con Claude. Revisa la señal.';
+    resp.texto = e.datos?.mensaje ?? 'No hubo conexión con Claude. Revisa la señal.';
+    resp.error = true;
   }
-  ocupado = '';
-  refrescar();
+  delete resp.pensando;
+  if (hoja && claveChat() === clave) { pintarHoja(); bajarChat(); }
+}
+const bajarChat = () => $('#chat .burbuja:last-of-type')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+/** Botones de la hoja (data-hoja). */
+function accionHoja(a) {
+  const F = hoja && (hoja.tipo === 'bloque' || hoja.tipo === 'lugar') ? fichaDe(hoja) : null;
+  if (a === 'volver') { paso = 'info'; return pintarHoja(); }
+  if (a === 'mas') { paso = 'mas'; return pintarHoja(); }
+  if (a === 'quitar') { paso = 'quitar'; return pintarHoja(); }
+  if (a === 'dia' || a === 'agregar') {
+    paso = 'dia';
+    eleccion = { fecha: a === 'agregar' && plan.dias.some((d) => d.fecha === actual) ? actual : '', momento: '' };
+    pintarHoja();
+    $('#ficha-cuerpo').scrollTop = 0;
+    return;
+  }
+  if (!F) return;
+  if (a === 'aceptar') return aceptarBloque(F.d.fecha, F.i);
+  if (a === 'confirmar-quitar') return quitarBloque(F.d.fecha, F.i);
+  if (a === 'claude-cambio') {
+    return abrirHoja({ tipo: 'cambio', texto: `Sobre «${sinPrefijo(F.titulo)}» (${diaSemana(F.d.fecha)} ${diaNumero(F.d.fecha)}${F.b.hora ? `, ${hora12(F.b.hora)}` : ''}): ` });
+  }
+  if (a === 'confirmar-dia' && eleccion.fecha) {
+    const m = eleccion.momento || (F.b?.hora ? 'misma' : 'tarde');
+    const hora = m === 'misma' ? F.b.hora : MOMENTOS[m];
+    return F.l ? agregarLugar(F.l, eleccion.fecha, hora) : moverBloque(F.d.fecha, F.i, eleccion.fecha, hora);
+  }
+}
+
+// ---------- PIN (solo Isra) y avisos ----------
+let trasPin = null;
+function pedirPin(despues, error = '') {
+  trasPin = despues;
+  $('#pin').value = '';
+  $('#pin-error').textContent = error;
+  $('#pin-error').hidden = !error;
+  $('#capa-pin').hidden = false;
+  $('#pin').focus();
+}
+const cerrarPin = () => { $('#capa-pin').hidden = true; trasPin = null; };
+
+function avisar(texto, { deshacer: conDeshacer = false } = {}) {
+  let t = $('#toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); document.body.append(t); }
+  t.innerHTML = `<span>${esc(texto.replace(/\.\.$/, '.'))}</span>${conDeshacer && tienePin() ? '<button type="button" data-accion="deshacer">Deshacer</button>' : ''}`;
+  t.hidden = false;
+  clearTimeout(avisar.t);
+  avisar.t = setTimeout(() => (t.hidden = true), conDeshacer ? 7000 : 4000);
 }
 
 // ---------- Mapa (Leaflet + OpenStreetMap, se carga solo al abrir un día) ----------
@@ -597,15 +942,8 @@ function cerrarMapa() {
   document.body.classList.remove('sin-scroll');
   $('#menu-boton').focus();
 }
-// Lleva al cuadro «Cambiar el plan con Claude» (y si hace falta, al día de hoy o al primero).
-function irACambio(texto) {
-  if (!plan.dias.some((x) => x.fecha === actual)) ir(plan.dias.find((x) => x.fecha === hoyISO())?.fecha ?? plan.dias[0].fecha);
-  const t = $('#texto-cambio');
-  if (!t) return;
-  if (texto) t.value = texto;
-  t.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  t.focus({ preventScroll: true });
-}
+// «Pedir un cambio a Claude»: hoja con el cuadro de texto y la propuesta.
+function irACambio(texto = '') { abrirHoja({ tipo: 'cambio', texto }); setTimeout(() => $('#texto-cambio')?.focus(), 50); }
 function soloBanos(si) {
   mapa.soloBanos = si;
   $('#solo-banos').setAttribute('aria-pressed', String(si));
@@ -636,7 +974,7 @@ function pintarCerca() {
   if (!caja) return;
   const d = plan.dias.find((x) => x.fecha === actual);
   if (!lugares.length) {
-    caja.innerHTML = '<h2>Cerca de ti</h2><div class="aviso">La lista de lugares cercanos llega muy pronto.</div>';
+    caja.innerHTML = '<h2>Lugares cerca</h2><div class="aviso">La lista de lugares llega muy pronto.</div>';
     return;
   }
   let lista = pos ? lugares.slice() : lugares.filter((l) => d.zonas.includes(l.zona));
@@ -644,11 +982,11 @@ function pintarCerca() {
   if (pos) lista.sort((a, b) => metros(pos, a) - metros(pos, b));
   else lista.sort((a, b) => d.zonas.indexOf(a.zona) - d.zonas.indexOf(b.zona));
   const total = lista.length;
-  if (!verTodos) lista = lista.slice(0, 6);
+  if (!verTodos) lista = lista.slice(0, 3);
   const tipos = ['todo', ...Object.keys(TIPOS)];
   caja.innerHTML = `
-    <h2>${pos ? 'Cerca de ti' : 'Lugares para este día'} <span class="sub">${pos ? 'según tu ubicación' : ''}</span></h2>
-    ${pos ? '' : `<div class="aviso">Para ver primero lo más cercano a donde estás, activa tu ubicación.
+    <h2>${pos ? 'Lugares cerca' : 'Lugares para este día'}</h2>
+    ${pos ? '' : `<div class="aviso">Para ver primero lo más cercano a donde están, activen la ubicación.
         <br><button class="boton" type="button" id="ubicar">📍 Usar mi ubicación</button>
         <span id="error-ubicacion"></span></div>`}
     <div class="filtros" role="group" aria-label="Filtrar lugares">
@@ -656,14 +994,12 @@ function pintarCerca() {
         ${t === 'todo' ? 'Todo' : `${TIPOS[t][0]} ${TIPOS[t][1]}`}</button>`).join('')}
     </div>
     ${lista.length ? `<ul class="lugares">${lista.map((l) => `
-      <li class="lugar">
-        <div class="icono" aria-hidden="true">${TIPOS[l.tipo]?.[0] ?? '📍'}</div>
-        <div>
-          <h3>${esc(l.nombre)}</h3>
-          <p>${pos ? `<span class="dist">${textoDistancia(pos, l)}</span> · ` : ''}${esc(l.nota)}</p>
-        </div>
-        <a class="boton claro" href="${urlGoogle(l)}" target="_blank" rel="noopener" aria-label="Cómo llegar a ${esc(l.nombre)}">Ir</a>
-      </li>`).join('')}</ul>` : '<div class="aviso">No hay lugares de este tipo en la lista.</div>'}
+      <li><button class="lugar" type="button" data-ficha-lugar="${esc(l.id)}">
+        <span class="icono" aria-hidden="true">${TIPOS[l.tipo]?.[0] ?? '📍'}</span>
+        <span><h3>${esc(l.nombre)}</h3>
+          <p>${pos ? `<span class="dist">${textoDistancia(pos, l)}</span> · ` : ''}${esc(l.nota)}</p></span>
+        <span class="chev" aria-hidden="true">›</span>
+      </button></li>`).join('')}</ul>` : '<div class="aviso">No hay lugares de este tipo en la lista.</div>'}
     ${total > lista.length ? `<button class="boton claro mas" type="button" id="ver-mas">Ver ${total - lista.length} más</button>` : ''}`;
 }
 
@@ -769,59 +1105,82 @@ function eventos() {
     const a = e.target.closest('[data-abrir]')?.dataset.abrir;
     if (!a) return;
     menu(false);
-    if (a === 'mapa') abrirMapa(); else if (a === 'cambiar') irACambio(''); else ir(a);
+    if (a === 'mapa') abrirMapa();
+    else if (a === 'pedir-cambio') irACambio('');
+    else if (a === 'deshacer') deshacer();
+    else ir(a);
   });
   $('#cerrar-mapa').addEventListener('click', cerrarMapa);
   $('#solo-banos').addEventListener('click', () => { soloBanos(!mapa.soloBanos); mapa.enfocar = mapa.soloBanos; pintarMapa(diaDelMapa()); });
   $('#boton-bano').addEventListener('click', abrirBanos);
+  $('#boton-claude').addEventListener('click', () => abrirHoja({ tipo: 'claude' }));
   $('#cerrar-bano').addEventListener('click', cerrarBanos);
   $('#capa-bano').addEventListener('click', (e) => { if (e.target.id === 'capa-bano') cerrarBanos(); });
   $('#banos-mapa').addEventListener('click', () => { cerrarBanos(); soloBanos(true); mapa.enfocar = true; abrirMapa(); });
+  $('#cerrar-ficha').addEventListener('click', cerrarHoja);
+  $('#capa-ficha').addEventListener('click', (e) => { if (e.target.id === 'capa-ficha') cerrarHoja(); });
+  $('#pin-cancelar').addEventListener('click', cerrarPin);
+  $('#form-pin').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const pin = $('#pin').value.trim();
+    try {
+      await json(`${CONFIG.worker}/pin`, { method: 'POST', headers: { 'X-PIN': pin } });
+      localStorage.setItem('pin', pin);
+      const despues = trasPin;
+      cerrarPin();
+      despues?.();
+    } catch {
+      pedirPin(trasPin, 'Ese PIN no es. Intenta otra vez.');
+    }
+  });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    if (!$('#capa-bano').hidden) cerrarBanos();
+    if (!$('#capa-pin').hidden) cerrarPin();
+    else if (hoja) cerrarHoja();
+    else if (!$('#capa-bano').hidden) cerrarBanos();
     else if (!$('#capa-mapa').hidden) cerrarMapa(); else if (!$('#menu').hidden) menu(false);
   });
   $('#anterior').addEventListener('click', () => mover(-1));
   $('#siguiente').addEventListener('click', () => mover(1));
-  $('#vista').addEventListener('click', (e) => {
-    const f = e.target.closest('.filtro');
+  // Clics de la página, la hoja y los avisos.
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    const f = t.closest('.filtro');
     if (f) { filtro = f.dataset.t; verTodos = false; pintarCerca(); return; }
-    if (e.target.closest('#ubicar')) { e.target.closest('#ubicar').textContent = 'Buscando…'; ubicar(); return; }
-    if (e.target.closest('#ver-mas')) { verTodos = true; pintarCerca(); return; }
-    const ed = e.target.closest('[data-editar]');
-    if (ed) {
-      const b = plan.dias.find((x) => x.fecha === actual).bloques[+ed.dataset.editar];
-      const t = $('#texto-cambio');
-      t.value = `Sobre «${b.titulo}»${b.hora ? ` (${hora12(b.hora)})` : ''}: `;
-      t.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      t.focus({ preventScroll: true });
-      return;
-    }
-    const a = e.target.closest('[data-accion]')?.dataset.accion;
+    if (t.closest('#ubicar')) { t.closest('#ubicar').textContent = 'Buscando…'; ubicar(); return; }
+    if (t.closest('#ver-mas')) { verTodos = true; pintarCerca(); return; }
+    const fi = t.closest('[data-ficha]');
+    if (fi) { abrirHoja({ tipo: 'bloque', fecha: actual, i: +fi.dataset.ficha }); return; }
+    const fl = t.closest('[data-ficha-lugar]');
+    if (fl) { abrirHoja({ tipo: 'lugar', id: fl.dataset.fichaLugar }); return; }
+    const ac = t.closest('[data-hoja]');
+    if (ac) { accionHoja(ac.dataset.hoja); return; }
+    const dia = t.closest('[data-elegir-dia]');
+    if (dia) { eleccion.fecha = dia.dataset.elegirDia; pintarHoja(); return; }
+    const mo = t.closest('[data-momento]');
+    if (mo) { eleccion.momento = mo.dataset.momento; pintarHoja(); return; }
+    const pq = t.closest('[data-pregunta]');
+    if (pq) { enviarChat(pq.dataset.pregunta); return; }
+    const a = t.closest('[data-accion]')?.dataset.accion;
+    if (!a) return;
     const d = plan.dias.find((x) => x.fecha === actual);
-    if (a === 'ir-cambio') { irACambio(''); return; }
-    if (a === 'deshacer') { deshacer(); return; }
-    if (a === 'agregar') { irACambio(`Agrega el ${diaLargo(actual)}: `); return; }
+    if (a === 'deshacer') deshacer();
+    if (a === 'agregar') irACambio(`Agrega el ${diaSemana(actual)} ${diaNumero(actual)}: `);
     if (a === 'replanear') pedirCambio('replanear');
-    if (a === 'descartar') { propuesta = null; refrescar(); }
+    if (a === 'descartar') { propuesta = null; pintarHoja(); }
     if (a === 'aceptar-claude' && propuesta && !propuesta.error) guardar(diasConPropuesta(propuesta));
-    if (a === 'aceptar-reglas') {
+    if (a === 'aceptar-reglas' && d) {
       const nuevo = aplicar(d, proyectar(d, ahoraMin(), pos, coordsBloque, lugares));
-      guardar(plan.dias.map((x) => (x.fecha === actual ? nuevo : x)));
+      guardar(plan.dias.map((x) => (x.fecha === actual ? nuevo : x)), 'Listo: los horarios nuevos ya los ve toda la familia.');
     }
   });
-  $('#vista').addEventListener('submit', (e) => {
+  document.addEventListener('submit', (e) => {
+    if (e.target.id === 'form-chat') { e.preventDefault(); enviarChat($('#chat-texto').value); return; }
     if (e.target.id === 'form-cambio') {
       e.preventDefault();
       const texto = $('#texto-cambio').value.trim();
       if (texto) pedirCambio('editar', texto);
-      return;
     }
-    if (e.target.id !== 'form-pregunta') return;
-    e.preventDefault();
-    const texto = $('#texto-pregunta').value.trim();
-    if (texto) preguntar(texto);
   });
   window.addEventListener('hashchange', () => ir(location.hash.slice(1), { empuja: false }));
   // Deslizar a los lados cambia de día (menos sobre las filas que se desplazan solas).
@@ -845,16 +1204,52 @@ function eventos() {
 /** Cada minuto: si alguien (Isra) cambió el plan, se trae; si es hoy, se recalcula la hora. */
 function enVivo() {
   setInterval(async () => {
-    if (document.hidden || ocupado || document.activeElement?.matches('input, textarea')) return;
+    if (document.hidden || ocupado || hoja?.tipo === 'cambio' || document.activeElement?.matches('input, textarea')) return;
     try {
       const nuevo = await planDelWorker();
-      if (nuevo.actualizado !== plan.actualizado) { plan = nuevo; avisar('El plan se actualizó.'); }
+      if (nuevo.actualizado !== plan.actualizado) {
+        plan = nuevo;
+        if (hoja?.tipo === 'bloque') cerrarHoja(); // los bloques pudieron cambiar de lugar
+        avisar('El plan se actualizó.');
+      }
     } catch { /* sin Worker o sin señal: seguimos con lo que hay */ }
     if (actual === hoyISO()) refrescar();
   }, 60000);
 }
 
+// ---------- Contraseña de entrada ----------
+// Solo una barrera para que no entre cualquiera: el repo es público, así que aquí va la huella (SHA-256), nunca la contraseña.
+const HUELLA_ACCESO = 'a2e393265d9223f886dc6f3f1c32eb335ff166f39c0da0dc2a04c99a16b40d54';
+async function huella(texto, sal = 'california-2027') {
+  const datos = new TextEncoder().encode(`${sal}:${texto.trim().toLowerCase()}`);
+  const h = await crypto.subtle.digest('SHA-256', datos);
+  return [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+function pedirAcceso() {
+  return new Promise((listo) => {
+    if (localStorage.getItem('acceso') === HUELLA_ACCESO && localStorage.getItem('acceso-worker')) return listo();
+    const capa = $('#capa-acceso');
+    capa.hidden = false;
+    $('#acceso').focus();
+    $('#form-acceso').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (await huella($('#acceso').value) === HUELLA_ACCESO) {
+        localStorage.setItem('acceso', HUELLA_ACCESO);
+        // Otra huella (no está en el código) para que el Worker sepa que es la familia
+        localStorage.setItem('acceso-worker', await huella($('#acceso').value, 'california-2027-worker'));
+        capa.hidden = true;
+        listo();
+      } else {
+        $('#acceso-error').hidden = false;
+        $('#acceso').select();
+      }
+    });
+  });
+}
+
 async function arrancar() {
+  await pedirAcceso();
+  document.documentElement.classList.add('adentro');
   eventos();
   try {
     await cargar();

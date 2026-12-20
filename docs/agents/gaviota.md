@@ -116,6 +116,7 @@ Al cerrar, una fila en la bitácora de cada especialista que participó y en la 
 ## Bitácora (la más reciente arriba)
 | Fecha | Qué | Lección |
 |---|---|---|
+| 2026-12-20 | Rediseño UX en blanco con fichas, videos y chat por lugar; contraseña de entrada; fichas de 24 sitios. | Isra veía «azul» por el modo oscuro del celular: forzar tema claro. Contraseña en repo público: solo la huella. |
 | 2026-12-20 | Publicado (0.3.0): llave de Claude generada sin verla, Worker + KV, repo público y Pages; CBX y seguro integrados sin números; 48 baños. | Revisar el historial completo de git antes del primer push; separar siempre lo público de `privado/`. |
 | 2026-12-20 | 1.ª versión local: página, motor inteligente, Worker con Claude, mapa en ☰, plan como sugerencias. | Correr investigaciones en paralelo mientras se construye; no correr PUT y pruebas a la vez. |
 | 2026-12-20 | Nace Gaviota con dos especialistas (Plan y lugares, Desarrollo). | Isra quiere el mismo patrón que Helio y Simón. |

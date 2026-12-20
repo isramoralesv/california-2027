@@ -6,7 +6,8 @@
 <title>California 2027 · Plan del viaje</title>
 <meta name="description" content="Plan del viaje familiar a California, del 28 de diciembre al 4 de enero.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#0b7a93">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="California">
@@ -19,6 +20,17 @@
 <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
+<section id="capa-acceso" class="capa-acceso" role="dialog" aria-modal="true" aria-labelledby="acceso-titulo" hidden>
+  <form id="form-acceso" class="acceso-caja">
+    <span class="acceso-sol" aria-hidden="true"></span>
+    <h1 id="acceso-titulo">California 2027</h1>
+    <p>Escriban la contraseña del viaje que les mandó Isra.</p>
+    <label class="oculto" for="acceso">Contraseña</label>
+    <input id="acceso" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" placeholder="Contraseña" required>
+    <p id="acceso-error" class="alerta" hidden>Esa no es. Revisen el mensaje de Isra.</p>
+    <button class="boton" type="submit">Entrar</button>
+  </form>
+</section>
 <header class="cabeza">
   <div class="marca">
     <span class="sol" aria-hidden="true"></span>
@@ -34,7 +46,8 @@
 <div id="menu-fondo" class="menu-fondo" hidden></div>
 <nav id="menu" class="menu" aria-label="Menú" hidden>
   <button type="button" data-abrir="mapa"><span aria-hidden="true">🗺️</span> Mapa del día</button>
-  <button type="button" data-abrir="cambiar" class="solo-con-claude"><span aria-hidden="true">✏️</span> Agregar, cambiar o quitar</button>
+  <button type="button" data-abrir="pedir-cambio" class="solo-con-claude"><span aria-hidden="true">✏️</span> Pedir un cambio a Claude (Isra)</button>
+  <button type="button" data-abrir="deshacer" class="solo-con-claude"><span aria-hidden="true">↩︎</span> Deshacer el último cambio</button>
   <button type="button" data-abrir="antes"><span aria-hidden="true">✓</span> Antes de salir</button>
   <button type="button" data-abrir="info"><span aria-hidden="true">ℹ️</span> Datos del viaje</button>
 </nav>
@@ -65,10 +78,32 @@
 
 <main id="vista" tabindex="-1"></main>
 
-<button id="boton-bano" class="boton-bano" type="button" aria-label="¿Dónde hay baño?">🚻</button>
+<section id="capa-ficha" class="capa-hoja" role="dialog" aria-modal="true" aria-labelledby="ficha-titulo" hidden>
+  <div class="hoja hoja-alta">
+    <div class="agarradera" aria-hidden="true"></div>
+    <button id="cerrar-ficha" class="cerrar-hoja" type="button" aria-label="Cerrar">✕</button>
+    <div id="ficha-cuerpo" class="ficha-cuerpo"></div>
+    <div id="ficha-acciones" class="ficha-acciones" hidden></div>
+  </div>
+</section>
+
+<section id="capa-pin" class="capa-pin" role="dialog" aria-modal="true" aria-labelledby="pin-titulo" hidden>
+  <form id="form-pin" class="caja-pin">
+    <h2 id="pin-titulo">Solo Isra puede cambiar el plan</h2>
+    <label for="pin">Escribe tu PIN.</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off" required>
+    <p id="pin-error" class="alerta" hidden></p>
+    <div class="acciones">
+      <button id="pin-cancelar" class="boton claro" type="button">Cancelar</button>
+      <button class="boton" type="submit">Aceptar</button>
+    </div>
+  </form>
+</section>
 
 <nav class="pasos" aria-label="Cambiar de día">
   <button id="anterior" type="button" aria-label="Día anterior">‹ <span></span></button>
+  <button id="boton-bano" class="paso-icono" type="button" aria-label="¿Dónde hay baño?"><span aria-hidden="true">🚻</span><small>Baño</small></button>
+  <button id="boton-claude" class="paso-icono solo-con-claude" type="button" aria-label="Pregúntale a Claude"><span aria-hidden="true">💬</span><small>Claude</small></button>
   <button id="siguiente" type="button" aria-label="Día siguiente"><span></span> ›</button>
 </nav>
 
