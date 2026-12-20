@@ -91,13 +91,33 @@ async function json(url, op) {
   }
   return r.json();
 }
+// El último plan que se vio queda en el celular: sin señal se usa ese (trae los cambios que hizo Isra).
+let planDeCopia = false;
+function guardarCopia(p) {
+  try { localStorage.setItem('plan-guardado', JSON.stringify(p)); } catch { /* sin espacio: seguimos */ }
+}
+function copiaDelPlan() {
+  try { return JSON.parse(localStorage.getItem('plan-guardado') || 'null'); } catch { return null; }
+}
 async function planDelWorker() {
   if (!CONFIG.worker) throw new Error('sin worker');
-  return json(`${CONFIG.worker}/plan`);
+  // Con señal débil no esperamos más de 6 s
+  const p = await json(`${CONFIG.worker}/plan`, { signal: AbortSignal.timeout?.(6000) });
+  guardarCopia(p);
+  return p;
+}
+async function planSinWorker() {
+  const copia = copiaDelPlan();
+  const base = await json('datos/plan.json').catch(() => null);
+  planDeCopia = true;
+  // La más nueva de las dos (la del archivo puede ser más nueva si Isra lo subió directo)
+  const p = copia && (!base || (copia.actualizado ?? '') >= (base.actualizado ?? '')) ? copia : base;
+  if (!p) throw new Error('sin plan');
+  return p;
 }
 async function cargar() {
   const [p, s, l] = await Promise.allSettled([
-    planDelWorker().catch(() => json('datos/plan.json')),
+    planDelWorker().catch(planSinWorker),
     json('datos/sitios.json'),
     json('datos/lugares.json'),
   ]);
@@ -111,6 +131,7 @@ const sitio = (id) => (id === 'casa' ? plan.casa : sitios[id]);
 
 // La casa no lleva coordenadas en el repo: para estimar trayectos se usa el centro de los lugares de Chula Vista.
 function centroCasa() {
+  if (typeof plan.casa?.lat === 'number' && typeof plan.casa?.lng === 'number') return { lat: plan.casa.lat, lng: plan.casa.lng };
   const cv = lugares.filter((l) => l.zona === 'chula-vista');
   if (!cv.length) return null;
   return { lat: cv.reduce((a, l) => a + l.lat, 0) / cv.length, lng: cv.reduce((a, l) => a + l.lng, 0) / cv.length };
@@ -892,6 +913,14 @@ async function pintarMapa(d) {
       .bindPopup(`<b>${b.hora ? hora12(b.hora) + ' · ' : ''}${esc(b.titulo)}</b><br>${esc(s.nombre)}<br><a href="${urlGoogle(s)}" target="_blank" rel="noopener">Cómo llegar</a>`)
       .addTo(mapa.capas);
   });
+  // La casa (si ya tiene coordenadas en el plan)
+  const casa = plan.casa;
+  if (typeof casa?.lat === 'number' && typeof casa?.lng === 'number') {
+    puntos.push([casa.lat, casa.lng]);
+    L.marker([casa.lat, casa.lng], { icon: icono(L, '🏠', 'casa-m'), zIndexOffset: 900 })
+      .bindPopup(`<b>🏠 La casa</b><br>${esc(casa.direccion)}<br><a href="${urlGoogle(casa)}" target="_blank" rel="noopener">Cómo llegar</a>`)
+      .addTo(mapa.capas);
+  }
   if (pos) {
     puntos.push([pos.lat, pos.lng]);
     L.circleMarker([pos.lat, pos.lng], { radius: 9, color: '#fff', weight: 3, fillColor: '#1a73e8', fillOpacity: 1 })
@@ -1108,6 +1137,8 @@ function eventos() {
     if (a === 'mapa') abrirMapa();
     else if (a === 'pedir-cambio') irACambio('');
     else if (a === 'deshacer') deshacer();
+    else if (a === 'instalar') instalar();
+    else if (a === 'claude') abrirHoja({ tipo: 'claude' });
     else ir(a);
   });
   $('#cerrar-mapa').addEventListener('click', cerrarMapa);
@@ -1117,6 +1148,8 @@ function eventos() {
   $('#cerrar-bano').addEventListener('click', cerrarBanos);
   $('#capa-bano').addEventListener('click', (e) => { if (e.target.id === 'capa-bano') cerrarBanos(); });
   $('#banos-mapa').addEventListener('click', () => { cerrarBanos(); soloBanos(true); mapa.enfocar = true; abrirMapa(); });
+  $('#cerrar-instalar').addEventListener('click', () => ($('#capa-instalar').hidden = true));
+  $('#capa-instalar').addEventListener('click', (e) => { if (e.target.id === 'capa-instalar') e.target.hidden = true; });
   $('#cerrar-ficha').addEventListener('click', cerrarHoja);
   $('#capa-ficha').addEventListener('click', (e) => { if (e.target.id === 'capa-ficha') cerrarHoja(); });
   $('#pin-cancelar').addEventListener('click', cerrarPin);
@@ -1195,10 +1228,38 @@ function eventos() {
     if (Math.abs(dx) > 70 && Math.abs(dy) < 45) mover(dx < 0 ? 1 : -1);
     x0 = null;
   }, { passive: true });
-  const red = () => ($('#sin-red').hidden = navigator.onLine);
-  window.addEventListener('online', red);
-  window.addEventListener('offline', red);
-  red();
+  window.addEventListener('online', estadoRed);
+  window.addEventListener('offline', estadoRed);
+  estadoRed();
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); instalar.aviso = e; });
+  window.addEventListener('appinstalled', () => { instalar.aviso = null; $('#boton-instalar').hidden = true; });
+  $('#boton-instalar').hidden = instalada();
+}
+
+// ---------- Sin internet ----------
+function estadoRed() {
+  const sin = !navigator.onLine || planDeCopia;
+  $('#sin-red').hidden = !sin;
+  if (sin && plan?.actualizado) {
+    const f = new Date(plan.actualizado);
+    $('#sin-red').textContent = `Sin señal · plan del ${f.getDate()}/${f.getMonth() + 1}`;
+    $('#sin-red').title = `Plan guardado el ${f.toLocaleString('es-MX')}`;
+  }
+}
+
+// ---------- Instalar como app ----------
+const instalada = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+async function instalar() {
+  if (instalar.aviso) {
+    instalar.aviso.prompt();
+    const { outcome } = await instalar.aviso.userChoice;
+    instalar.aviso = null;
+    if (outcome === 'accepted') $('#boton-instalar').hidden = true;
+    return;
+  }
+  $('#capa-instalar').hidden = false;
+  $('#instalar-ios').hidden = !ES_IOS;
+  $('#instalar-android').hidden = ES_IOS;
 }
 
 /** Cada minuto: si alguien (Isra) cambió el plan, se trae; si es hoy, se recalcula la hora. */
@@ -1207,6 +1268,7 @@ function enVivo() {
     if (document.hidden || ocupado || hoja?.tipo === 'cambio' || document.activeElement?.matches('input, textarea')) return;
     try {
       const nuevo = await planDelWorker();
+      if (planDeCopia) { planDeCopia = false; estadoRed(); }
       if (nuevo.actualizado !== plan.actualizado) {
         plan = nuevo;
         if (hoja?.tipo === 'bloque') cerrarHoja(); // los bloques pudieron cambiar de lugar
@@ -1259,6 +1321,7 @@ async function arrancar() {
     return;
   }
   ir(location.hash.slice(1) || inicial());
+  estadoRed();
   enVivo();
   if (!pos && localStorage.getItem('ubicacion') === 'si') {
     const p = await navigator.permissions?.query({ name: 'geolocation' }).catch(() => null);

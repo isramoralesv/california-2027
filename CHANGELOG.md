@@ -2,6 +2,9 @@
 
 Versión MAYOR.MEDIO.BAJO: mayor = cambio grande · medio = función nueva · bajo = arreglo o ajuste.
 
+## 0.5.0 · 2026-12-20
+- Nuevo: App instalable y sin internet, casa en el mapa y Claude en el menú
+
 ## 0.4.2 · 2026-12-20
 - Arreglo: Costos confirmados (estacionamientos, Julian, ice!) y aviso del estacionamiento de Mariner's Point
 

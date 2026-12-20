@@ -392,3 +392,13 @@ html:not(.adentro) body > :not(#capa-acceso):not(script) { visibility: hidden; }
 .acceso-caja input:focus { outline: 3px solid color-mix(in srgb, var(--sea) 35%, transparent); border-color: var(--sea); }
 .acceso-sol { width: 56px; height: 56px; margin: 0 auto 4px; border-radius: 50%; background: linear-gradient(160deg, #ffb347, #ff6f61); }
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ---------- Instalar y sin internet ---------- */
+.sin-red { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; margin-right: 4px; background: #fff4e0; border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+.marca .menu-boton { flex: 0 0 auto; }
+.pasos-instalar { margin: 12px 0; padding-left: 22px; display: grid; gap: 8px; line-height: 1.4; }
+#capa-instalar h2 { margin: 6px 40px 8px 0; font-family: 'Sora', sans-serif; font-size: 1.2rem; }
+#capa-instalar .hoja { position: relative; padding: 10px 20px calc(20px + env(safe-area-inset-bottom)); }
+#capa-instalar .agarradera { margin: 0 auto 8px; }
+#capa-instalar p { margin: 0 0 8px; }
+.punto-mapa.casa-m { background: #fff4e0; border: 3px solid #b86e00; box-shadow: 0 2px 8px rgb(0 0 0 / .35); font-size: 20px; width: 40px !important; height: 40px !important; }

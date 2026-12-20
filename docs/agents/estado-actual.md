@@ -2,7 +2,7 @@
 
 # Dónde quedamos
 
-**Hoy:** 2026-12-20 · **Faltan 8 días** para el viaje (28 dic). **Publicado: 0.4.0** (rediseño en blanco, fichas por lugar y contraseña de entrada).
+**Hoy:** 2026-12-20 · **Faltan 8 días** para el viaje (28 dic). **Publicado: 0.5.0** (app instalable y sin internet, 🏠 en el mapa, Claude en el menú; antes: rediseño, contraseña, costos).
 
 ## Qué hay en vivo
 - **Página:** https://isramoralesv.github.io/california-2027/ (repo público `isramoralesv/california-2027`, Pages desde `main`).
@@ -29,6 +29,16 @@
   trayecto (Desfile de las Rosas por TV). Precio Living Coast 27 USD; ice! sin precio fijo.
 - **Worker:** el chat de lugar siempre busca en internet precios/horarios (desplegado).
 - Service worker `california-2027-v11`. Pruebas del motor 10/10.
+
+## Lo nuevo en 0.5.0
+- **Sin internet:** `sw.js` v13 guarda al instalar la página, datos, iconos, Leaflet y las fuentes; red con tope de 4 s.
+  Mosaicos del mapa y miniaturas: solo los ya vistos (caché `california-2027-extras`, tope 1500; nunca descarga en masa,
+  por la política de OpenStreetMap). El último plan del Worker queda en `localStorage` (`plan-guardado`) y se usa sin
+  señal; aviso «Sin señal · plan del d/m» en la cabecera. Probado sin red: abre al instante, mapa con lo visto, chat avisa.
+- **Menú ☰:** ahora incluye «💬 Pregúntale a Claude» (misma hoja que el botón de abajo). SW v14.
+- **Instalar:** ☰ «📲 Instalar en el celular» (Android: aviso nativo; iPhone: pasos de Safari). Manifest en blanco.
+- **Casa en el mapa:** marcador 🏠 con `plan.casa.lat/lng` (32.621998, -117.092035; OpenStreetMap, coincidencia exacta,
+  con el OK de Isra); también se usa para calcular trayectos desde la casa.
 
 ## Lo que espera a Isra
 1. Mandar el enlace y la contraseña a la familia por WhatsApp.

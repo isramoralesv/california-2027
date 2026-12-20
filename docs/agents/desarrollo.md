@@ -34,6 +34,7 @@
 ## Bitácora
 | Fecha | Qué | Lección |
 |---|---|---|
+| 2026-12-20 | SW v13 (tope 4 s, Leaflet y fuentes guardadas, mosaicos vistos), plan guardado en localStorage, hoja Instalar, marcador 🏠. | El aviso «Sin internet» ensanchaba la cabecera: probar a 390 px con el aviso visible. |
 | 2026-12-20 | Contraseña también en `/pregunta` y `/editar` (cabecera X-ACCESO, secreto ACCESO); desplegado y probado en producción. | Desplegar el Worker antes que la página para no romper CORS. |
 | 2026-12-20 | Hoja de ficha, acciones Agregar/Otro día/Quitar con PIN y Deshacer, barra inferior, chat por lugar con web search, contraseña con SHA-256, campo `ficha`. | Un CSS posterior pisó el aviso urgente (rojo sobre rojo): revisar capturas a 390 px. |
 | 2026-12-20 | Botón 🚻, capa de baños e «Ir a casa» en el mapa; accesos a Cambiar el plan; «listo» para todos en Antes; alternativas del mismo hueco; Claude sabe la fecha de hoy; deploy del Worker y Pages. | `goto` con solo cambio de hash no recarga; la KV local cambia al cambiar el id; KV remota tarda ~1 min en propagar. |

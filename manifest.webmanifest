@@ -1,11 +1,13 @@
 {
   "name": "California 2027 · Plan del viaje",
   "short_name": "California",
+  "id": "./",
   "start_url": "./",
+  "orientation": "portrait",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f6fbfc",
-  "theme_color": "#0b7a93",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "lang": "es-MX",
   "icons": [
     { "src": "icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },

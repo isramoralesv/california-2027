@@ -2,7 +2,9 @@
   "actualizado": "2026-12-20",
   "casa": {
     "nombre": "La casa",
-    "direccion": "712 Colorado Avenue, Chula Vista, CA 91910"
+    "direccion": "712 Colorado Avenue, Chula Vista, CA 91910",
+    "lat": 32.621998,
+    "lng": -117.092035
   },
   "antes": [
     {

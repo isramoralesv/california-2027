@@ -116,6 +116,7 @@ Al cerrar, una fila en la bitácora de cada especialista que participó y en la 
 ## Bitácora (la más reciente arriba)
 | Fecha | Qué | Lección |
 |---|---|---|
+| 2026-12-20 | App instalable y sin internet; casa en el mapa (falta su punto). | Probar sin red con recarga real, no solo cambiando el #. |
 | 2026-12-20 | Publicado 0.4.0–0.4.1 (rediseño, contraseña de entrada y del chat); costos faltantes investigados. | Proteger el gasto de Claude en el Worker, no solo en la página. |
 | 2026-12-20 | Rediseño UX en blanco con fichas, videos y chat por lugar; contraseña de entrada; fichas de 24 sitios. | Isra veía «azul» por el modo oscuro del celular: forzar tema claro. Contraseña en repo público: solo la huella. |
 | 2026-12-20 | Publicado (0.3.0): llave de Claude generada sin verla, Worker + KV, repo público y Pages; CBX y seguro integrados sin números; 48 baños. | Revisar el historial completo de git antes del primer push; separar siempre lo público de `privado/`. |
