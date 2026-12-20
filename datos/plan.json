@@ -63,7 +63,9 @@
       "resumen": "Vuelo temprano, cruce por CBX, desayuno, paseo tranquilo y siesta en la casa.",
       "zonas": [
         "chula-vista",
-        "las-americas"
+        "las-americas",
+        "cbx",
+        "centro-sd"
       ],
       "llevar": [
         "Pasaportes y visas",
@@ -154,7 +156,8 @@
       "zonas": [
         "las-americas",
         "coronado",
-        "chula-vista"
+        "chula-vista",
+        "mission-valley"
       ],
       "llevar": [
         "Bolsas para las compras",
@@ -281,7 +284,8 @@
       "resumen": "Súper temprano, día de Diego en Sesame Place y cena de Año Nuevo (fuera o en casa, por confirmar).",
       "zonas": [
         "sesame",
-        "chula-vista"
+        "chula-vista",
+        "mission-bay"
       ],
       "llevar": [
         "Boletos de Sesame Place",
@@ -341,7 +345,7 @@
         {
           "hora": "19:00",
           "titulo": "Año Nuevo: cena temprana y fuegos de SeaWorld",
-          "detalle": "Cenar algo casual y ver gratis los fuegos de las 9 p. m. desde Mariner's Point o Crown Point, en Mission Bay. Llevar chamarras.",
+          "detalle": "Cenar algo casual y ver gratis los fuegos de las 9 p. m. desde Mariner's Point o Crown Point, en Mission Bay. Llevar chamarras. Baños: Bonita Cove (lado este), la ciudad los reabrió solo hasta fin de 2026.",
           "direccion": "Mariner's Point, Mission Bay, San Diego, CA 92109",
           "estado": "sugerencia",
           "dura": 150,
@@ -566,7 +570,8 @@
       "resumen": "Últimas compras, entregar el auto, CBX y vuelo de regreso.",
       "zonas": [
         "las-americas",
-        "chula-vista"
+        "chula-vista",
+        "cbx"
       ],
       "llevar": [
         "Pasaportes y visas",
