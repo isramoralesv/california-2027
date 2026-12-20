@@ -2,6 +2,9 @@
 
 Versión MAYOR.MEDIO.BAJO: mayor = cambio grande · medio = función nueva · bajo = arreglo o ajuste.
 
+## 0.5.1 · 2026-12-20
+- Arreglo: Quitar «Instalar en el celular» del menú
+
 ## 0.5.0 · 2026-12-20
 - Nuevo: App instalable y sin internet, casa en el mapa y Claude en el menú
 

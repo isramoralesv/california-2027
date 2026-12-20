@@ -3,7 +3,7 @@
 // - Librería del mapa y fuentes: se guardan al instalar.
 // - Mosaicos del mapa y miniaturas de videos: se guardan los que ya se vieron (con tope), nunca en masa.
 // Sube VERSION cuando cambie el HTML, el CSS o el JS.
-const VERSION = 'california-2027-v14';
+const VERSION = 'california-2027-v15';
 const EXTRAS = 'california-2027-extras'; // mosaicos y miniaturas: sobreviven a las versiones nuevas
 const TOPE_EXTRAS = 1500;
 const BASE = ['./', 'index.html', 'estilos.css', 'app.js', 'motor.js', 'manifest.webmanifest', 'icono.svg',

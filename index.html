@@ -45,7 +45,6 @@
 
 <div id="menu-fondo" class="menu-fondo" hidden></div>
 <nav id="menu" class="menu" aria-label="Menú" hidden>
-  <button type="button" data-abrir="instalar" id="boton-instalar"><span aria-hidden="true">📲</span> Instalar en el celular</button>
   <button type="button" data-abrir="claude" class="solo-con-claude"><span aria-hidden="true">💬</span> Pregúntale a Claude</button>
   <button type="button" data-abrir="mapa"><span aria-hidden="true">🗺️</span> Mapa del día</button>
   <button type="button" data-abrir="pedir-cambio" class="solo-con-claude"><span aria-hidden="true">✏️</span> Pedir un cambio a Claude (Isra)</button>
@@ -86,28 +85,6 @@
     <button id="cerrar-ficha" class="cerrar-hoja" type="button" aria-label="Cerrar">✕</button>
     <div id="ficha-cuerpo" class="ficha-cuerpo"></div>
     <div id="ficha-acciones" class="ficha-acciones" hidden></div>
-  </div>
-</section>
-
-<section id="capa-instalar" class="capa-hoja" role="dialog" aria-modal="true" aria-labelledby="instalar-titulo" hidden>
-  <div class="hoja">
-    <span class="agarradera" aria-hidden="true"></span>
-    <button id="cerrar-instalar" class="cerrar-hoja" type="button" aria-label="Cerrar">✕</button>
-    <h2 id="instalar-titulo">📲 Instalar en el celular</h2>
-    <p>Queda como una app y se abre <b>sin internet</b>: el plan, los lugares, los baños y lo que ya hayan visto del mapa.</p>
-    <ol id="instalar-ios" class="pasos-instalar">
-      <li>Abran esta página en <b>Safari</b>.</li>
-      <li>Toquen <b>Compartir</b> <span aria-hidden="true">(el cuadro con la flecha ↑)</span>.</li>
-      <li>Elijan <b>Agregar a inicio</b> y luego <b>Agregar</b>.</li>
-      <li>Ábranla <b>una vez con internet</b> desde el ícono y escriban la contraseña.</li>
-    </ol>
-    <ol id="instalar-android" class="pasos-instalar" hidden>
-      <li>Abran esta página en <b>Chrome</b>.</li>
-      <li>Toquen el menú <b>⋮</b> (arriba a la derecha).</li>
-      <li>Elijan <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.</li>
-      <li>Ábranla <b>una vez con internet</b> desde el ícono.</li>
-    </ol>
-    <p class="sub">Para tener el mapa sin señal: con wifi, abran el mapa de cada día y muévanlo un poco por las zonas que van a visitar. Claude y los videos sí necesitan internet.</p>
   </div>
 </section>
 

@@ -1137,7 +1137,6 @@ function eventos() {
     if (a === 'mapa') abrirMapa();
     else if (a === 'pedir-cambio') irACambio('');
     else if (a === 'deshacer') deshacer();
-    else if (a === 'instalar') instalar();
     else if (a === 'claude') abrirHoja({ tipo: 'claude' });
     else ir(a);
   });
@@ -1148,8 +1147,6 @@ function eventos() {
   $('#cerrar-bano').addEventListener('click', cerrarBanos);
   $('#capa-bano').addEventListener('click', (e) => { if (e.target.id === 'capa-bano') cerrarBanos(); });
   $('#banos-mapa').addEventListener('click', () => { cerrarBanos(); soloBanos(true); mapa.enfocar = true; abrirMapa(); });
-  $('#cerrar-instalar').addEventListener('click', () => ($('#capa-instalar').hidden = true));
-  $('#capa-instalar').addEventListener('click', (e) => { if (e.target.id === 'capa-instalar') e.target.hidden = true; });
   $('#cerrar-ficha').addEventListener('click', cerrarHoja);
   $('#capa-ficha').addEventListener('click', (e) => { if (e.target.id === 'capa-ficha') cerrarHoja(); });
   $('#pin-cancelar').addEventListener('click', cerrarPin);
@@ -1231,9 +1228,6 @@ function eventos() {
   window.addEventListener('online', estadoRed);
   window.addEventListener('offline', estadoRed);
   estadoRed();
-  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); instalar.aviso = e; });
-  window.addEventListener('appinstalled', () => { instalar.aviso = null; $('#boton-instalar').hidden = true; });
-  $('#boton-instalar').hidden = instalada();
 }
 
 // ---------- Sin internet ----------
@@ -1247,20 +1241,6 @@ function estadoRed() {
   }
 }
 
-// ---------- Instalar como app ----------
-const instalada = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-async function instalar() {
-  if (instalar.aviso) {
-    instalar.aviso.prompt();
-    const { outcome } = await instalar.aviso.userChoice;
-    instalar.aviso = null;
-    if (outcome === 'accepted') $('#boton-instalar').hidden = true;
-    return;
-  }
-  $('#capa-instalar').hidden = false;
-  $('#instalar-ios').hidden = !ES_IOS;
-  $('#instalar-android').hidden = ES_IOS;
-}
 
 /** Cada minuto: si alguien (Isra) cambió el plan, se trae; si es hoy, se recalcula la hora. */
 function enVivo() {
