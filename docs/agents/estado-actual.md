@@ -2,45 +2,34 @@
 
 # Dónde quedamos
 
-**Hoy:** 2026-12-20 · **Faltan 8 días** para el viaje (28 dic). Nada publicado todavía.
+**Hoy:** 2026-12-20 · **Faltan 8 días** para el viaje (28 dic). **Publicado** (versión 0.3.0).
 
-## Qué hay (local)
-- **Página** (`index.html`, `app.js`, `motor.js`, `estilos.css`, `sw.js`): un día por pantalla, menú ☰ (Mapa del día a
-  pantalla completa, Antes de salir, Datos del viaje), sugerencias cercanas por ubicación, funciona sin señal.
-- **Plan inteligente** (`motor.js`, 9 pruebas en `pruebas/`): con hora y ubicación recorre lo movible, marca «Ya no
-  alcanza» con alternativas cercanas, avisa si van tarde a algo fijo (solo vuelos y CBX). Las alternativas
-  (`alternativa: true`) no empujan al resto; los bloques `traslado` son el camino mismo.
-- **Claude** por el Worker (`worker/`): `/editar` (modo replanear o editar: agregar, mover, quitar, con días completos
-  en JSON validado), `/pregunta`, `/plan` (GET/PUT con PIN, deshacer). Opus 5.5 con respaldo automático, caché del
-  plan, límite de 40 consultas al día. Probado local con llave falsa (errores controlados).
-- **Datos**: `datos/plan.json` (casi todo como «sugerencia»; fijo solo llegada/salida), `datos/sitios.json` (18 sitios
-  con coordenadas y `cierra`), `datos/lugares.json` (74 lugares, 12 zonas).
-- Commit `4bd08a9` (0.1.0) solo tiene el contexto y Gaviota; todo lo demás está sin commit.
+## Qué hay en vivo
+- **Página:** https://isramoralesv.github.io/california-2027/ (repo público `isramoralesv/california-2027`, GitHub
+  Pages desde `main`). Un día por pantalla, ☰ (Mapa del día, Agregar/cambiar/quitar, Antes de salir, Datos).
+- **Worker:** https://california-2027.nido-fiel-server.workers.dev (Cloudflare, KV `california-2027-datos`
+  id `e36cd071…`, secreto `ANTHROPIC_API_KEY` puesto; **falta el secreto `PIN`**, lo pone Isra).
+  El plan vivo está en la KV (`plan`); `datos/plan.json` es la base. Si se edita `plan.json` a mano, subirlo con
+  `npx wrangler kv key put plan --binding DATOS --path ../datos/plan.json --remote` (pisa cambios hechos en la página).
+- **Cambiar el plan con Claude:** botón ✏️ Cambiar junto a «El plan», «＋ Agregar algo a este día», ✏️ en cada bloque y
+  la entrada del menú. Claude propone, Isra acepta con PIN, todos lo ven en ≤ 60 s. Deshacer existe en el Worker.
+- **Baños:** botón 🚻 flotante siempre visible (los 4 más cercanos y «Ver en el mapa»), todos en el mapa (61) con
+  «Solo baños», «🚻 Baño cerca» en cada parada, y Claude los menciona siempre.
+- **Mapa:** botón «🏠 Ir a casa» (Google Maps a la dirección de la casa).
+- **CBX y seguro:** boleto Family Round Trip Pack 6P (28 dic / 4 ene) y seguro médico Panamerican, marcados «Listo» en
+  Antes de salir. Números en `privado/reservaciones.md` (fuera de git).
+- **Llave de Claude:** `california-2027`, espacio Default de la org «Crad» en Claude Console, vence 19 ene 2027.
+  Límite 40 consultas/día. Copia local en `worker/.dev.vars` (ignorado).
 
 ## Lo que espera a Isra
-- **Llave de Claude**: abrió console.anthropic.com; debe crearla, cargar saldo y pegarla con `pbpaste` en
-  `worker/.dev.vars` (nunca en el chat). Después probar Claude real en local.
-- **Minivan**: la ve al final (rentadoras dentro de CBX: Avis confirma minivanes; Budget, Hertz, Sixt).
-- **Año Nuevo**: 4 alternativas como sugerencias (Living Coast 6–9 PM, Gaylord + ice!, fuegos de SeaWorld 9 PM gratis
-  desde Mission Bay, en casa).
-- Elegir PIN de Isra; aprobar publicar (crear KV, `wrangler deploy`, repo `california-2027` y GitHub Pages).
-- 21 dic: I-94 (los 6) y check-in del vuelo de ida.
+1. **Poner su PIN:** Terminal → `cd ~/Documents/GitHub/viaje-california/worker && npx wrangler secret put PIN`.
+2. Probar la página en su celular y compartir el enlace con la familia (WhatsApp).
+3. **21 dic:** I-94 de los 6 y check-in del vuelo de ida.
+4. Minivan de 7 plazas (Avis CBX u otra) — «al final lo vemos».
+5. Cena de Año Nuevo: escoger entre las 4 opciones del 31 dic.
+6. Revisar en el voucher del seguro a quiénes cubre y el teléfono de asistencia.
 
-## Próximos pasos
-1. Probar `/editar` y `/pregunta` con la llave real.
-2. Con aprobación: KV `california-2027-datos`, `wrangler deploy`, secretos `ANTHROPIC_API_KEY` y `PIN`, poner la URL en
-   `WORKER_PROD` de `app.js`.
-3. Con aprobación: repo público y GitHub Pages; probar en el celular de Isra.
-
-## Cómo probar en local
-- Página: `python3 -m http.server 8642 --bind 127.0.0.1` y abrir `http://127.0.0.1:8642/`.
-- Worker: `cd worker && npx wrangler dev --port 8787 --ip 127.0.0.1 --local` (PIN de prueba en `.dev.vars`).
-- Simular hora y lugar: `?simular=2027-01-03T14:30&pos=33.5017,-117.6631#2027-01-03`.
-- Pruebas del motor: `node --test pruebas/motor.test.mjs`.
-
-## Trampas vivas
-- Repo público: revisar el diff antes de cada commit (nada de reservaciones, llaves, PIN ni teléfonos personales).
-- El service worker viejo puede servir archivos viejos al probar: en Playwright, desregistrar y borrar cachés.
-- No correr el PUT del plan al Worker en paralelo con una prueba de la página (carrera).
-- `.marca` es la cabecera; los puntos del mapa usan `.punto-mapa`.
-- La casa no tiene coordenadas en el repo: el motor usa el centro de los lugares de Chula Vista.
+## Qué sigue (Gaviota)
+- Tras el PIN: probar en la página publicada aceptar un cambio y deshacer.
+- Pulir: decir «Siguiente» en lugar de «Ahora» antes de llegar; 33 baños quedaron `verificado: false` (ver nota de cada uno).
+- Avisos de baños: Mission Bay abierto solo hasta fin de 2026; Living Coast cierra lunes y martes.

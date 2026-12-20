@@ -2,6 +2,9 @@
 
 Versión MAYOR.MEDIO.BAJO: mayor = cambio grande · medio = función nueva · bajo = arreglo o ajuste.
 
+## 0.3.1 · 2026-12-20
+- Arreglo: Bitácoras y estado actual tras publicar
+
 ## 0.3.0 · 2026-12-20
 - Nuevo: 48 baños nuevos (61 en total) en el mapa y en la lista, con zonas de CBX, centro de San Diego, Mission Bay y Mission Valley
 
