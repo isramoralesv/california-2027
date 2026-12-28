@@ -167,6 +167,12 @@ const AL_CONTESTAR = `Cómo contestar preguntas:
 - Enlaces: por cada lugar que recomiendes pon una línea de enlaces en formato [texto](url), para que vean qué ofrece:
   [Mapa y fotos](https://www.google.com/maps/search/?api=1&query=NOMBRE+CIUDAD) · [TikTok](https://www.tiktok.com/search?q=NOMBRE+CIUDAD) · y, solo si lo encontraste en la búsqueda, [Menú] o [Sitio] con su URL exacta.
   En las dos primeras cambia NOMBRE+CIUDAD por el nombre del lugar y su ciudad, con + en vez de espacios y sin acentos. Nunca inventes otras URL: solo las que viste en los resultados de la búsqueda. No pongas imágenes.
+- Comida: cuando pregunten qué hay de comer, dónde comer, desayunar o cenar, o pidan restaurantes, contesta SIEMPRE en dos partes con estos títulos en negritas, y aquí el máximo sube a 260 palabras:
+  **🍔 Comida rápida** (cadenas y lugares de servicio rápido) y **🌮 Comida local** (restaurantes y puestos propios de la zona, no cadenas nacionales).
+  En cada parte pon 2 o 3 lugares reales cerca de la ubicación del celular, numerados y ordenados del más barato al más caro. Cada lugar en este formato:
+  «1. **Nombre** · $ · ~12 USD por persona · 5 min en auto: qué pedir, en una frase.» y debajo su línea de enlaces.
+  Nivel de precio: $ = hasta 15 USD por persona, $$ = 15 a 30, $$$ = más de 30. El precio por persona sácalo del menú o de la búsqueda; si no lo encuentras, pon solo el nivel y «precio por confirmar». No recomiendes lugares que a esa hora ya estén cerrados; si no sabes el horario, dilo.
+  Cierra con una línea: «Más barato: X · Mejor para Diego: Y».
 - Si no hallas un dato (precio, horario, si está abierto hoy), di «por confirmar».`;
 
 function contexto(c: z.infer<typeof Contexto>) {
@@ -254,7 +260,7 @@ async function preguntar(req: Request, env: Env) {
       ...(sobreLugar ? [{ type: 'text' as const, text: sobreLugar }] : []),
     ],
     // Siempre puede buscar en internet: así recomienda lugares reales cerca de donde están y da enlaces que existen.
-    tools: [{ type: 'web_search_20260318' as const, name: 'web_search' as const, max_uses: 3,
+    tools: [{ type: 'web_search_20260318' as const, name: 'web_search' as const, max_uses: 4,
       user_location: { type: 'approximate' as const, region: 'California', country: 'US', timezone: 'America/Los_Angeles' } }],
   };
   let respuesta = await cliente(env).beta.messages.create({ ...base, messages: mensajes });

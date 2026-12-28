@@ -2,7 +2,7 @@
 
 # Dónde quedamos
 
-**Hoy:** 2026-12-28 · **Día 1 del viaje.** **Publicado: 0.8.0** (Gastos y palomita de hecho). **Worker desplegado el 28 dic** desde la sesión de Claude con un token que Isra pegó en el chat (pendiente: que lo borre al terminar el viaje). **Publicado: 0.5.2** (app instalable y sin internet, 🏠 en el mapa, Claude en el menú; antes: rediseño, contraseña, costos).
+**Hoy:** 2026-12-28 · **Día 1 del viaje.** **Publicado: 0.8.1** (Gastos y palomita de hecho). **Worker desplegado el 28 dic** desde la sesión de Claude con un token que Isra pegó en el chat (pendiente: que lo borre al terminar el viaje). **Publicado: 0.5.2** (app instalable y sin internet, 🏠 en el mapa, Claude en el menú; antes: rediseño, contraseña, costos).
 
 ## Qué hay en vivo
 - **Página:** https://isramoralesv.github.io/california-2027/ (repo público `isramoralesv/california-2027`, Pages desde `main`).
@@ -50,7 +50,8 @@
   **No se pudo probar contra Overpass real desde la sesión** (la conexión se corta): probado con respuesta simulada.
 - **Claude:** antes de cada pregunta se toma la ubicación del momento; `/pregunta` siempre puede buscar en internet y
   responde con enlaces (Mapa y fotos, TikTok, menú o sitio). La página pinta los enlaces como botones. Sin imágenes.
-  Cada pregunta tarda y cuesta un poco más por la búsqueda.
+  Comida (0.8.1): siempre dos partes, «Comida rápida» y «Comida local», 2–3 lugares cada una del más barato al más
+  caro, con nivel $/$$/$$$ y precio aproximado por persona. Cada pregunta tarda y cuesta un poco más por la búsqueda.
 
 ## Ubicación automática (28 dic)
 - Se pide sola cada vez que se abre la página o se vuelve a la app (`visibilitychange`, `pageshow`), ya no solo tras tocar

@@ -2,6 +2,9 @@
 
 Versión MAYOR.MEDIO.BAJO: mayor = cambio grande · medio = función nueva · bajo = arreglo o ajuste.
 
+## 0.8.1 · 2026-12-28
+- Arreglo: Claude separa comida rápida y comida local, con ranking de precios
+
 ## 0.8.0 · 2026-12-28
 - Nuevo: Mapa con punto azul y «Dónde estoy», baños cercanos en vivo de OpenStreetMap, y Claude con la ubicación del momento y enlaces (mapa, TikTok, menú)
 
