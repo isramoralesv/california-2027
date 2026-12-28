@@ -2,6 +2,9 @@
 
 Versión MAYOR.MEDIO.BAJO: mayor = cambio grande · medio = función nueva · bajo = arreglo o ajuste.
 
+## 0.7.2 · 2026-12-28
+- Arreglo: La ubicación se toma sola cada vez que se abre la página o se vuelve a la app
+
 ## 0.7.1 · 2026-12-28
 - Arreglo: Despliegue automático del Worker desde GitHub
 

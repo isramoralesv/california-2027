@@ -1036,9 +1036,12 @@ function pintarCerca() {
     ${total > lista.length ? `<button class="boton claro mas" type="button" id="ver-mas">Ver ${total - lista.length} más</button>` : ''}`;
 }
 
-function ubicar() {
-  if (!('geolocation' in navigator)) return mostrarErrorUbicacion('Este celular no permite compartir la ubicación.');
-  if (vigia != null) return;
+// La ubicación se pide sola cada vez que se abre la página o se vuelve a ella; si falla, se reintenta.
+let reintento = null;
+function ubicar({ fina = true } = {}) {
+  if (!navigator.geolocation) return mostrarErrorUbicacion('Este navegador no da la ubicación.');
+  if (vigia != null) navigator.geolocation.clearWatch(vigia);
+  clearTimeout(reintento);
   vigia = navigator.geolocation.watchPosition(
     (p) => {
       const nueva = { lat: p.coords.latitude, lng: p.coords.longitude };
@@ -1051,15 +1054,16 @@ function ubicar() {
       if (vigia != null) navigator.geolocation.clearWatch(vigia);
       vigia = null;
       if (e.code === e.PERMISSION_DENIED) {
-        localStorage.removeItem('ubicacion');
         mostrarErrorUbicacion(ES_IOS
-          ? 'No hay permiso. En el iPhone: Ajustes › Privacidad y seguridad › Localización › Safari › «Al usar la app».'
+          ? 'No hay permiso. En el iPhone: Ajustes › Privacidad y seguridad › Localización › Safari (o «California», si la instalaron) › «Al usar la app».'
           : 'No hay permiso. Toca el candado junto a la dirección de la página y permite la ubicación.');
       } else {
-        mostrarErrorUbicacion('No pude leer la ubicación. Intenta de nuevo en un momento.');
+        // Sin GPS a tiempo (adentro de un edificio, señal débil): se reintenta con la ubicación aproximada.
+        if (!pos) mostrarErrorUbicacion('Buscando la ubicación… Se reintenta sola.');
+        reintento = setTimeout(() => { if (!document.hidden) ubicar({ fina: false }); }, 8000);
       }
     },
-    { enableHighAccuracy: true, maximumAge: 30000, timeout: 20000 },
+    { enableHighAccuracy: fina, maximumAge: 15000, timeout: fina ? 20000 : 30000 },
   );
 }
 function mostrarErrorUbicacion(t) {
@@ -1316,9 +1320,11 @@ async function arrancar() {
   ir(location.hash.slice(1) || inicial());
   estadoRed();
   enVivo();
-  if (!pos && localStorage.getItem('ubicacion') === 'si') {
-    const p = await navigator.permissions?.query({ name: 'geolocation' }).catch(() => null);
-    if (!p || p.state === 'granted') ubicar();
+  // Cada vez que se abre (o se vuelve a la app) se toma la ubicación de ese momento.
+  if (!PRUEBA.get('pos')) {
+    ubicar();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) ubicar(); });
+    window.addEventListener('pageshow', (e) => { if (e.persisted) ubicar(); });
   }
   if ('serviceWorker' in navigator && !SIMULAR) navigator.serviceWorker.register('sw.js').catch(console.error);
 }
