@@ -2,7 +2,7 @@
 
 # Dónde quedamos
 
-**Hoy:** 2026-12-28 · **Día 1 del viaje.** **En local, sin publicar: Gastos** (ver abajo). **Publicado: 0.5.2** (app instalable y sin internet, 🏠 en el mapa, Claude en el menú; antes: rediseño, contraseña, costos).
+**Hoy:** 2026-12-28 · **Día 1 del viaje.** **Publicado: 0.7.0** (Gastos y palomita de hecho; falta `wrangler deploy` de Isra para que se compartan). **Publicado: 0.5.2** (app instalable y sin internet, 🏠 en el mapa, Claude en el menú; antes: rediseño, contraseña, costos).
 
 ## Qué hay en vivo
 - **Página:** https://isramoralesv.github.io/california-2027/ (repo público `isramoralesv/california-2027`, Pages desde `main`).
@@ -41,7 +41,13 @@
 - **Casa en el mapa:** marcador 🏠 con `plan.casa.lat/lng` (32.621998, -117.092035; OpenStreetMap, coincidencia exacta,
   con el OK de Isra); también se usa para calcular trayectos desde la casa.
 
-## Gastos (28 dic, en local: falta commit, `wrangler deploy` y publicar)
+## Palomita de hecho (28 dic, publicada en 0.7.0: falta `wrangler deploy` del Worker)
+- El círculo de cada actividad es un botón: al tocarlo queda ✓ verde, la tarjeta gris y el título tachado; otro toque lo
+  desmarca. Cualquiera de la familia, sin PIN; lo ven todos (se refresca cada minuto). Código en `hechas.js`.
+- Worker: `GET/POST /hechas` (KV `hechas`, clave «fecha|título», pide X-ACCESO). Sin señal queda en el celular y sube solo.
+- Si Isra cambia el título de una actividad, su palomita se pierde (se reconoce por día y título). SW `v18`.
+
+## Gastos (28 dic, página publicada en 0.6.0: falta `wrangler deploy` del Worker)
 - Botón verde 💵 fijo sobre el de Claude → hoja con dos pestañas: **Anotar** y **Cómo vamos**. Código en `gastos.js`.
 - Campos: quién pagó (Isra, Ezequiel, Lupita, Carla, Fernando), en qué, cuánto, dólares/pesos, efectivo/tarjeta,
   para quién fue (personas, o Todos), notas. Tarjeta en dólares: «cuánto cobró el banco en pesos» por gasto (pendiente

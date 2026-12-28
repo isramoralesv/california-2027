@@ -447,3 +447,12 @@ body { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
 .gastos-g .nota-g { color: var(--ink); }
 .monto-lista { text-align: right; flex: none; display: grid; justify-items: end; align-content: start; gap: 2px; }
 .form-g > .boton.ancho { width: 100%; margin: 18px 0 0; }
+
+/* ---------- Palomita: marcar una actividad como hecha ---------- */
+button.nodo { padding: 0; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button.nodo::after { content: ""; position: absolute; inset: -12px; border-radius: 50%; } /* zona de toque de 44 px */
+.act.plan .nodo { background: #fff; border-color: var(--ok); }
+.act.hecha .nodo { background: var(--ok); border-color: var(--ok); color: #fff; font-size: 13px; }
+.act.hecha .tarjeta { background: var(--bg2); }
+.act.hecha .t-titulo { text-decoration: line-through; color: var(--mute); }
+.act.hecha .t-hora { color: var(--mute); }

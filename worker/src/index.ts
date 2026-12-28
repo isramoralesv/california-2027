@@ -9,6 +9,8 @@
  *                         «replanear») o agregar, cambiar o quitar lo que pida la familia (modo «editar»).
  *   POST /pregunta        «Pregúntale a Claude».
  *   GET  /gastos          registro de gastos del viaje (quién pagó qué). Solo la familia (X-ACCESO).
+ *   GET  /hechas          actividades marcadas como hechas (la palomita). Solo la familia.
+ *   POST /hechas          marca o desmarca actividades. Solo la familia.
  *   POST /gastos          agrega, corrige o borra gastos y guarda el dólar en efectivo. Solo la familia.
  *
  * Secretos (los escribe Isra con `wrangler secret put`): ANTHROPIC_API_KEY, PIN.
@@ -308,6 +310,20 @@ async function guardarGastos(req: Request, env: Env): Promise<Response> {
   return json(estado);
 }
 
+// ---------- Actividades hechas (KV `hechas`): clave «fecha|título» → { hecho, mod } ----------
+const Hecha = z.object({ hecho: z.boolean(), mod: z.number().int().nonnegative() });
+const CambiosHechas = z.object({ cambios: z.record(z.string().min(3).max(160), Hecha) });
+type Hechas = Record<string, z.infer<typeof Hecha>>;
+const leerHechas = async (env: Env): Promise<Hechas> => JSON.parse((await env.DATOS.get('hechas')) ?? '{}');
+async function guardarHechas(req: Request, env: Env): Promise<Response> {
+  const { cambios } = CambiosHechas.parse(await req.json());
+  const estado = await leerHechas(env);
+  for (const [clave, v] of Object.entries(cambios)) if (!estado[clave] || v.mod >= estado[clave].mod) estado[clave] = v;
+  if (Object.keys(estado).length > 1000) return json({ error: 'lleno', mensaje: 'Demasiadas actividades marcadas.' }, 400);
+  await env.DATOS.put('hechas', JSON.stringify(estado));
+  return json(estado);
+}
+
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const cabeceras = cors(req, env);
@@ -341,6 +357,9 @@ export default {
             r = json({ ok: true });
           }
         }
+      } else if (pathname === '/hechas' && (req.method === 'GET' || req.method === 'POST')) {
+        if (!(await accesoCorrecto(req, env))) r = json(SIN_ACCESO, 401);
+        else r = req.method === 'GET' ? json(await leerHechas(env)) : await guardarHechas(req, env);
       } else if (pathname === '/gastos' && (req.method === 'GET' || req.method === 'POST')) {
         if (!(await accesoCorrecto(req, env))) r = json(SIN_ACCESO, 401);
         else r = req.method === 'GET' ? json(await leerGastos(env)) : await guardarGastos(req, env);

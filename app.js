@@ -3,6 +3,7 @@
 // propone reacomodos más finos y contesta preguntas. Isra acepta los cambios con su PIN y todos los ven.
 import { proyectar, aplicar, minutosViaje, metros, minutos, aHHMM } from './motor.js';
 
+import { iniciarHechas, sincronizarHechas, claveHecha, estaHecha, marcarHecha } from './hechas.js';
 import { iniciarGastos, gastosAbierto, cerrarGastos } from './gastos.js';
 
 const WORKER_PROD = 'https://california-2027.nido-fiel-server.workers.dev'; // Worker california-2027 (Cloudflare)
@@ -241,7 +242,7 @@ function vistaDia(d) {
     ${esHoy ? panelInteligente(d, pr) : ''}
     <section class="seccion">
       <h2 class="con-accion">El plan ${cuenta.length ? `<span class="cuenta-plan">${enPlan} de ${cuenta.length} ya en el plan</span>` : ''}</h2>
-      <p class="ayuda">Toca una actividad para ver qué hay, costos, videos y preguntarle a Claude.</p>
+      <p class="ayuda">Toca una actividad para ver qué hay, costos, videos y preguntarle a Claude. Toca el círculo de la izquierda para marcarla como hecha.</p>
       <ol class="tiempo">${items}</ol>
       ${tienePin() ? '<button class="agregar" type="button" data-accion="agregar">＋ Agregar algo a este día</button>' : ''}
     </section>
@@ -255,15 +256,16 @@ function bloqueHTML(d, i, pr, alts = [], esSiguiente = false) {
   const esAhora = pr && i === pr.actual;
   const movido = f && !f.noAlcanza && !f.salta && f.retraso >= 10 && !b.fijo;
   const [cls, texto] = etiquetaDe(b);
-  const nodo = f?.noAlcanza ? '!' : b.fijo ? '🔒' : cls === 'plan' ? '✓' : '';
+  const hecha = estaHecha(claveHecha(d.fecha, b));
+  const nodo = hecha ? '✓' : f?.noAlcanza ? '!' : b.fijo ? '🔒' : '';
   const hora = movido ? aHHMM(f.inicio) : b.hora;
   const meta = f?.noAlcanza ? '<span class="t-alerta">Ya no alcanza · Ver qué hacer ›</span>'
     : f && f.viaje > 0 && !b.traslado ? `🚗 ~${f.viaje} min`
       : !b.fijo && duracionTexto(b.dura) ? `⏱ ${duracionTexto(b.dura)}` : '';
   const destinoIr = b.sitio ? sitio(b.sitio) : b.direccion ? { direccion: b.direccion } : null;
   return `
-    <li class="act ${cls}${esAhora ? ' ahora' : ''}${f?.noAlcanza ? ' no-alcanza' : ''}">
-      <span class="nodo" aria-hidden="true">${nodo}</span>
+    <li class="act ${cls}${esAhora ? ' ahora' : ''}${f?.noAlcanza ? ' no-alcanza' : ''}${hecha ? ' hecha' : ''}">
+      <button class="nodo" type="button" data-hecha="${i}" aria-pressed="${hecha}" aria-label="${hecha ? 'Hecho' : 'Marcar como hecho'}: ${esc(b.titulo)}">${nodo}</button>
       <button class="tarjeta" type="button" data-ficha="${i}">
         <span class="t-hora">${hora ? horaHTML(hora) : '<small>sin hora</small>'}${movido ? `<small class="antes">antes ${hora12(b.hora)}</small>` : ''}${b.zona_hora ? `<small class="antes">${esc(b.zona_hora)}</small>` : ''}</span>
         <span class="t-cuerpo">
@@ -1145,6 +1147,7 @@ function eventos() {
   $('#solo-banos').addEventListener('click', () => { soloBanos(!mapa.soloBanos); mapa.enfocar = mapa.soloBanos; pintarMapa(diaDelMapa()); });
   $('#boton-bano').addEventListener('click', abrirBanos);
   $('#boton-claude').addEventListener('click', () => abrirHoja({ tipo: 'claude' }));
+  iniciarHechas({ worker: CONFIG.worker, cabeceras: conAcceso, alCambiar: () => { if (!hoja && !gastosAbierto()) refrescar(); } });
   iniciarGastos({ worker: CONFIG.worker, cabeceras: conAcceso, hoy: hoyISO, avisar });
   $('#cerrar-bano').addEventListener('click', cerrarBanos);
   $('#capa-bano').addEventListener('click', (e) => { if (e.target.id === 'capa-bano') cerrarBanos(); });
@@ -1182,6 +1185,12 @@ function eventos() {
     if (f) { filtro = f.dataset.t; verTodos = false; pintarCerca(); return; }
     if (t.closest('#ubicar')) { t.closest('#ubicar').textContent = 'Buscando…'; ubicar(); return; }
     if (t.closest('#ver-mas')) { verTodos = true; pintarCerca(); return; }
+    const he = t.closest('[data-hecha]');
+    if (he) {
+      const b = plan.dias.find((x) => x.fecha === actual)?.bloques[+he.dataset.hecha];
+      if (b) { const clave = claveHecha(actual, b); marcarHecha(clave, !estaHecha(clave)); refrescar(); }
+      return;
+    }
     const fi = t.closest('[data-ficha]');
     if (fi) { abrirHoja({ tipo: 'bloque', fecha: actual, i: +fi.dataset.ficha }); return; }
     const fl = t.closest('[data-ficha-lugar]');
@@ -1258,6 +1267,7 @@ function enVivo() {
         avisar('El plan se actualizó.');
       }
     } catch { /* sin Worker o sin señal: seguimos con lo que hay */ }
+    sincronizarHechas();
     if (actual === hoyISO()) refrescar();
   }, 60000);
 }

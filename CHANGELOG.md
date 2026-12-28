@@ -2,6 +2,9 @@
 
 Versión MAYOR.MEDIO.BAJO: mayor = cambio grande · medio = función nueva · bajo = arreglo o ajuste.
 
+## 0.7.0 · 2026-12-28
+- Nuevo: Palomita de hecho: tocar el círculo de una actividad la marca como hecha y lo ve toda la familia
+
 ## 0.6.0 · 2026-12-28
 - Nuevo: Gastos: botón 💵 para anotar quién pagó qué (dólares o pesos, efectivo o tarjeta, para quién, notas) con tipo de cambio pendiente y resumen «Cómo vamos»
 

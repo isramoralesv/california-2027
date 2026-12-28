@@ -34,6 +34,7 @@
 ## Bitácora
 | Fecha | Qué | Lección |
 |---|---|---|
+| 2026-12-28 | Palomita de hecho: `hechas.js` + `/hechas` en el Worker; el nodo de la línea de tiempo es botón. | El nodo mide 22 px: zona de toque de 44 px con `::after`; probar con `tap` real que no abra la ficha. |
 | 2026-12-28 | `gastos.js` + `/gastos` en el Worker (mezcla por id y fecha de cambio, cola sin señal). | Módulo aparte en vez de engordar `app.js`; probar con `wrangler dev` local y dos pestañas. |
 | 2026-12-20 | Quitado «Instalar» del menú; Claude como botón fijo abajo a la derecha. | Isra prefiere accesos fijos a la vista antes que entradas en el menú. |
 | 2026-12-20 | SW v13 (tope 4 s, Leaflet y fuentes guardadas, mosaicos vistos), plan guardado en localStorage, hoja Instalar, marcador 🏠. | El aviso «Sin internet» ensanchaba la cabecera: probar a 390 px con el aviso visible. |
