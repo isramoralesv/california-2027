@@ -2,7 +2,7 @@
 
 # Dónde quedamos
 
-**Hoy:** 2026-12-28 · **Día 1 del viaje.** **Publicado: 0.7.2** (Gastos y palomita de hecho). **Worker desplegado el 28 dic** desde la sesión de Claude con un token que Isra pegó en el chat (pendiente: que lo borre al terminar el viaje). **Publicado: 0.5.2** (app instalable y sin internet, 🏠 en el mapa, Claude en el menú; antes: rediseño, contraseña, costos).
+**Hoy:** 2026-12-28 · **Día 1 del viaje.** **Publicado: 0.8.0** (Gastos y palomita de hecho). **Worker desplegado el 28 dic** desde la sesión de Claude con un token que Isra pegó en el chat (pendiente: que lo borre al terminar el viaje). **Publicado: 0.5.2** (app instalable y sin internet, 🏠 en el mapa, Claude en el menú; antes: rediseño, contraseña, costos).
 
 ## Qué hay en vivo
 - **Página:** https://isramoralesv.github.io/california-2027/ (repo público `isramoralesv/california-2027`, Pages desde `main`).
@@ -40,6 +40,17 @@
   Chrome: ⋮ → Instalar app). Manifest en blanco.
 - **Casa en el mapa:** marcador 🏠 con `plan.casa.lat/lng` (32.621998, -117.092035; OpenStreetMap, coincidencia exacta,
   con el OK de Isra); también se usa para calcular trayectos desde la casa.
+
+## Mapa, baños en vivo y Claude con enlaces (28 dic, publicado en 0.8.0, Worker desplegado)
+- **Mapa:** el punto azul va en su propia capa (`pintarYo`), se mueve con el mapa abierto y hay botón «📍 Dónde estoy».
+  La ubicación se vuelve a pedir cada minuto.
+- **Baños en vivo:** al abrir 🚻 o el mapa se consulta Overpass (OpenStreetMap) alrededor de donde están: baños públicos
+  (3 km) y comida rápida, cafés, gasolineras, bibliotecas, súper y plazas (1.2 km). Se mezclan con los 61 curados, se
+  guardan en `localStorage` (`banos-vivos`) y no se repite la zona en 12 h. En el mapa llevan borde punteado.
+  **No se pudo probar contra Overpass real desde la sesión** (la conexión se corta): probado con respuesta simulada.
+- **Claude:** antes de cada pregunta se toma la ubicación del momento; `/pregunta` siempre puede buscar en internet y
+  responde con enlaces (Mapa y fotos, TikTok, menú o sitio). La página pinta los enlaces como botones. Sin imágenes.
+  Cada pregunta tarda y cuesta un poco más por la búsqueda.
 
 ## Ubicación automática (28 dic)
 - Se pide sola cada vez que se abre la página o se vuelve a la app (`visibilitychange`, `pageshow`), ya no solo tras tocar

@@ -55,7 +55,19 @@ const fmt = (iso, op) => new Intl.DateTimeFormat('es-MX', { timeZone: 'UTC', ...
 const diaCorto = (iso) => fmt(iso, { weekday: 'short' }).replace('.', '');
 const diaLargo = (iso) => fmt(iso, { weekday: 'long', day: 'numeric', month: 'long' });
 // Texto de Claude: se escapa primero y solo se permiten **negritas** y saltos de línea.
-const textoClaude = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+// Respuestas de Claude: negritas, saltos de línea y enlaces ([texto](url) o la URL suelta) que abren en otra pestaña.
+const iconoEnlace = (url) => (/tiktok\.com/.test(url) ? '🎵' : /google\.[a-z.]+\/maps|maps\.apple|goo\.gl\/maps/.test(url) ? '📍' : /youtu\.?be/.test(url) ? '▶️' : '🔗');
+const enlaceHTML = (url, texto) => `<a class="enlace-c" href="${url}" target="_blank" rel="noopener noreferrer">${iconoEnlace(url)} ${texto}</a>`;
+const dominio = (url) => { try { return new URL(url.replace(/&amp;/g, '&')).hostname.replace(/^www\./, ''); } catch { return 'enlace'; } };
+function textoClaude(t) {
+  const enlaces = [];
+  const guardar = (url, texto) => `\u0000${enlaces.push(enlaceHTML(url, texto)) - 1}\u0000`;
+  return esc(t)
+    .replace(/\[([^\]\n]{1,80})\]\((https?:\/\/[^\s)]+)\)/g, (_, texto, url) => guardar(url, texto))
+    .replace(/https?:\/\/[^\s<)]+[^\s<).,;:!?]/g, (url) => guardar(url, dominio(url)))
+    .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>')
+    .replace(/\u0000(\d+)\u0000/g, (_, i) => enlaces[+i]);
+}
 const mayuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const hora12 = (hhmm) => {
   if (!hhmm) return '';
@@ -311,7 +323,61 @@ function panelInteligente(d, pr) {
 }
 
 // ---------- Baños: siempre a la mano ----------
-const banos = () => lugares.filter((l) => l.tipo === 'bano');
+const banosCurados = () => lugares.filter((l) => l.tipo === 'bano');
+// Además de la lista revisada a mano, se buscan en OpenStreetMap los baños públicos y los lugares que suelen tener
+// baño (comida rápida, cafés, gasolineras, súper, plazas) cerca de donde están. Lo encontrado queda en el celular.
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+const CON_BANO = { fast_food: 'comida rápida', cafe: 'café', fuel: 'gasolinera', library: 'biblioteca', supermarket: 'súper', mall: 'plaza comercial', department_store: 'tienda grande' };
+let vivos = { lista: [], zonas: [] };
+try { vivos = JSON.parse(localStorage.getItem('banos-vivos') || 'null') ?? vivos; } catch { /* copia dañada: se vuelve a buscar */ }
+let buscandoBanos = false;
+const banos = () => {
+  const curados = banosCurados();
+  return [...curados, ...vivos.lista.filter((v) => !curados.some((c) => metros(c, v) < 40))];
+};
+function banoDeOSM(e) {
+  const t = e.tags ?? {};
+  const lat = e.lat ?? e.center?.lat, lng = e.lon ?? e.center?.lon;
+  if (typeof lat !== 'number' || typeof lng !== 'number') return null;
+  if (t.access === 'private' || t.access === 'no') return null;
+  const publico = t.amenity === 'toilets';
+  const clase = CON_BANO[t.amenity] ?? CON_BANO[t.shop];
+  if (!publico && (!clase || !t.name)) return null;
+  const extras = [t.fee === 'yes' ? 'de paga' : '', t.access === 'customers' ? 'solo clientes' : '', t.wheelchair === 'yes' ? 'accesible' : '', t.changing_table === 'yes' ? 'con cambiador' : '', t.opening_hours ? `horario ${t.opening_hours}` : ''].filter(Boolean);
+  return {
+    id: `osm-${e.type}-${e.id}`, tipo: 'bano', vivo: true, publico, lat, lng,
+    nombre: publico ? (t.name || 'Baño público') : t.name,
+    nota: publico ? `Baño público${extras.length ? ` · ${extras.join(' · ')}` : ''} (OpenStreetMap, sin verificar).` : `${mayuscula(clase)}: suele tener baño para clientes (sin verificar).`,
+  };
+}
+/** Busca alrededor de `c`. Devuelve true si encontró algo nuevo. No repite una zona ya buscada hoy. */
+async function buscarBanos(c) {
+  if (!c || buscandoBanos || !navigator.onLine) return false;
+  if (vivos.zonas.some((z) => metros(z, c) < 500 && Date.now() - z.t < 12 * 3600e3)) return false;
+  buscandoBanos = true;
+  const en = (r) => `(around:${r},${c.lat.toFixed(5)},${c.lng.toFixed(5)})`;
+  const q = `[out:json][timeout:12];(nwr${en(3000)}[amenity=toilets];nwr${en(1200)}[amenity~"^(fast_food|cafe|fuel|library)$"][name];nwr${en(1200)}[shop~"^(supermarket|mall|department_store)$"][name];);out center tags 200;`;
+  try {
+    let datos = null;
+    for (const base of OVERPASS) {
+      try {
+        const r = await fetch(`${base}?data=${encodeURIComponent(q)}`, { signal: AbortSignal.timeout(15000) });
+        if (r.ok) { datos = await r.json(); break; }
+      } catch { /* se prueba el siguiente servidor */ }
+    }
+    if (!datos) return false;
+    const nuevos = (datos.elements ?? []).map(banoDeOSM).filter(Boolean);
+    const ids = new Set(nuevos.map((b) => b.id));
+    const antes = vivos.lista.length;
+    // Tope: se quedan los más cercanos a la última búsqueda.
+    vivos.lista = [...vivos.lista.filter((b) => !ids.has(b.id)), ...nuevos].sort((x, y) => metros(c, x) - metros(c, y)).slice(0, 600);
+    vivos.zonas = [...vivos.zonas.filter((z) => Date.now() - z.t < 12 * 3600e3).slice(-30), { lat: c.lat, lng: c.lng, t: Date.now() }];
+    try { localStorage.setItem('banos-vivos', JSON.stringify(vivos)); } catch { /* sin espacio */ }
+    return nuevos.length > 0 || vivos.lista.length !== antes;
+  } finally {
+    buscandoBanos = false;
+  }
+}
 function banosCerca(desde, n = 3) {
   if (!desde) return [];
   return banos().map((l) => ({ ...l, viaje: minutosViaje(desde, l) })).sort((a, b) => a.viaje.m - b.viaje.m).slice(0, n);
@@ -384,6 +450,7 @@ async function pedirCambio(modo, instruccion = '') {
   else hoja.texto = instruccion;
   ocupado = modo;
   refrescar();
+  await ubicacionFresca();
   try {
     propuesta = await json(`${CONFIG.worker}/editar`, {
       method: 'POST', headers: conAcceso(),
@@ -780,7 +847,7 @@ async function enviarChat(texto) {
   const clave = claveChat();
   const lista = (chats[clave] ??= []);
   if (lista.some((m) => m.pensando)) return;
-  const historial = lista.filter((m) => !m.error).slice(-8).map((m) => ({ rol: m.rol, texto: m.texto.slice(0, 1500) }));
+  const historial = lista.filter((m) => !m.error).slice(-8).map((m) => ({ rol: m.rol, texto: m.texto.slice(0, 3000) }));
   const resp = { rol: 'claude', texto: '', pensando: true };
   lista.push({ rol: 'familia', texto }, resp);
   if ($('#chat-texto')) $('#chat-texto').value = '';
@@ -788,6 +855,7 @@ async function enviarChat(texto) {
   bajarChat();
   const F = hoja.tipo === 'bloque' || hoja.tipo === 'lugar' ? fichaDe(hoja) : null;
   const d = F?.d ?? diaDelMapa();
+  await ubicacionFresca(); // Claude siempre recibe dónde están en ese momento
   try {
     const r = await json(`${CONFIG.worker}/pregunta`, {
       method: 'POST', headers: conAcceso(),
@@ -887,6 +955,7 @@ async function pintarMapa(d) {
       maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(mapa.obj);
     mapa.capas = L.layerGroup().addTo(mapa.obj);
+    mapa.yo = null;
     mapa.dia = '';
   }
   const nuevoDia = mapa.dia !== d.fecha;
@@ -903,7 +972,7 @@ async function pintarMapa(d) {
   }
   // Los baños siempre están en el mapa, todos, y resaltados.
   for (const l of banos()) {
-    L.marker([l.lat, l.lng], { icon: icono(L, '🚻', 'lugar-m bano'), keyboard: false, zIndexOffset: mapa.soloBanos ? 1000 : 250 })
+    L.marker([l.lat, l.lng], { icon: icono(L, '🚻', `lugar-m bano${l.vivo ? ' vivo' : ''}`), keyboard: false, zIndexOffset: (mapa.soloBanos ? 1000 : 250) - (l.vivo && !l.publico ? 100 : 0) })
       .bindPopup(popup(l)).addTo(mapa.capas);
   }
   // Paradas del plan, numeradas
@@ -925,11 +994,7 @@ async function pintarMapa(d) {
       .bindPopup(`<b>🏠 La casa</b><br>${esc(casa.direccion)}<br><a href="${urlGoogle(casa)}" target="_blank" rel="noopener">Cómo llegar</a>`)
       .addTo(mapa.capas);
   }
-  if (pos) {
-    puntos.push([pos.lat, pos.lng]);
-    L.circleMarker([pos.lat, pos.lng], { radius: 9, color: '#fff', weight: 3, fillColor: '#1a73e8', fillOpacity: 1 })
-      .bindPopup('Aquí están').addTo(mapa.capas);
-  }
+  if (pos) puntos.push([pos.lat, pos.lng]);
   if (!puntos.length) for (const l of cerca) puntos.push([l.lat, l.lng]);
   if (mapa.enfocar) {
     // «¿Dónde hay baño?»: acercar a ustedes (o la parada) y los baños más cercanos.
@@ -944,7 +1009,27 @@ async function pintarMapa(d) {
     else if (puntos.length) mapa.obj.setView(puntos[0], 14);
     else mapa.obj.setView([32.64, -117.08], 11); // Chula Vista
   }
+  pintarYo();
   setTimeout(() => mapa.obj.invalidateSize(), 0);
+}
+
+/** El punto azul: se mueve solo cuando cambia la ubicación, aunque el mapa ya esté abierto. */
+function pintarYo({ centrar = false } = {}) {
+  const L = window.L, obj = mapa.obj;
+  if (!L || !obj || !obj._loaded || !pos) return; // _loaded: el mapa ya tiene centro y zoom
+  if (mapa.yo && !obj.hasLayer(mapa.yo)) mapa.yo = null;
+  if (!mapa.yo) {
+    mapa.yo = L.marker([pos.lat, pos.lng], { icon: L.divIcon({ html: '<span></span>', className: 'punto-yo', iconSize: [26, 26], iconAnchor: [13, 13] }), zIndexOffset: 2000, keyboard: false })
+      .bindPopup('Aquí están').addTo(obj);
+    if (!$('#capa-mapa').hidden && !obj.getBounds().contains([pos.lat, pos.lng])) centrar = true; // la ubicación llegó con el mapa abierto
+  } else mapa.yo.setLatLng([pos.lat, pos.lng]);
+  if (centrar) obj.setView([pos.lat, pos.lng], Math.max(obj.getZoom() ?? 0, 15));
+}
+function irAYo() {
+  if (pos) return pintarYo({ centrar: true });
+  avisar('Buscando su ubicación…');
+  mapa.centrarAlLlegar = true;
+  ubicar();
 }
 
 // ---------- Menú ☰ y mapa a pantalla completa ----------
@@ -968,6 +1053,7 @@ function abrirMapa() {
   $('#capa-mapa').hidden = false;
   document.body.classList.add('sin-scroll');
   pintarMapa(d);
+  buscarBanos(puntoDeBusqueda(d)).then((hay) => { if (hay && !$('#capa-mapa').hidden) pintarMapa(diaDelMapa()); });
   $('#cerrar-mapa').focus();
 }
 function cerrarMapa() {
@@ -982,17 +1068,23 @@ function soloBanos(si) {
   $('#solo-banos').setAttribute('aria-pressed', String(si));
   $('#solo-banos').textContent = si ? '🚻 Ver todo' : '🚻 Solo baños';
 }
-function abrirBanos() {
-  const d = diaDelMapa();
-  const desde = puntoDeBusqueda(d);
-  const lista = banosCerca(desde, 4);
+function pintarBanos(buscando = false) {
+  const desde = puntoDeBusqueda(diaDelMapa());
+  const lista = banosCerca(desde, 6);
   const de = pos ? 'de donde están' : 'de la parada del día';
-  $('#lista-bano').innerHTML = lista.length
+  $('#lista-bano').innerHTML = `${lista.length
     ? `<p class="sub">Los más cercanos ${de}${pos ? '' : ' (activen la ubicación para que sea desde ustedes)'}.</p>
       <ol class="banos">${lista.map((l) => `
-        <li><div><b>${esc(l.nombre)}</b><span>${textoViaje(l.viaje)}</span>${l.nota ? `<small>${esc(l.nota)}</small>` : ''}</div>
+        <li><div><b>${esc(l.nombre)}</b><span>${textoViaje(l.viaje)}${l.vivo ? (l.publico ? ' · baño público' : ' · para clientes') : ' · revisado'}</span>${l.nota ? `<small>${esc(l.nota)}</small>` : ''}</div>
           <a class="boton" href="${urlGoogle(l)}" target="_blank" rel="noopener">Ir</a></li>`).join('')}</ol>`
-    : '<p class="sub">Aún no hay baños en la lista.</p>';
+    : '<p class="sub">Aún no hay baños en la lista.</p>'}
+    ${buscando ? '<p class="sub" role="status">Buscando más baños cerca…</p>' : ''}`;
+}
+function abrirBanos() {
+  const desde = puntoDeBusqueda(diaDelMapa());
+  const pendiente = buscarBanos(desde);
+  pintarBanos(buscandoBanos);
+  pendiente.then(() => { if (!$('#capa-bano').hidden) pintarBanos(); });
   $('#capa-bano').hidden = false;
   $('#cerrar-bano').focus();
 }
@@ -1036,6 +1128,17 @@ function pintarCerca() {
     ${total > lista.length ? `<button class="boton claro mas" type="button" id="ver-mas">Ver ${total - lista.length} más</button>` : ''}`;
 }
 
+/** La ubicación de este instante (para Claude). Si no llega en 4 s se usa la última que se tenga. */
+function ubicacionFresca() {
+  if (PRUEBA.get('pos') || !navigator.geolocation) return Promise.resolve(pos);
+  return new Promise((ok) => {
+    navigator.geolocation.getCurrentPosition(
+      (p) => { pos = { lat: p.coords.latitude, lng: p.coords.longitude }; ok(pos); },
+      () => ok(pos),
+      { enableHighAccuracy: true, maximumAge: 10000, timeout: 4000 },
+    );
+  });
+}
 // La ubicación se pide sola cada vez que se abre la página o se vuelve a ella; si falla, se reintenta.
 let reintento = null;
 function ubicar({ fina = true } = {}) {
@@ -1049,6 +1152,8 @@ function ubicar({ fina = true } = {}) {
       pos = nueva;
       localStorage.setItem('ubicacion', 'si');
       if (!antes || metros(antes, nueva) > 75) refrescar();
+      pintarYo({ centrar: mapa.centrarAlLlegar });
+      mapa.centrarAlLlegar = false;
     },
     (e) => {
       if (vigia != null) navigator.geolocation.clearWatch(vigia);
@@ -1148,6 +1253,7 @@ function eventos() {
     else ir(a);
   });
   $('#cerrar-mapa').addEventListener('click', cerrarMapa);
+  $('#ir-yo').addEventListener('click', irAYo);
   $('#solo-banos').addEventListener('click', () => { soloBanos(!mapa.soloBanos); mapa.enfocar = mapa.soloBanos; pintarMapa(diaDelMapa()); });
   $('#boton-bano').addEventListener('click', abrirBanos);
   $('#boton-claude').addEventListener('click', () => abrirHoja({ tipo: 'claude' }));
@@ -1272,6 +1378,7 @@ function enVivo() {
       }
     } catch { /* sin Worker o sin señal: seguimos con lo que hay */ }
     sincronizarHechas();
+    if (!PRUEBA.get('pos')) ubicar(); // por si el celular dejó de avisar que se movieron
     if (actual === hoyISO()) refrescar();
   }, 60000);
 }

@@ -121,7 +121,7 @@ const LugarFicha = z.object({
 const PedidoPregunta = Contexto.extend({
   pregunta: z.string().min(2).max(800),
   lugar: LugarFicha.optional(), // pregunta hecha desde la ficha de un lugar
-  historial: z.array(z.object({ rol: z.enum(['familia', 'claude']), texto: z.string().max(1500) })).max(8).default([]),
+  historial: z.array(z.object({ rol: z.enum(['familia', 'claude']), texto: z.string().max(3000) })).max(8).default([]),
 });
 
 // ---------- Lo que devuelve Claude ----------
@@ -160,6 +160,14 @@ Reglas para cambiar el plan:
 - Piensa en Diego: baños, comida y descanso, aunque no son obligatorios.
 - Baños: la familia SIEMPRE quiere saber dónde hay uno. En cada lugar nuevo o traslado largo menciona en el detalle el baño más cercano de la lista (tipo «bano») o di si el lugar tiene baño; en las respuestas a preguntas, nombra el baño más cercano cuando venga al caso. Si no sabes de uno, dilo, no lo inventes.
 - No inventes horarios ni precios: si no lo sabes, di «por confirmar».`;
+
+const AL_CONTESTAR = `Cómo contestar preguntas:
+- Máximo 150 palabras (sin contar enlaces), práctico, con nombres de lugares concretos.
+- «Ubicación del celular» son las coordenadas reales de la familia EN ESTE MOMENTO. Cuando pregunten por comida, cafés, baños, tiendas o «qué hay cerca», contesta desde esas coordenadas (no desde la casa ni desde el plan): busca en internet lugares reales cerca de ahí, ordénalos del más cercano al más lejano y di la distancia o los minutos aproximados. Si la ubicación es «desconocida», dilo en una frase y contesta desde la parada del plan o la casa.
+- Enlaces: por cada lugar que recomiendes pon una línea de enlaces en formato [texto](url), para que vean qué ofrece:
+  [Mapa y fotos](https://www.google.com/maps/search/?api=1&query=NOMBRE+CIUDAD) · [TikTok](https://www.tiktok.com/search?q=NOMBRE+CIUDAD) · y, solo si lo encontraste en la búsqueda, [Menú] o [Sitio] con su URL exacta.
+  En las dos primeras cambia NOMBRE+CIUDAD por el nombre del lugar y su ciudad, con + en vez de espacios y sin acentos. Nunca inventes otras URL: solo las que viste en los resultados de la búsqueda. No pongas imágenes.
+- Si no hallas un dato (precio, horario, si está abierto hoy), di «por confirmar».`;
 
 function contexto(c: z.infer<typeof Contexto>) {
   const ubic = c.ubicacion ? `${c.ubicacion.lat.toFixed(4)}, ${c.ubicacion.lng.toFixed(4)}` : 'desconocida';
@@ -241,12 +249,13 @@ async function preguntar(req: Request, env: Env) {
     fallbacks: 'default' as const,
     output_config: { effort: 'low' as const },
     system: [
-      { type: 'text' as const, text: `${REGLAS}\n\nContesta la pregunta en máximo 120 palabras, práctico, con nombres de lugares concretos cuando aplique.` },
+      { type: 'text' as const, text: `${REGLAS}\n\n${AL_CONTESTAR}` },
       { type: 'text' as const, text: `Plan completo del viaje (JSON):\n${JSON.stringify(plan)}`, cache_control: { type: 'ephemeral' as const } },
       ...(sobreLugar ? [{ type: 'text' as const, text: sobreLugar }] : []),
     ],
-    ...(l ? { tools: [{ type: 'web_search_20260318' as const, name: 'web_search' as const, max_uses: 3,
-      user_location: { type: 'approximate' as const, city: 'San Diego', region: 'California', country: 'US', timezone: 'America/Los_Angeles' } }] } : {}),
+    // Siempre puede buscar en internet: así recomienda lugares reales cerca de donde están y da enlaces que existen.
+    tools: [{ type: 'web_search_20260318' as const, name: 'web_search' as const, max_uses: 3,
+      user_location: { type: 'approximate' as const, region: 'California', country: 'US', timezone: 'America/Los_Angeles' } }],
   };
   let respuesta = await cliente(env).beta.messages.create({ ...base, messages: mensajes });
   // La búsqueda en internet puede pausar el turno: se continúa hasta 2 veces.
