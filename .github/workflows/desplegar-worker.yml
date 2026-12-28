@@ -1,0 +1,37 @@
+# Despliega el Worker california-2027 en Cloudflare cuando cambia `worker/` en main, o a mano («Run workflow»).
+# Necesita el secreto del repo CLOUDFLARE_API_TOKEN (plantilla «Edit Cloudflare Workers»). La llave de Claude,
+# el PIN y ACCESO siguen siendo secretos del Worker: este flujo no los toca.
+name: Desplegar Worker
+
+on:
+  push:
+    branches: [main]
+    paths: ['worker/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desplegar-worker
+  cancel-in-progress: false
+
+jobs:
+  desplegar:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

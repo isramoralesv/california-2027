@@ -41,6 +41,11 @@
 - **Casa en el mapa:** marcador 🏠 con `plan.casa.lat/lng` (32.621998, -117.092035; OpenStreetMap, coincidencia exacta,
   con el OK de Isra); también se usa para calcular trayectos desde la casa.
 
+## Despliegue del Worker (28 dic)
+- `.github/workflows/desplegar-worker.yml`: despliega al cambiar `worker/` en `main` o con «Run workflow».
+  Necesita el secreto `CLOUDFLARE_API_TOKEN` en GitHub (lo pone Isra; opcional `CLOUDFLARE_ACCOUNT_ID`).
+  Isra anda sin Mac: hasta que exista el secreto y corra el flujo, Gastos y palomitas quedan en cada celular.
+
 ## Palomita de hecho (28 dic, publicada en 0.7.0: falta `wrangler deploy` del Worker)
 - El círculo de cada actividad es un botón: al tocarlo queda ✓ verde, la tarjeta gris y el título tachado; otro toque lo
   desmarca. Cualquiera de la familia, sin PIN; lo ven todos (se refresca cada minuto). Código en `hechas.js`.
