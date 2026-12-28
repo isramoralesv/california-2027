@@ -2,7 +2,7 @@
 
 # Dónde quedamos
 
-**Hoy:** 2026-12-20 · **Faltan 8 días** para el viaje (28 dic). **Publicado: 0.5.2** (app instalable y sin internet, 🏠 en el mapa, Claude en el menú; antes: rediseño, contraseña, costos).
+**Hoy:** 2026-12-28 · **Día 1 del viaje.** **En local, sin publicar: Gastos** (ver abajo). **Publicado: 0.5.2** (app instalable y sin internet, 🏠 en el mapa, Claude en el menú; antes: rediseño, contraseña, costos).
 
 ## Qué hay en vivo
 - **Página:** https://isramoralesv.github.io/california-2027/ (repo público `isramoralesv/california-2027`, Pages desde `main`).
@@ -40,6 +40,16 @@
   Chrome: ⋮ → Instalar app). Manifest en blanco.
 - **Casa en el mapa:** marcador 🏠 con `plan.casa.lat/lng` (32.621998, -117.092035; OpenStreetMap, coincidencia exacta,
   con el OK de Isra); también se usa para calcular trayectos desde la casa.
+
+## Gastos (28 dic, en local: falta commit, `wrangler deploy` y publicar)
+- Botón verde 💵 fijo sobre el de Claude → hoja con dos pestañas: **Anotar** y **Cómo vamos**. Código en `gastos.js`.
+- Campos: quién pagó (Isra, Ezequiel, Lupita, Carla, Fernando), en qué, cuánto, dólares/pesos, efectivo/tarjeta,
+  para quién fue (personas, o Todos), notas. Tarjeta en dólares: «cuánto cobró el banco en pesos» por gasto (pendiente
+  hasta llenarlo). Efectivo en dólares: un solo «Dólar en efectivo» en Cómo vamos.
+- **Solo registra, no reparte** (decisión de Isra): total en pesos, cuánto pagó cada quien y la lista. Cualquiera de la
+  familia corrige o borra; sin PIN.
+- Worker: `GET/POST /gastos` (KV `gastos`, pide X-ACCESO). Sin señal se guarda en el celular (`gastos-cola`) y sube solo.
+- **Orden para publicar:** primero `wrangler deploy` del Worker, luego la página. SW `v17`.
 
 ## Lo que espera a Isra
 1. Mandar el enlace y la contraseña a la familia por WhatsApp.

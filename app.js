@@ -3,6 +3,8 @@
 // propone reacomodos más finos y contesta preguntas. Isra acepta los cambios con su PIN y todos los ven.
 import { proyectar, aplicar, minutosViaje, metros, minutos, aHHMM } from './motor.js';
 
+import { iniciarGastos, gastosAbierto, cerrarGastos } from './gastos.js';
+
 const WORKER_PROD = 'https://california-2027.nido-fiel-server.workers.dev'; // Worker california-2027 (Cloudflare)
 const LOCAL = ['127.0.0.1', 'localhost'].includes(location.hostname);
 const CONFIG = { worker: LOCAL ? 'http://127.0.0.1:8787' : WORKER_PROD };
@@ -1143,6 +1145,7 @@ function eventos() {
   $('#solo-banos').addEventListener('click', () => { soloBanos(!mapa.soloBanos); mapa.enfocar = mapa.soloBanos; pintarMapa(diaDelMapa()); });
   $('#boton-bano').addEventListener('click', abrirBanos);
   $('#boton-claude').addEventListener('click', () => abrirHoja({ tipo: 'claude' }));
+  iniciarGastos({ worker: CONFIG.worker, cabeceras: conAcceso, hoy: hoyISO, avisar });
   $('#cerrar-bano').addEventListener('click', cerrarBanos);
   $('#capa-bano').addEventListener('click', (e) => { if (e.target.id === 'capa-bano') cerrarBanos(); });
   $('#banos-mapa').addEventListener('click', () => { cerrarBanos(); soloBanos(true); mapa.enfocar = true; abrirMapa(); });
@@ -1165,6 +1168,7 @@ function eventos() {
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     if (!$('#capa-pin').hidden) cerrarPin();
+    else if (gastosAbierto()) cerrarGastos();
     else if (hoja) cerrarHoja();
     else if (!$('#capa-bano').hidden) cerrarBanos();
     else if (!$('#capa-mapa').hidden) cerrarMapa(); else if (!$('#menu').hidden) menu(false);

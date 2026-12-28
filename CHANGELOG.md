@@ -2,6 +2,9 @@
 
 Versión MAYOR.MEDIO.BAJO: mayor = cambio grande · medio = función nueva · bajo = arreglo o ajuste.
 
+## 0.6.0 · 2026-12-28
+- Nuevo: Gastos: botón 💵 para anotar quién pagó qué (dólares o pesos, efectivo o tarjeta, para quién, notas) con tipo de cambio pendiente y resumen «Cómo vamos»
+
 ## 0.5.2 · 2026-12-20
 - Arreglo: Claude como botón fijo abajo a la derecha
 

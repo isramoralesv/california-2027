@@ -8,6 +8,8 @@
  *   POST /editar          Claude propone cambios al plan: reacomodar el día según hora y ubicación (modo
  *                         «replanear») o agregar, cambiar o quitar lo que pida la familia (modo «editar»).
  *   POST /pregunta        «Pregúntale a Claude».
+ *   GET  /gastos          registro de gastos del viaje (quién pagó qué). Solo la familia (X-ACCESO).
+ *   POST /gastos          agrega, corrige o borra gastos y guarda el dólar en efectivo. Solo la familia.
  *
  * Secretos (los escribe Isra con `wrangler secret put`): ANTHROPIC_API_KEY, PIN.
  * Límite: LIMITE_DIARIO consultas a Claude por día (hora de California), entre todos.
@@ -268,6 +270,44 @@ const PlanGuardado = z
   })
   .passthrough();
 
+// ---------- Gastos: solo un registro de quién pagó qué (KV `gastos`) ----------
+const Gasto = z.object({
+  id: z.string().min(6).max(40),
+  mod: z.number().int().nonnegative(), // cuándo se tocó por última vez (ms): gana el más reciente
+  borrado: z.boolean().optional(),
+  fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  quien: z.string().min(1).max(20),
+  concepto: z.string().min(1).max(80),
+  monto: z.number().positive().max(10_000_000),
+  moneda: z.enum(['USD', 'MXN']),
+  forma: z.enum(['efectivo', 'tarjeta']),
+  para: z.array(z.string().min(1).max(20)).max(8),
+  nota: z.string().max(300).optional(),
+  mxn: z.number().positive().max(100_000_000).nullable().optional(), // lo que cobró el banco (tarjeta en dólares)
+});
+const TipoCambio = z.object({ valor: z.number().positive().max(1000).nullable(), mod: z.number().int().nonnegative() });
+const CambiosGastos = z.object({ gastos: z.array(Gasto).max(200).default([]), tc: TipoCambio.optional() });
+type EstadoGastos = { gastos: z.infer<typeof Gasto>[]; tc: z.infer<typeof TipoCambio> };
+
+async function leerGastos(env: Env): Promise<EstadoGastos> {
+  const t = await env.DATOS.get('gastos');
+  return t ? (JSON.parse(t) as EstadoGastos) : { gastos: [], tc: { valor: null, mod: 0 } };
+}
+async function guardarGastos(req: Request, env: Env): Promise<Response> {
+  const cambios = CambiosGastos.parse(await req.json());
+  const estado = await leerGastos(env);
+  const porId = new Map(estado.gastos.map((g) => [g.id, g]));
+  for (const g of cambios.gastos) {
+    const previo = porId.get(g.id);
+    if (!previo || g.mod >= previo.mod) porId.set(g.id, g);
+  }
+  if (porId.size > 2000) return json({ error: 'lleno', mensaje: 'Ya hay demasiados gastos anotados.' }, 400);
+  estado.gastos = [...porId.values()];
+  if (cambios.tc && cambios.tc.mod >= estado.tc.mod) estado.tc = cambios.tc;
+  await env.DATOS.put('gastos', JSON.stringify(estado));
+  return json(estado);
+}
+
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const cabeceras = cors(req, env);
@@ -301,6 +341,9 @@ export default {
             r = json({ ok: true });
           }
         }
+      } else if (pathname === '/gastos' && (req.method === 'GET' || req.method === 'POST')) {
+        if (!(await accesoCorrecto(req, env))) r = json(SIN_ACCESO, 401);
+        else r = req.method === 'GET' ? json(await leerGastos(env)) : await guardarGastos(req, env);
       } else if ((pathname === '/editar' || pathname === '/pregunta') && req.method === 'POST' && !(await accesoCorrecto(req, env))) {
         r = json(SIN_ACCESO, 401);
       } else if (pathname === '/editar' && req.method === 'POST') {
