@@ -2,6 +2,9 @@
 
 Versión MAYOR.MEDIO.BAJO: mayor = cambio grande · medio = función nueva · bajo = arreglo o ajuste.
 
+## 0.11.0 · 2026-12-28
+- Nuevo: La barra de abajo se ve siempre, también sobre el mapa y las hojas
+
 ## 0.10.0 · 2026-12-28
 - Nuevo: Barra de abajo flotante con look iOS, botón «＋ Gasto» y auto dentro del mapa
 

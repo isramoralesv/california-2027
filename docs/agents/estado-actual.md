@@ -2,7 +2,7 @@
 
 # Dónde quedamos
 
-**Hoy:** 2026-12-28 · **Día 1 del viaje.** **Publicado: 0.8.1** (Gastos y palomita de hecho). **Worker desplegado el 28 dic** desde la sesión de Claude con un token que Isra pegó en el chat (pendiente: que lo borre al terminar el viaje). **Publicado: 0.5.2** (app instalable y sin internet, 🏠 en el mapa, Claude en el menú; antes: rediseño, contraseña, costos).
+**Hoy:** 2026-12-28 · **Día 1 del viaje.** **Publicado: 0.11.0** (Gastos y palomita de hecho). **Worker desplegado el 28 dic** desde la sesión de Claude con un token que Isra pegó en el chat (pendiente: que lo borre al terminar el viaje). **Publicado: 0.5.2** (app instalable y sin internet, 🏠 en el mapa, Claude en el menú; antes: rediseño, contraseña, costos).
 
 ## Qué hay en vivo
 - **Página:** https://isramoralesv.github.io/california-2027/ (repo público `isramoralesv/california-2027`, Pages desde `main`).
@@ -41,15 +41,17 @@
 - **Casa en el mapa:** marcador 🏠 con `plan.casa.lat/lng` (32.621998, -117.092035; OpenStreetMap, coincidencia exacta,
   con el OK de Isra); también se usa para calcular trayectos desde la casa.
 
-## Barra nueva y look iOS (28 dic, en local: falta commit, publicar y desplegar)
+## Barra nueva y look iOS (28 dic, publicado en 0.11.0)
 - **Barra de abajo flotante de vidrio:** Hoy · Mapa · Claude (centro) · Baños · Gastos, con iconos de línea (SVG). Se quitaron
   las flechas de día (quedan los días de arriba y deslizar) y los botones flotantes viejos.
 - **Botón flotante «＋ Gasto»** en todas las pantallas → abre «Anotar». **«Gastos» de la barra → «Cómo vamos».**
 - **Look iOS** (bloque al final de `estilos.css`): tipografía del sistema, fondo gris agrupado, tarjetas y hojas más
   redondeadas, cabecera y menú de vidrio. Isra pidió «look de iOS 27».
 - **Auto:** el botón 🚗 pasó de la barra al mapa (arriba a la derecha).
+- **La barra se ve siempre** (z-index 55): sobre el mapa y las hojas. Tocarla cierra lo abierto y abre lo pedido
+  (`cerrarTodo`); resalta la sección abierta. Solo la tapan el PIN y la pantalla de contraseña.
 
-## Dónde quedó el auto (28 dic, guardado en la rama como 0.9.0: falta publicar y desplegar el Worker)
+## Dónde quedó el auto (28 dic, publicado en 0.11.0, Worker desplegado)
 - Botón 🚗 «Auto» en la barra de abajo → hoja para marcar «Me estacioné aquí» (ubicación del momento + nota opcional).
   Ya marcado: hora, distancia, «Cómo volver al auto» (Google Maps a pie), «Verlo en el mapa» (marcador 🚗) y quitar la marca.
 - Lo ve toda la familia: Worker `GET/POST /auto` (KV `auto`, gana la marca más reciente). Sin señal queda en el celular.

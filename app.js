@@ -196,10 +196,23 @@ function ir(v, { empuja = true, arriba = true } = {}) {
   window.scrollTo({ top: arriba ? 0 : y });
 }
 const refrescar = () => ir(actual, { empuja: false, arriba: false });
-// Barra de abajo: «Hoy» queda resaltado cuando se está viendo el día de hoy.
+// Barra de abajo: siempre visible. Resalta dónde están: el mapa, los baños, los gastos o el día de hoy.
 const vistaDeHoy = () => inicial();
 function pintarPasos() {
-  $('#ir-hoy').classList.toggle('activo', actual === vistaDeHoy());
+  const abierta = (id) => !$(id).hidden;
+  const donde = abierta('#capa-gastos') ? 'boton-gastos' : abierta('#capa-bano') ? 'boton-bano' : abierta('#capa-mapa') ? 'boton-mapa'
+    : !abierta('#capa-ficha') && !abierta('#capa-auto') && actual === vistaDeHoy() ? 'ir-hoy' : '';
+  document.querySelectorAll('.barra-it').forEach((b) => b.classList.toggle('activo', b.id === donde));
+}
+/** Al tocar la barra se cierra lo que esté abierto (mapa, hojas) antes de abrir lo que se pidió. */
+function cerrarTodo() {
+  if (hoja) cerrarHoja();
+  if (gastosAbierto()) cerrarGastos();
+  if (!$('#capa-bano').hidden) $('#capa-bano').hidden = true;
+  if (!$('#capa-auto').hidden) cerrarAuto();
+  if (!$('#capa-mapa').hidden) { $('#capa-mapa').hidden = true; }
+  menu(false);
+  document.body.classList.remove('sin-scroll');
 }
 const mover = (paso) => { const v = vistas[vistas.indexOf(actual) + paso]; if (v) ir(v); };
 
@@ -1377,6 +1390,8 @@ function eventos() {
     else if (!$('#capa-bano').hidden) cerrarBanos();
     else if (!$('#capa-mapa').hidden) cerrarMapa(); else if (!$('#menu').hidden) menu(false);
   });
+  $('.barra').addEventListener('click', (e) => { if (e.target.closest('button')) cerrarTodo(); }, true); // antes que el botón
+  ['#capa-mapa', '#capa-bano', '#capa-auto', '#capa-ficha', '#capa-gastos'].forEach((id) => new MutationObserver(pintarPasos).observe($(id), { attributes: true, attributeFilter: ['hidden'] }));
   $('#ir-hoy').addEventListener('click', () => ir(vistaDeHoy()));
   $('#boton-mapa').addEventListener('click', abrirMapa);
   // Clics de la página, la hoja y los avisos.
