@@ -4,6 +4,13 @@
 
 const PAGAN = ['Isra', 'Ezequiel', 'Lupita', 'Carla', 'Fernando'];
 const TODOS = ['Isra', 'Carla', 'Diego', 'Ezequiel', 'Fernando', 'Lupita'];
+// Los dos grupos que al final se hacen cuentas. Lo que es «para Todos» les toca mitad y mitad (son 3 y 3).
+const GRUPOS = [
+  { id: 'a', nombre: 'Isra, Carla y Diego', gente: ['Isra', 'Carla', 'Diego'] },
+  { id: 'b', nombre: 'Ezequiel, Fernando y Lupita', gente: ['Ezequiel', 'Fernando', 'Lupita'] },
+];
+const grupoDe = (persona) => GRUPOS.find((g) => g.gente.includes(persona));
+const esGrupo = (para, g) => para.length === g.gente.length && g.gente.every((n) => para.includes(n));
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -18,6 +25,7 @@ let estado = leer('gastos', { gastos: [], cambios: [], tc: { valor: null, mod: 0
 estado.cambios ??= [];
 let cola = leer('gastos-cola', { gastos: [] }); // lo que falta subir
 cola.cambios ??= [];
+let filtroGrupo = ''; // en «Cómo vamos»: al tocar un grupo, la lista de abajo muestra solo lo suyo
 let cambioEd = null; // el cambio de efectivo que se está corrigiendo
 let pestana = 'anotar';
 let borrador = null;
@@ -26,11 +34,11 @@ let reintentos = 0;
 
 const nuevoBorrador = () => ({
   id: '', quien: localStorage.getItem('gastos-quien') || '', concepto: '', monto: '', moneda: 'USD', forma: 'tarjeta',
-  para: [...TODOS], nota: '', mxn: '', fecha: cfg.hoy(),
+  para: [...TODOS], nota: '', mxn: '', tc: String(ultimoTc() ?? ''), fecha: cfg.hoy(),
 });
 const borrados = () => estado.gastos.filter((g) => g.borrado).sort((a, b) => b.mod - a.mod);
 const vivos = () => estado.gastos.filter((g) => !g.borrado).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.mod - a.mod);
-const paraTexto = (para) => (para.length === TODOS.length ? 'Todos' : para.join(', ') || 'Sin anotar');
+const paraTexto = (para) => (para.length === TODOS.length ? 'Todos' : GRUPOS.find((g) => esGrupo(para, g))?.nombre ?? (para.join(', ') || 'Sin anotar'));
 
 /** Cambios de efectivo vigentes, del más viejo al más nuevo. Si aún no hay ninguno, sirve el dato único de antes. */
 const cambiosVivos = () => {
@@ -42,6 +50,14 @@ export function tcDe(fecha, lista = cambiosVivos()) {
   let tc = lista[0]?.valor ?? null;
   for (const c of lista) if (c.fecha <= fecha) tc = c.valor;
   return tc;
+}
+
+/** A cómo salió el dólar de ESTE gasto en efectivo: el suyo; si es de antes de que se guardara por gasto, el de su fecha. */
+const tcGasto = (g) => g.tc ?? tcDe(g.fecha);
+/** El último «a cómo cambiaron» que se usó: sale ya escrito al anotar el siguiente gasto en dólares en efectivo. */
+function ultimoTc() {
+  const conTc = estado.gastos.filter((g) => !g.borrado && g.moneda === 'USD' && g.forma === 'efectivo' && g.tc).sort((a, b) => b.mod - a.mod)[0];
+  return conTc?.tc ?? tcDe(cfg?.hoy?.() ?? '9999-12-31');
 }
 
 /** En pesos: { mxn, pendiente }. `pendiente` = falta el tipo de cambio (mxn es un estimado o null). */
@@ -110,84 +126,97 @@ const escribiendo = () => ['INPUT', 'TEXTAREA'].includes(document.activeElement?
 const chips = (nombre, lista, elegidos) => lista.map((n) => `<button type="button" class="chip-g" data-g="${nombre}" data-v="${esc(n)}" aria-pressed="${elegidos.includes(n)}">${esc(n)}</button>`).join('');
 const dos = (nombre, opciones, valor) => `<div class="seg-g">${opciones.map(([v, t]) => `<button type="button" data-g="${nombre}" data-v="${v}" aria-pressed="${v === valor}">${t}</button>`).join('')}</div>`;
 
+// Nombres cortos de los grupos para botones angostos.
+const corto = (g) => g.gente.join(' · ');
+
 function vistaAnotar() {
   const b = borrador;
   const conBanco = b.moneda === 'USD' && b.forma === 'tarjeta';
+  const conTc = b.moneda === 'USD' && b.forma === 'efectivo';
+  if (!b.tc && !b.tcTocado) b.tc = String(ultimoTc() ?? ''); // el último que usaron, aunque haya llegado después del servidor
+  const enGrupo = b.para.length === TODOS.length || GRUPOS.some((g) => esGrupo(b.para, g));
   return `
-  <form id="form-gasto" class="form-g" novalidate>
-    ${b.id ? '<p class="aviso-g">Corrigiendo un gasto ya anotado.</p>' : ''}
-    <span class="rotulo-g" id="g-quien">¿Quién pagó?</span>
+  <form id="form-gasto" class="form-g simple" novalidate>
+    <div class="tarjeta-g">
+      <label class="oculto" for="g-monto">¿Cuánto?</label>
+      <div class="fila-monto"><input id="g-monto" data-campo="monto" class="monto-g" type="text" inputmode="decimal" placeholder="0.00" value="${esc(b.monto)}" autocomplete="off">${dos('moneda', [['USD', 'USD'], ['MXN', 'MXN']], b.moneda)}</div>
+      <label class="oculto" for="g-concepto">¿En qué?</label>
+      <input id="g-concepto" data-campo="concepto" type="text" maxlength="80" placeholder="¿En qué? Súper, gasolina, tacos…" value="${esc(b.concepto)}" autocomplete="off">
+    </div>
+    <span class="rotulo-g" id="g-quien">Pagó</span>
     <div class="chips-g" role="group" aria-labelledby="g-quien">${chips('quien', PAGAN, [b.quien])}</div>
-    <label class="rotulo-g" for="g-concepto">¿En qué?</label>
-    <input id="g-concepto" data-campo="concepto" type="text" maxlength="80" placeholder="Súper, gasolina, tacos…" value="${esc(b.concepto)}" autocomplete="off">
-    <label class="rotulo-g" for="g-monto">¿Cuánto?</label>
-    <input id="g-monto" data-campo="monto" class="monto-g" type="text" inputmode="decimal" placeholder="0.00" value="${esc(b.monto)}" autocomplete="off">
-    <div class="par-g">
-      <div><span class="rotulo-g">Moneda</span>${dos('moneda', [['USD', 'Dólares'], ['MXN', 'Pesos']], b.moneda)}</div>
-      <div><span class="rotulo-g">Forma de pago</span>${dos('forma', [['efectivo', 'Efectivo'], ['tarjeta', 'Tarjeta']], b.forma)}</div>
+    <span class="rotulo-g" id="g-para">Para</span>
+    <div class="opciones-g" role="group" aria-labelledby="g-para">
+      <button type="button" data-g="para-todos" aria-pressed="${b.para.length === TODOS.length}">Todos</button>
+      ${GRUPOS.map((g) => `<button type="button" data-g="para-grupo" data-v="${g.id}" aria-pressed="${esGrupo(b.para, g)}">${esc(corto(g))}</button>`).join('')}
     </div>
+    <details class="mas-g" ${enGrupo ? '' : 'open'}><summary>Solo algunas personas</summary>
+      <div class="chips-g" role="group" aria-label="Personas">${chips('para', TODOS, enGrupo ? [] : b.para)}</div></details>
+    <span class="rotulo-g">Con</span>
+    ${dos('forma', [['tarjeta', 'Tarjeta'], ['efectivo', 'Efectivo']], b.forma)}
     ${conBanco ? `
-    <label class="rotulo-g" for="g-mxn">¿Cuánto cobró el banco, en pesos? <small>(se puede llenar después)</small></label>
+    <label class="rotulo-g" for="g-mxn">Lo que cobró el banco, en pesos <small>(se puede llenar después)</small></label>
     <input id="g-mxn" data-campo="mxn" type="text" inputmode="decimal" placeholder="Pendiente" value="${esc(b.mxn)}" autocomplete="off">` : ''}
-    <span class="rotulo-g" id="g-para">¿Para quién fue?</span>
-    <div class="chips-g" role="group" aria-labelledby="g-para">
-      <button type="button" class="chip-g" data-g="para-todos" aria-pressed="${b.para.length === TODOS.length}">Todos</button>${chips('para', TODOS, b.para.length === TODOS.length ? [] : b.para)}
-    </div>
-    <label class="rotulo-g" for="g-nota">Notas <small>(opcional)</small></label>
-    <textarea id="g-nota" data-campo="nota" rows="2" maxlength="300" placeholder="Cualquier observación">${esc(b.nota)}</textarea>
+    ${conTc ? `
+    <label class="rotulo-g" for="g-tc-gasto">Dólar a <small>(el último que usaron)</small></label>
+    <input id="g-tc-gasto" data-campo="tc" type="text" inputmode="decimal" placeholder="Pendiente" value="${esc(b.tc)}" autocomplete="off">` : ''}
+    <details class="mas-g" ${b.nota ? 'open' : ''}><summary>Agregar una nota</summary>
+      <label class="oculto" for="g-nota">Nota</label>
+      <textarea id="g-nota" data-campo="nota" rows="2" maxlength="300" placeholder="Cualquier observación">${esc(b.nota)}</textarea></details>
     <p id="g-error" class="alerta" role="alert" hidden></p>
     <button class="boton ancho" type="submit">${b.id ? 'Guardar cambios' : 'Guardar gasto'}</button>
-    ${b.id ? '<div class="par-g"><button class="boton claro" type="button" data-g="cancelar">Cancelar</button><button class="boton claro borrar-g" type="button" data-g="borrar">Borrar gasto</button></div>' : `<p class="sub centro-g">Se guarda con la fecha de hoy · ${esc(diaCorto(b.fecha))}</p>`}
+    ${b.id ? '<button class="boton claro ancho borrar-g" type="button" data-g="borrar">Borrar gasto</button>' : `<p class="sub centro-g">Fecha: hoy, ${esc(diaCorto(b.fecha))}</p>`}
   </form>`;
 }
 
 function vistaVamos() {
   const lista = vivos();
-  const hayTc = cambiosVivos().length > 0;
-  let total = 0, pendientes = 0, usdSinTc = 0;
-  const porPersona = Object.fromEntries(PAGAN.map((n) => [n, { mxn: 0, usd: 0 }]));
+  const grupoVisto = GRUPOS.find((g) => g.id === filtroGrupo);
+  const visibles = grupoVisto ? lista.filter((g) => grupoVisto.gente.includes(g.quien) || g.para.some((n) => grupoVisto.gente.includes(n))) : lista;
+  let total = 0, pendientes = 0, usdSinTc = 0, sinGrupo = 0;
+  const porPersona = Object.fromEntries(PAGAN.map((n) => [n, 0]));
+  const cuenta = Object.fromEntries(GRUPOS.map((g) => [g.id, { pago: 0, toca: 0 }]));
   for (const g of lista) {
-    const p = enPesos(g, tcDe(g.fecha));
+    const p = enPesos(g, tcGasto(g));
     if (p.pendiente) pendientes++;
-    const quien = (porPersona[g.quien] ??= { mxn: 0, usd: 0 });
-    if (p.mxn == null) { usdSinTc += g.monto; quien.usd += g.monto; } else { total += p.mxn; quien.mxn += p.mxn; }
+    if (p.mxn == null) { usdSinTc += g.monto; continue; }
+    total += p.mxn;
+    porPersona[g.quien] = (porPersona[g.quien] ?? 0) + p.mxn;
+    const paga = grupoDe(g.quien);
+    const para = g.para.filter((n) => grupoDe(n));
+    if (!paga || !para.length) { sinGrupo++; continue; }
+    cuenta[paga.id].pago += p.mxn;
+    for (const n of para) cuenta[grupoDe(n).id].toca += p.mxn / para.length;
   }
-  const suma = (x) => [x.mxn || !x.usd ? dinero(x.mxn) : '', x.usd ? `${dinero(x.usd, 'USD')}` : ''].filter(Boolean).join(' + ');
+  const [a, b] = GRUPOS;
+  const saldo = Math.round((cuenta[a.id].pago - cuenta[a.id].toca) * 100) / 100; // > 0: al grupo A le deben
+  const debe = saldo > 0 ? b : a, cobra = saldo > 0 ? a : b;
+  const avisos = [pendientes ? `Estimado: ${pendientes} con tipo de cambio pendiente` : '', usdSinTc ? `faltan ${dinero(usdSinTc, 'USD')} sin tipo de cambio` : '', sinGrupo ? `${sinGrupo} sin «para quién»` : ''].filter(Boolean).join(' · ');
+  const ficha = (g) => `<button type="button" class="grupo-g" data-g="filtro-grupo" data-v="${g.id}" aria-pressed="${filtroGrupo === g.id}">
+      <small>${esc(corto(g))}</small><b>${dinero(cuenta[g.id].pago)}</b><small>pagaron · les tocaba ${dinero(cuenta[g.id].toca)}</small>
+      ${g.gente.filter((n) => PAGAN.includes(n)).map((n) => `<span><i>${esc(n)}</i>${dinero(porPersona[n] ?? 0)}</span>`).join('')}</button>`;
   return `
-  <div class="caja-g">
-    <span class="sub">Total anotado, en pesos</span>
-    <strong>${suma({ mxn: total, usd: usdSinTc })}</strong>
-    ${pendientes ? `<span class="pend-g">${pendientes} con tipo de cambio pendiente${hayTc ? ' · estimado con el dólar en efectivo' : ''}</span>` : lista.length ? '<span class="sub">Todo con tipo de cambio confirmado.</span>' : ''}
-  </div>
-  <h3 class="titulo-g">Cambios de efectivo <small>(a cómo cambiaron pesos por dólares)</small></h3>
-  ${cambiosVivos().length ? `<ul class="lista-g cambios-g">${cambiosVivos().map((c) => `<li><button type="button" data-g="cambio" data-v="${esc(c.id)}">
-      <span><b>${c.id ? esc(diaCorto(c.fecha)) : 'Todo el viaje'}</b><small>${c.id ? 'Vale desde ese día hasta el siguiente cambio' : 'Dato anterior · tócalo para ponerle fecha'}</small></span>
-      <span class="monto-lista"><b>$${c.valor.toFixed(2)}</b><small>por dólar</small></span></button></li>`).join('')}</ul>` : '<p class="sub">Aún no anotan a cómo cambiaron. Los gastos en dólares en efectivo quedan pendientes.</p>'}
-  <form id="form-tc" class="tc-g cambio-form">
-    <label for="g-tc-fecha">${cambioEd ? 'Corregir el cambio' : 'Anotar un cambio'}</label>
-    <input id="g-tc-fecha" type="date" value="${esc(cambioEd?.fecha ?? cfg.hoy())}" aria-label="Día en que cambiaron">
-    <input id="g-tc" type="text" inputmode="decimal" placeholder="19.70" value="${cambioEd?.valor ?? ''}" autocomplete="off" aria-label="Pesos por dólar">
-    <button class="boton claro" type="submit">Guardar</button>
-    ${cambioEd?.id ? '<button class="boton claro borrar-g" type="button" data-g="quitar-cambio">Quitar</button>' : ''}
-    ${cambioEd ? '<button class="boton claro" type="button" data-g="cancelar-cambio">Cancelar</button>' : ''}
-  </form>
-  <h3 class="titulo-g">Cuánto ha pagado cada quien</h3>
-  <ul class="lista-g">${Object.entries(porPersona).map(([n, x]) => `<li><span>${esc(n)}</span><b>${suma(x)}</b></li>`).join('')}</ul>
-  <h3 class="titulo-g">Gastos anotados <small>(toca uno para corregirlo)</small></h3>
-  ${lista.length ? `<ul class="lista-g gastos-g">${lista.map((g) => {
-    const tc = tcDe(g.fecha);
-    const p = enPesos(g, tc);
+  <div class="saldo-g ${Math.abs(saldo) < 0.005 ? 'parejo' : ''}">${Math.abs(saldo) < 0.005
+    ? '<b>Van parejos</b><span>Nadie le debe a nadie.</span>'
+    : `<span>${esc(corto(debe))} le deben a ${esc(corto(cobra))}</span><strong>${dinero(Math.abs(saldo))}</strong>`}
+    <small>Total del viaje ${dinero(total)} · lo de todos va mitad y mitad</small></div>
+  ${avisos ? `<p class="aviso-g">${avisos}.</p>` : ''}
+  <div class="grupos-g2">${ficha(a)}${ficha(b)}</div>
+  <h3 class="titulo-g" id="titulo-lista-g">${grupoVisto ? `Gastos de ${esc(corto(grupoVisto))}` : 'Todos los gastos'}${grupoVisto ? ' <button type="button" class="enlace-g" data-g="filtro-grupo" data-v="">Ver todos</button>' : ''}</h3>
+  ${visibles.length ? `<ul class="lista-g gastos-g">${visibles.map((g) => {
+    const p = enPesos(g, tcGasto(g));
+    const suyos = grupoVisto ? g.para.filter((n) => grupoVisto.gente.includes(n)).length : 0;
+    const parte = grupoVisto && p.mxn != null && g.para.length && suyos < g.para.length ? (suyos ? `les toca ${dinero(p.mxn * suyos / g.para.length)}` : 'fue para el otro grupo') : '';
     return `<li><button type="button" data-g="editar" data-v="${esc(g.id)}">
-      <span><b>${esc(g.concepto)}</b><small>${esc(g.quien)} · ${esc(diaCorto(g.fecha))} · ${g.forma} · para ${esc(paraTexto(g.para))}</small>${g.nota ? `<small class="nota-g">📝 ${esc(g.nota)}</small>` : ''}</span>
-      <span class="monto-lista"><b>${dinero(g.monto, g.moneda)}</b>${g.moneda === 'USD' ? `<small>${p.mxn != null ? `${p.pendiente ? '≈ ' : ''}${dinero(p.mxn)}${g.forma === 'efectivo' && tc ? ` · a $${tc.toFixed(2)}` : ''}` : ''}</small>` : ''}${p.pendiente ? '<span class="pend-g">TC pendiente</span>' : ''}</span>
+      <span><b>${esc(g.concepto)}</b><small>${esc(g.quien)} · ${esc(diaCorto(g.fecha))} · para ${esc(g.para.length === TODOS.length ? 'todos' : GRUPOS.some((x) => esGrupo(g.para, x)) ? corto(GRUPOS.find((x) => esGrupo(g.para, x))) : g.para.join(', ') || '—')}</small>${parte ? `<small class="parte-g">${parte}</small>` : ''}${g.nota ? `<small class="nota-g">📝 ${esc(g.nota)}</small>` : ''}</span>
+      <span class="monto-lista"><b>${p.mxn != null ? dinero(p.mxn) : dinero(g.monto, 'USD')}</b>${g.moneda === 'USD' && p.mxn != null ? `<small>${dinero(g.monto, 'USD')}</small>` : ''}${p.pendiente ? '<span class="pend-g">TC pendiente</span>' : ''}</span>
     </button></li>`;
-  }).join('')}</ul>` : '<p class="sub">Todavía no hay gastos anotados.</p>'}
-  ${borrados().length ? `<h3 class="titulo-g">Borrados <small>(siguen guardados; toca uno para recuperarlo)</small></h3>
+  }).join('')}</ul>` : `<p class="sub">${grupoVisto ? 'Este grupo todavía no tiene gastos.' : 'Todavía no hay gastos. Toca «＋ Gasto» para anotar el primero.'}</p>`}
+  ${borrados().length ? `<details class="mas-g"><summary>Borrados (${borrados().length}) · siguen guardados</summary>
   <ul class="lista-g gastos-g borrados-g">${borrados().map((g) => `<li><button type="button" data-g="recuperar" data-v="${esc(g.id)}">
-      <span><b>${esc(g.concepto)}</b><small>${esc(g.quien)} · ${esc(diaCorto(g.fecha))} · ${g.forma}</small></span>
-      <span class="monto-lista"><b>${dinero(g.monto, g.moneda)}</b><small>Recuperar</small></span></button></li>`).join('')}</ul>` : ''}
-  <button class="boton claro ancho respaldo-g" type="button" data-g="respaldo">📤 Guardar una copia de los gastos</button>
-  <p class="sub centro-g">Los gastos se guardan en este celular y en el servidor. Borrar solo los oculta: nunca se eliminan.</p>`;
+      <span><b>${esc(g.concepto)}</b><small>${esc(g.quien)} · ${esc(diaCorto(g.fecha))}</small></span>
+      <span class="monto-lista"><b>${dinero(g.monto, g.moneda)}</b><small>Recuperar</small></span></button></li>`).join('')}</ul></details>` : ''}
+  <button class="boton claro ancho respaldo-g" type="button" data-g="respaldo">📤 Guardar una copia</button>`;
 }
 
 /** Copia en un archivo (CSV, abre en Excel o Números) con TODO, también lo borrado. */
@@ -195,7 +224,7 @@ export function respaldar() {
   const celda = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const filas = [['Fecha', 'Quién pagó', 'En qué', 'Monto', 'Moneda', 'Forma', 'Cobró el banco (MXN)', 'Dólar usado', 'En pesos', 'TC pendiente', 'Para quién', 'Notas', 'Borrado', 'Id']];
   for (const g of [...estado.gastos].sort((a, b) => a.fecha.localeCompare(b.fecha) || a.mod - b.mod)) {
-    const tc = tcDe(g.fecha);
+    const tc = tcGasto(g);
     const p = enPesos(g, tc);
     filas.push([g.fecha, g.quien, g.concepto, g.monto, g.moneda, g.forma, g.mxn ?? '', g.moneda === 'USD' && !g.mxn ? tc ?? '' : '', p.mxn != null ? p.mxn.toFixed(2) : '', p.pendiente ? 'sí' : 'no', paraTexto(g.para), g.nota ?? '', g.borrado ? 'sí' : 'no', g.id]);
   }
@@ -212,14 +241,12 @@ export function respaldar() {
 }
 
 function pintar() {
+  const anotando = pestana === 'anotar';
   $('#gastos-cuerpo').innerHTML = `
-    <h2 id="gastos-titulo">Gastos</h2>
-    <div class="tabs-g" role="tablist">
-      <button type="button" role="tab" data-g="pestana" data-v="anotar" aria-selected="${pestana === 'anotar'}">Anotar</button>
-      <button type="button" role="tab" data-g="pestana" data-v="vamos" aria-selected="${pestana === 'vamos'}">Cómo vamos</button>
-    </div>
-    ${faltaSubir() ? '<p class="aviso-g">Sin señal: lo anotado está guardado en este celular y se sube solo al volver la señal.</p>' : ''}
-    ${pestana === 'anotar' ? vistaAnotar() : vistaVamos()}`;
+    ${anotando ? '<button type="button" class="volver-g" data-g="cancelar">‹ Gastos</button>' : ''}
+    <h2 id="gastos-titulo">${anotando ? (borrador?.id ? 'Corregir gasto' : 'Nuevo gasto') : 'Gastos'}</h2>
+    ${faltaSubir() ? '<p class="aviso-g">Sin señal: está guardado en este celular y se sube solo al volver la señal.</p>' : ''}
+    ${anotando ? vistaAnotar() : vistaVamos()}`;
 }
 
 function guardarGasto() {
@@ -232,6 +259,7 @@ function guardarGasto() {
     id: b.id || `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`, mod: Date.now(), fecha: b.fecha,
     quien: b.quien, concepto: b.concepto.trim(), monto, moneda: b.moneda, forma: b.forma, para: b.para,
     nota: b.nota.trim() || undefined, mxn: conBanco ? numero(b.mxn) : null,
+    tc: b.moneda === 'USD' && b.forma === 'efectivo' ? numero(b.tc) : null,
   };
   localStorage.setItem('gastos-quien', b.quien);
   borrador = nuevoBorrador();
@@ -249,13 +277,19 @@ function clic(e) {
   if (accion === 'pestana') { pestana = v; if (v === 'anotar' && !borrador) borrador = nuevoBorrador(); }
   else if (accion === 'quien' || accion === 'moneda' || accion === 'forma') borrador[accion] = v;
   else if (accion === 'para-todos') borrador.para = borrador.para.length === TODOS.length ? [] : [...TODOS];
+  else if (accion === 'filtro-grupo') {
+    filtroGrupo = filtroGrupo === v ? '' : v;
+    pintar();
+    return;
+  }
+  else if (accion === 'para-grupo') { const g = GRUPOS.find((x) => x.id === v); borrador.para = esGrupo(borrador.para, g) ? [] : [...g.gente]; }
   else if (accion === 'para') {
-    const actual = borrador.para.length === TODOS.length ? [] : borrador.para; // de «Todos» se pasa a elegir personas
+    const actual = borrador.para.length === TODOS.length || GRUPOS.some((g) => esGrupo(borrador.para, g)) ? [] : borrador.para; // de «Todos» o de un grupo se pasa a elegir personas
     borrador.para = TODOS.filter((n) => (n === v ? !actual.includes(n) : actual.includes(n)));
   } else if (accion === 'editar') {
     const g = estado.gastos.find((x) => x.id === v);
     if (!g) return;
-    borrador = { ...g, monto: String(g.monto), mxn: g.mxn ? String(g.mxn) : '', nota: g.nota ?? '', para: [...g.para] };
+    borrador = { ...g, monto: String(g.monto), mxn: g.mxn ? String(g.mxn) : '', tc: String(g.tc ?? tcDe(g.fecha) ?? ''), nota: g.nota ?? '', para: [...g.para] };
     pestana = 'anotar';
   } else if (accion === 'respaldo') { respaldar(); return; }
   else if (accion === 'cambio') { const c = cambiosVivos().find((x) => x.id === v); cambioEd = c ? { ...c, fecha: c.id ? c.fecha : cfg.hoy() } : null; }
@@ -309,7 +343,7 @@ export function iniciarGastos(opciones) {
   $('#boton-gasto-nuevo').hidden = !cfg.worker;
   $('#boton-gasto-nuevo').addEventListener('click', () => abrirGastos('anotar'));
   capa.addEventListener('click', clic);
-  capa.addEventListener('input', (e) => { const c = e.target.dataset?.campo; if (c && borrador) borrador[c] = e.target.value; });
+  capa.addEventListener('input', (e) => { const c = e.target.dataset?.campo; if (c && borrador) { borrador[c] = e.target.value; if (c === 'tc') borrador.tcTocado = true; } });
   capa.addEventListener('submit', (e) => {
     e.preventDefault();
     if (e.target.id === 'form-gasto') return guardarGasto();

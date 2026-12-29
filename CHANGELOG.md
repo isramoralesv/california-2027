@@ -2,6 +2,9 @@
 
 Versión MAYOR.MEDIO.BAJO: mayor = cambio grande · medio = función nueva · bajo = arreglo o ajuste.
 
+## 0.17.0 · 2026-12-28
+- Nuevo: Gastos más sencillo: dólar por gasto, cuentas entre los dos grupos y filtro por grupo
+
 ## 0.16.0 · 2026-12-28
 - Nuevo: Cambios de efectivo por fecha y doble confirmación al borrar un gasto
 

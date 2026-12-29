@@ -716,3 +716,69 @@ body:has(#capa-mapa:not([hidden])) .fab-gasto, body:has(#capa-bano:not([hidden])
 .tc-g.cambio-form label { grid-column: 1 / -1; font-weight: 600; font-size: .9rem; }
 .tc-g.cambio-form input { min-height: 44px; min-width: 0; width: 100%; background: var(--bg); border: 0; border-radius: 12px; padding: 0 10px; font: inherit; }
 .tc-g.cambio-form .borrar-g, .tc-g.cambio-form [data-g="cancelar-cambio"] { grid-column: span 1; }
+
+/* ---------- Gastos: grupos y saldo ---------- */
+.corte-g { flex-basis: 100%; height: 0; }
+.grupos-g li span:first-child small, .grupos-g .monto-lista small { display: block; color: var(--mute); font-size: .78rem; font-weight: 400; }
+.grupos-g b { font-weight: 600; }
+.saldo-g { margin: 10px 0 0; padding: 14px 16px; border-radius: 20px; background: var(--sea); color: #fff; line-height: 1.35; }
+.saldo-g strong { font-size: 1.25rem; white-space: nowrap; }
+.saldo-g.parejo { background: var(--ok-bg, #e3f4ec); color: var(--ok); font-weight: 600; }
+.nota-saldo { margin: 6px 4px 0; font-weight: 400; }
+
+/* ---------- Gastos: tocar un grupo filtra la lista de abajo ---------- */
+.grupos-g li { padding: 0; }
+.grupos-g button { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; padding: 12px 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.grupos-g button[aria-pressed="true"] b { color: var(--sea); }
+.grupos-g button[aria-pressed="true"] small:first-of-type { color: var(--sea); }
+.filtro-g { margin: 0 0 8px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.filtro-g::-webkit-scrollbar { display: none; }
+.filtro-g .chip-g { flex: none; min-height: 36px; font-size: .86rem; font-weight: 600; white-space: nowrap; }
+.parte-g { display: block; color: var(--sea); font-weight: 600; }
+#titulo-lista-g { scroll-margin-top: 12px; }
+
+/* ---------- Gastos, versión sencilla: una pantalla de resumen y un formulario corto ---------- */
+.volver-g { border: 0; background: none; padding: 0; margin: 0 0 2px; font: inherit; font-weight: 600; color: var(--sea); cursor: pointer; min-height: 32px; }
+.saldo-g { display: grid; gap: 2px; margin: 0 0 12px; padding: 18px; border-radius: 24px; background: var(--sea); color: #fff; }
+.saldo-g span { font-size: .9rem; opacity: .9; }
+.saldo-g strong { font-size: 2.2rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
+.saldo-g small { margin-top: 6px; font-size: .78rem; opacity: .8; }
+.saldo-g.parejo { background: #fff; color: var(--ink); box-shadow: var(--sombra); }
+.saldo-g.parejo b { font-size: 1.4rem; }
+.grupos-g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grupo-g { display: grid; gap: 1px; align-content: start; padding: 14px; border: 2px solid transparent; border-radius: 20px; background: #fff; box-shadow: var(--sombra); font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+.grupo-g[aria-pressed="true"] { border-color: var(--sea); }
+.grupo-g small { font-size: .74rem; color: var(--mute); line-height: 1.25; }
+.grupo-g b { font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; margin-top: 2px; }
+.grupo-g span { display: flex; justify-content: space-between; gap: 6px; font-size: .82rem; margin-top: 4px; padding-top: 4px; border-top: .5px solid var(--line); }
+.grupo-g span:first-of-type { margin-top: 8px; }
+.grupo-g i { font-style: normal; color: var(--mute); }
+.titulo-g .enlace-g { float: right; border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--sea); text-transform: none; letter-spacing: 0; cursor: pointer; }
+.gastos-g .monto-lista b { font-weight: 600; }
+.gastos-g b { font-weight: 600; }
+.mas-g { margin-top: 12px; }
+.mas-g summary { font-weight: 600; font-size: .9rem; color: var(--sea); cursor: pointer; padding: 6px 2px; list-style: none; }
+.mas-g summary::-webkit-details-marker { display: none; }
+.mas-g summary::before { content: "＋ "; } .mas-g[open] summary::before { content: "－ "; }
+.mas-g > .chips-g, .mas-g > textarea, .mas-g > ul { margin-top: 6px; }
+.respaldo-g { background: transparent !important; border: 0 !important; color: var(--sea) !important; }
+/* Formulario */
+.form-g.simple .tarjeta-g { background: #fff; border-radius: 20px; box-shadow: var(--sombra); padding: 6px 14px; }
+.form-g.simple .tarjeta-g input { background: transparent; padding-left: 0; border-radius: 0; }
+.fila-monto { display: flex; align-items: center; gap: 10px; border-bottom: .5px solid var(--line); }
+.fila-monto .monto-g { flex: 1; min-width: 0; font-size: 2rem !important; font-weight: 800; letter-spacing: -.02em; min-height: 60px; }
+.fila-monto .seg-g { flex: none; background: var(--bg); border-radius: 10px; }
+.fila-monto .seg-g button { min-height: 36px; padding: 0 10px; font-size: .82rem; font-weight: 600; }
+.form-g.simple .rotulo-g { font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--mute); margin: 18px 4px 8px; }
+.form-g.simple .rotulo-g small { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.form-g.simple .chip-g { font-weight: 600; }
+.opciones-g { display: grid; gap: 0; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: var(--sombra); }
+.opciones-g button { display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: 0 16px; border: 0; background: none; font: inherit; font-weight: 500; color: var(--ink); text-align: left; cursor: pointer; }
+.opciones-g button + button { box-shadow: inset 0 .5px 0 var(--line); }
+.opciones-g button[aria-pressed="true"] { font-weight: 600; color: var(--sea); }
+.opciones-g button[aria-pressed="true"]::after { content: "✓"; font-weight: 800; }
+.form-g.simple .seg-g button { font-weight: 600; }
+.form-g.simple .borrar-g { margin: 8px 0 0; width: 100%; background: transparent; border: 0 !important; }
+#titulo-lista-g { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.titulo-g .enlace-g { float: none; flex: none; }
+.lista-g.gastos-g li { padding: 2px 0; }

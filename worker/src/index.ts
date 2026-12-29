@@ -335,6 +335,7 @@ const Gasto = z.object({
   para: z.array(z.string().min(1).max(20)).max(8),
   nota: z.string().max(300).optional(),
   mxn: z.number().positive().max(100_000_000).nullable().optional(), // lo que cobró el banco (tarjeta en dólares)
+  tc: z.number().positive().max(1000).nullable().optional(), // a cómo cambiaron (dólares en efectivo), por gasto
 });
 const TipoCambio = z.object({ valor: z.number().positive().max(1000).nullable(), mod: z.number().int().nonnegative() });
 /** Cada vez que cambian pesos por dólares en efectivo: vale desde su fecha hasta el siguiente cambio. */
