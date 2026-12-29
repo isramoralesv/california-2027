@@ -19,11 +19,13 @@ let cola = leer('gastos-cola', { gastos: [] }); // lo que falta subir
 let pestana = 'anotar';
 let borrador = null;
 let subiendo = false;
+let reintentos = 0;
 
 const nuevoBorrador = () => ({
   id: '', quien: localStorage.getItem('gastos-quien') || '', concepto: '', monto: '', moneda: 'USD', forma: 'tarjeta',
   para: [...TODOS], nota: '', mxn: '', fecha: cfg.hoy(),
 });
+const borrados = () => estado.gastos.filter((g) => g.borrado).sort((a, b) => b.mod - a.mod);
 const vivos = () => estado.gastos.filter((g) => !g.borrado).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.mod - a.mod);
 const paraTexto = (para) => (para.length === TODOS.length ? 'Todos' : para.join(', ') || 'Sin anotar');
 
@@ -62,9 +64,16 @@ export async function sincronizar() {
     const remoto = await r.json();
     // Lo que se anotó mientras subía sigue en la cola.
     cola = { gastos: cola.gastos.filter((g) => !enviado.gastos.some((e) => e.id === g.id && e.mod === g.mod)), tc: cola.tc && cola.tc !== enviado.tc ? cola.tc : undefined };
-    estado = mezclar(remoto, cola);
+    // Nunca se pierde nada: lo del servidor se SUMA a lo de este celular (no lo reemplaza). Si al servidor le
+    // falta algo que este celular sí tiene (o lo tiene más viejo), se vuelve a subir.
+    const enRemoto = new Map((remoto.gastos ?? []).map((g) => [g.id, g.mod]));
+    const faltan = estado.gastos.filter((g) => !(enRemoto.get(g.id) >= g.mod) && !cola.gastos.some((c) => c.id === g.id));
+    estado = mezclar(mezclar(estado, remoto), cola);
+    if (faltan.length) cola = { ...cola, gastos: [...cola.gastos, ...faltan] };
+    if (estado.tc.mod > (remoto.tc?.mod ?? 0) && !cola.tc) cola = { ...cola, tc: estado.tc };
     escribir('gastos', estado);
     escribir('gastos-cola', cola);
+    if (faltan.length && reintentos < 2) { reintentos++; setTimeout(sincronizar, 1500); } else if (!faltan.length) reintentos = 0;
   } catch (e) {
     console.warn(e.message); // sin señal: se queda en la cola
   } finally {
@@ -141,7 +150,31 @@ function vistaVamos() {
       <span><b>${esc(g.concepto)}</b><small>${esc(g.quien)} · ${esc(diaCorto(g.fecha))} · ${g.forma} · para ${esc(paraTexto(g.para))}</small>${g.nota ? `<small class="nota-g">📝 ${esc(g.nota)}</small>` : ''}</span>
       <span class="monto-lista"><b>${dinero(g.monto, g.moneda)}</b>${g.moneda === 'USD' ? `<small>${p.mxn != null ? `${p.pendiente ? '≈ ' : ''}${dinero(p.mxn)}` : ''}</small>` : ''}${p.pendiente ? '<span class="pend-g">TC pendiente</span>' : ''}</span>
     </button></li>`;
-  }).join('')}</ul>` : '<p class="sub">Todavía no hay gastos anotados.</p>'}`;
+  }).join('')}</ul>` : '<p class="sub">Todavía no hay gastos anotados.</p>'}
+  ${borrados().length ? `<h3 class="titulo-g">Borrados <small>(siguen guardados; toca uno para recuperarlo)</small></h3>
+  <ul class="lista-g gastos-g borrados-g">${borrados().map((g) => `<li><button type="button" data-g="recuperar" data-v="${esc(g.id)}">
+      <span><b>${esc(g.concepto)}</b><small>${esc(g.quien)} · ${esc(diaCorto(g.fecha))} · ${g.forma}</small></span>
+      <span class="monto-lista"><b>${dinero(g.monto, g.moneda)}</b><small>Recuperar</small></span></button></li>`).join('')}</ul>` : ''}
+  <button class="boton claro ancho respaldo-g" type="button" data-g="respaldo">📤 Guardar una copia de los gastos</button>
+  <p class="sub centro-g">Los gastos se guardan en este celular y en el servidor. Borrar solo los oculta: nunca se eliminan.</p>`;
+}
+
+/** Copia en un archivo (CSV, abre en Excel o Números) con TODO, también lo borrado. */
+function respaldar() {
+  const celda = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const filas = [['Fecha', 'Quién pagó', 'En qué', 'Monto', 'Moneda', 'Forma', 'Cobró el banco (MXN)', 'En pesos', 'TC pendiente', 'Para quién', 'Notas', 'Borrado', 'Id']];
+  for (const g of [...estado.gastos].sort((a, b) => a.fecha.localeCompare(b.fecha) || a.mod - b.mod)) {
+    const p = enPesos(g, estado.tc.valor);
+    filas.push([g.fecha, g.quien, g.concepto, g.monto, g.moneda, g.forma, g.mxn ?? '', p.mxn != null ? p.mxn.toFixed(2) : '', p.pendiente ? 'sí' : 'no', paraTexto(g.para), g.nota ?? '', g.borrado ? 'sí' : 'no', g.id]);
+  }
+  filas.push([], ['Dólar en efectivo', estado.tc.valor ?? 'pendiente']);
+  const csv = `\ufeff${filas.map((f) => f.map(celda).join(',')).join('\r\n')}`;
+  const nombre = `gastos-california-${cfg.hoy()}.csv`;
+  const archivo = new File([csv], nombre, { type: 'text/csv' });
+  if (navigator.canShare?.({ files: [archivo] })) return navigator.share({ files: [archivo], title: 'Gastos del viaje' }).catch(() => {});
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(archivo), download: nombre });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
 function pintar() {
@@ -190,13 +223,19 @@ function clic(e) {
     if (!g) return;
     borrador = { ...g, monto: String(g.monto), mxn: g.mxn ? String(g.mxn) : '', nota: g.nota ?? '', para: [...g.para] };
     pestana = 'anotar';
+  } else if (accion === 'respaldo') { respaldar(); return; }
+  else if (accion === 'recuperar') {
+    const g = estado.gastos.find((x) => x.id === v);
+    if (!g) return;
+    aplicar({ gastos: [{ ...g, borrado: false, mod: Date.now() }] });
+    cfg.avisar('Gasto recuperado.');
   } else if (accion === 'cancelar') { borrador = nuevoBorrador(); pestana = 'vamos'; }
   else if (accion === 'borrar') {
     const g = estado.gastos.find((x) => x.id === borrador.id);
-    if (!g || !confirm(`¿Borrar «${g.concepto}» de ${dinero(g.monto, g.moneda)}?`)) return;
+    if (!g || !confirm(`¿Quitar «${g.concepto}» de ${dinero(g.monto, g.moneda)} de la lista? Queda guardado en «Borrados» y se puede recuperar.`)) return;
     borrador = nuevoBorrador(); pestana = 'vamos';
     aplicar({ gastos: [{ ...g, borrado: true, mod: Date.now() }] });
-    cfg.avisar('Gasto borrado.');
+    cfg.avisar('Gasto quitado de la lista. Sigue guardado en «Borrados».');
   }
   pintar();
 }

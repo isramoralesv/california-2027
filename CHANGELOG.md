@@ -2,6 +2,9 @@
 
 Versión MAYOR.MEDIO.BAJO: mayor = cambio grande · medio = función nueva · bajo = arreglo o ajuste.
 
+## 0.12.0 · 2026-12-28
+- Nuevo: Gastos blindados: historial, copia diaria, recuperar borrados y copia en archivo
+
 ## 0.11.0 · 2026-12-28
 - Nuevo: La barra de abajo se ve siempre, también sobre el mapa y las hojas
 

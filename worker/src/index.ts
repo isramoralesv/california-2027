@@ -326,15 +326,27 @@ async function leerGastos(env: Env): Promise<EstadoGastos> {
   const t = await env.DATOS.get('gastos');
   return t ? (JSON.parse(t) as EstadoGastos) : { gastos: [], tc: { valor: null, mod: 0 } };
 }
+/**
+ * Los gastos son el único respaldo de la familia: aquí NUNCA se borra nada.
+ * - «Borrar» en la página solo marca el gasto (borrado: true); el registro se queda.
+ * - Cada cambio se guarda además aparte, en `gasto:<id>:<mod>` (historial que no se pisa).
+ * - Antes del primer cambio de cada día se copia todo a `gastos:respaldo:<fecha>`.
+ */
 async function guardarGastos(req: Request, env: Env): Promise<Response> {
   const cambios = CambiosGastos.parse(await req.json());
-  const estado = await leerGastos(env);
+  const previo = await env.DATOS.get('gastos');
+  const estado: EstadoGastos = previo ? JSON.parse(previo) : { gastos: [], tc: { valor: null, mod: 0 } };
+  const respaldo = `gastos:respaldo:${hoy()}`;
+  if (previo && !(await env.DATOS.get(respaldo))) await env.DATOS.put(respaldo, previo);
+  await Promise.all(cambios.gastos.map((g) => env.DATOS.put(`gasto:${g.id}:${g.mod}`, JSON.stringify(g))));
+  if (cambios.tc) await env.DATOS.put(`gasto:tc:${cambios.tc.mod}`, JSON.stringify(cambios.tc));
   const porId = new Map(estado.gastos.map((g) => [g.id, g]));
   for (const g of cambios.gastos) {
-    const previo = porId.get(g.id);
-    if (!previo || g.mod >= previo.mod) porId.set(g.id, g);
+    const antes = porId.get(g.id);
+    if (!antes || g.mod >= antes.mod) porId.set(g.id, g);
   }
-  if (porId.size > 2000) return json({ error: 'lleno', mensaje: 'Ya hay demasiados gastos anotados.' }, 400);
+  if (porId.size < estado.gastos.length) return json({ error: 'interno', mensaje: 'No se guardó: se habrían perdido gastos.' }, 500);
+  if (porId.size > 5000) return json({ error: 'lleno', mensaje: 'Ya hay demasiados gastos anotados.' }, 400);
   estado.gastos = [...porId.values()];
   if (cambios.tc && cambios.tc.mod >= estado.tc.mod) estado.tc = cambios.tc;
   await env.DATOS.put('gastos', JSON.stringify(estado));

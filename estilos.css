@@ -582,3 +582,4 @@ body { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
 .gastos-cuerpo { padding-bottom: 24px; }
 .toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
 body.sin-scroll .fab-gasto { display: none; } /* con el mapa o una hoja abierta, el botón de gasto no estorba */
+.borrados-g button { opacity: .6; } .respaldo-g { margin-top: 18px !important; width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; }

@@ -25,6 +25,10 @@ Al cerrar la sesión, Gaviota reescribe `estado-actual.md` y la bitácora de qui
 - Commit y push **solo cuando Isra lo pida**, **sin atribución de IA** (sin `Co-Authored-By`). Cada commit sube la
   versión con `node scripts/version.mjs mayor|medio|bajo "qué cambió"` (anota en `CHANGELOG.md`).
 - Publicar (GitHub Pages o `wrangler deploy`) solo si Isra lo pidió o lo aprobó en esa petición.
+- **Nunca borrar nada** (instrucción de Isra, 28 dic): ni datos, ni archivos, ni registros, sin que él lo pida de forma
+  explícita. **Los gastos son su único respaldo:** en el Worker y en la página solo se marcan como borrados, jamás se
+  eliminan; antes de tocar la KV `gastos` se hace copia (`gastos:respaldo:*`), y esas copias y el historial
+  `gasto:<id>:<mod>` no se borran ni se pisan. Tampoco pisar la KV con `wrangler kv key put gastos`.
 - El repo es **público**: nunca códigos de reservación, llaves, PIN, teléfonos personales ni pasaportes.
 
 ## Lo que se quiere construir

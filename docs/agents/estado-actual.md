@@ -41,6 +41,14 @@
 - **Casa en el mapa:** marcador 🏠 con `plan.casa.lat/lng` (32.621998, -117.092035; OpenStreetMap, coincidencia exacta,
   con el OK de Isra); también se usa para calcular trayectos desde la casa.
 
+## Gastos: nunca se borra nada (instrucción de Isra, 28 dic)
+- Los gastos son el **único respaldo** de Isra. Regla en `CLAUDE.md`: nunca borrar nada sin que lo pida.
+- Copia manual en la KV: `gastos:respaldo:manual-2026-12-29a` (8 gastos al momento). No borrarla.
+- En local, falta publicar y desplegar: el Worker guarda historial `gasto:<id>:<mod>` y copia diaria
+  `gastos:respaldo:<fecha>`, y rechaza guardar si se perderían gastos; la página suma lo del servidor a lo del celular
+  (nunca reemplaza) y vuelve a subir lo que le falte al servidor; «Borrar» solo oculta y hay lista «Borrados» para
+  recuperar; botón «📤 Guardar una copia» (CSV).
+
 ## Barra nueva y look iOS (28 dic, publicado en 0.11.0)
 - **Barra de abajo flotante de vidrio:** Hoy · Mapa · Claude (centro) · Baños · Gastos, con iconos de línea (SVG). Se quitaron
   las flechas de día (quedan los días de arriba y deslizar) y los botones flotantes viejos.
