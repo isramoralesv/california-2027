@@ -2,7 +2,7 @@
 
 # Dónde quedamos
 
-**Hoy:** 2026-12-28 · **Día 1 del viaje.** **Publicado: 0.11.0** (Gastos y palomita de hecho). **Worker desplegado el 28 dic** desde la sesión de Claude con un token que Isra pegó en el chat (pendiente: que lo borre al terminar el viaje). **Publicado: 0.5.2** (app instalable y sin internet, 🏠 en el mapa, Claude en el menú; antes: rediseño, contraseña, costos).
+**Hoy:** 2026-12-28 · **Día 1 del viaje.** **Publicado: 0.13.0** (Gastos y palomita de hecho). **Worker desplegado el 28 dic** desde la sesión de Claude con un token que Isra pegó en el chat (pendiente: que lo borre al terminar el viaje). **Publicado: 0.5.2** (app instalable y sin internet, 🏠 en el mapa, Claude en el menú; antes: rediseño, contraseña, costos).
 
 ## Qué hay en vivo
 - **Página:** https://isramoralesv.github.io/california-2027/ (repo público `isramoralesv/california-2027`, Pages desde `main`).
@@ -44,10 +44,16 @@
 ## Gastos: nunca se borra nada (instrucción de Isra, 28 dic)
 - Los gastos son el **único respaldo** de Isra. Regla en `CLAUDE.md`: nunca borrar nada sin que lo pida.
 - Copia manual en la KV: `gastos:respaldo:manual-2026-12-29a` (8 gastos al momento). No borrarla.
-- En local, falta publicar y desplegar: el Worker guarda historial `gasto:<id>:<mod>` y copia diaria
+- Publicado en 0.13.0 (otra copia: `gastos:respaldo:manual-2026-12-29b`): el Worker guarda historial `gasto:<id>:<mod>` y copia diaria
   `gastos:respaldo:<fecha>`, y rechaza guardar si se perderían gastos; la página suma lo del servidor a lo del celular
   (nunca reemplaza) y vuelve a subir lo que le falte al servidor; «Borrar» solo oculta y hay lista «Borrados» para
   recuperar; botón «📤 Guardar una copia» (CSV).
+
+## Rutas con paradas en Claude (29 dic, publicado en 0.13.0)
+- «Llévame a casa pasando por un Walmart y un KFC»: Claude busca sucursales de camino y termina con
+  `[[RUTA: destino; parada 1; parada 2]]`; el Worker (`conRuta`) lo vuelve enlace de Google Maps con origen = ubicación
+  del celular y `waypoints`; la página lo pinta como botón «🚗 Abrir la ruta en Maps (N paradas)».
+- Probado solo con respuesta simulada; falta probar con Claude real y en el iPhone.
 
 ## Barra nueva y look iOS (28 dic, publicado en 0.11.0)
 - **Barra de abajo flotante de vidrio:** Hoy · Mapa · Claude (centro) · Baños · Gastos, con iconos de línea (SVG). Se quitaron

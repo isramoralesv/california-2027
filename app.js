@@ -56,8 +56,9 @@ const diaCorto = (iso) => fmt(iso, { weekday: 'short' }).replace('.', '');
 const diaLargo = (iso) => fmt(iso, { weekday: 'long', day: 'numeric', month: 'long' });
 // Texto de Claude: se escapa primero y solo se permiten **negritas** y saltos de línea.
 // Respuestas de Claude: negritas, saltos de línea y enlaces ([texto](url) o la URL suelta) que abren en otra pestaña.
-const iconoEnlace = (url) => (/tiktok\.com/.test(url) ? '🎵' : /google\.[a-z.]+\/maps|maps\.apple|goo\.gl\/maps/.test(url) ? '📍' : /youtu\.?be/.test(url) ? '▶️' : '🔗');
-const enlaceHTML = (url, texto) => `<a class="enlace-c" href="${url}" target="_blank" rel="noopener noreferrer">${iconoEnlace(url)} ${texto}</a>`;
+const esRuta = (url) => /google\.[a-z.]+\/maps\/dir\//.test(url);
+const iconoEnlace = (url) => (esRuta(url) ? '🚗' : /tiktok\.com/.test(url) ? '🎵' : /google\.[a-z.]+\/maps|maps\.apple|goo\.gl\/maps/.test(url) ? '📍' : /youtu\.?be/.test(url) ? '▶️' : '🔗');
+const enlaceHTML = (url, texto) => `<a class="enlace-c${esRuta(url) ? ' ruta' : ''}" href="${url}" target="_blank" rel="noopener noreferrer">${iconoEnlace(url)} ${texto}</a>`;
 const dominio = (url) => { try { return new URL(url.replace(/&amp;/g, '&')).hostname.replace(/^www\./, ''); } catch { return 'enlace'; } };
 function textoClaude(t) {
   const enlaces = [];

@@ -175,7 +175,25 @@ const AL_CONTESTAR = `Cómo contestar preguntas:
   «1. **Nombre** · $ · ~12 USD por persona · 5 min en auto: qué pedir, en una frase.» y debajo su línea de enlaces.
   Nivel de precio: $ = hasta 15 USD por persona, $$ = 15 a 30, $$$ = más de 30. El precio por persona sácalo del menú o de la búsqueda; si no lo encuentras, pon solo el nivel y «precio por confirmar». No recomiendes lugares que a esa hora ya estén cerrados; si no sabes el horario, dilo.
   Cierra con una línea: «Más barato: X · Mejor para Diego: Y».
+- Rutas con paradas: cuando pidan que los lleves a un lugar pasando por otros («llévame a casa pasando por un Walmart y un KFC»), busca en internet las sucursales concretas que queden DE CAMINO entre la ubicación del celular y el destino (no las más cercanas a donde están si los regresan), ponlas en el orden en que conviene pasar y confirma que estén abiertas a esa hora si lo encuentras. Contesta con una lista numerada corta: nombre de cada parada, su dirección y cuánto desvía aproximadamente. NO escribas tú el enlace de la ruta: termina la respuesta con una sola línea, exactamente en este formato, con direcciones completas (calle, ciudad, estado) separadas por punto y coma, primero el destino final y luego las paradas en orden:
+  [[RUTA: destino final; parada 1; parada 2]]
+  Para «a casa» el destino final es la dirección de la casa que viene en el plan. La página convierte esa línea en el botón que abre la app de mapas con todas las paradas. Úsala también cuando pidan solo «llévame a X» (sin paradas: [[RUTA: destino]]).
 - Si no hallas un dato (precio, horario, si está abierto hoy), di «por confirmar».`;
+
+/** Convierte la línea [[RUTA: destino; parada 1; …]] de Claude en el enlace de Google Maps con paradas, desde donde están. */
+function conRuta(texto: string, ubicacion: { lat: number; lng: number } | null): string {
+  const cod = (t: string) => encodeURIComponent(t.trim()).replace(/[()']/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+  return texto.replace(/\[\[RUTA:([^\]]+)\]\]/g, (_, lista: string) => {
+    const [destino, ...paradas] = lista.split(';').map((x) => x.trim()).filter(Boolean);
+    if (!destino) return '';
+    const url = 'https://www.google.com/maps/dir/?api=1' +
+      (ubicacion ? `&origin=${ubicacion.lat},${ubicacion.lng}` : '') +
+      `&destination=${cod(destino)}` +
+      (paradas.length ? `&waypoints=${paradas.slice(0, 9).map(cod).join('%7C')}` : '') +
+      '&travelmode=driving';
+    return `[Abrir la ruta en Maps${paradas.length ? ` (${paradas.length} ${paradas.length === 1 ? 'parada' : 'paradas'})` : ''}](${url})`;
+  });
+}
 
 function contexto(c: z.infer<typeof Contexto>) {
   const ubic = c.ubicacion ? `${c.ubicacion.lat.toFixed(4)}, ${c.ubicacion.lng.toFixed(4)}` : 'desconocida';
@@ -275,7 +293,7 @@ async function preguntar(req: Request, env: Env) {
     return json({ error: 'sin-respuesta', mensaje: 'Claude no pudo contestar esa pregunta.' }, 502);
   }
   const texto = respuesta.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('').trim();
-  return json({ respuesta: texto, usadas: uso.usadas, limite: uso.limite });
+  return json({ respuesta: conRuta(texto, pedido.ubicacion), usadas: uso.usadas, limite: uso.limite });
 }
 
 // Validación mínima del plan que guarda Isra: que no se rompa la página.

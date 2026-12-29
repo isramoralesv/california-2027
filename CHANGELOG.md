@@ -2,6 +2,9 @@
 
 Versión MAYOR.MEDIO.BAJO: mayor = cambio grande · medio = función nueva · bajo = arreglo o ajuste.
 
+## 0.13.0 · 2026-12-28
+- Nuevo: Claude arma rutas con paradas y abre Maps con todas
+
 ## 0.12.0 · 2026-12-28
 - Nuevo: Gastos blindados: historial, copia diaria, recuperar borrados y copia en archivo
 
