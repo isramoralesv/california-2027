@@ -34,6 +34,7 @@
 ## Bitácora
 | Fecha | Qué | Lección |
 |---|---|---|
+| 2026-12-28 | Barra flotante de vidrio (Hoy · Mapa · Claude · Baños · Gastos), FAB «＋ Gasto», look iOS, auto dentro del mapa. | Isra pide maqueta antes de construir; el look va en un bloque final de CSS para poder quitarlo sin tocar lo demás. |
 | 2026-12-28 | Botón 🚗 para marcar dónde quedó el auto (`/auto` en el Worker, marcador en el mapa). | Para marcar un punto no sirve la última ubicación guardada: pedir una nueva y fallar con aviso si no llega. |
 | 2026-12-28 | Punto azul en capa propia y «Dónde estoy»; baños en vivo con Overpass; Claude con ubicación fresca, búsqueda web y enlaces. | Leaflet: no llamar `getBounds()` antes de fijar la vista (`_loaded`). El punto azul no se repintaba si la ubicación llegaba con el mapa abierto. |
 | 2026-12-28 | Ubicación automática en cada apertura y al volver a la app; reintento con baja precisión. | En iOS `permissions.query` casi nunca dice «granted»: no usarlo como compuerta para pedir la ubicación. |

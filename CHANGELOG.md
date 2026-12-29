@@ -2,6 +2,9 @@
 
 Versión MAYOR.MEDIO.BAJO: mayor = cambio grande · medio = función nueva · bajo = arreglo o ajuste.
 
+## 0.10.0 · 2026-12-28
+- Nuevo: Barra de abajo flotante con look iOS, botón «＋ Gasto» y auto dentro del mapa
+
 ## 0.9.0 · 2026-12-28
 - Nuevo: Botón 🚗 para marcar dónde quedó el auto y volver caminando
 

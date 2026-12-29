@@ -41,7 +41,15 @@
 - **Casa en el mapa:** marcador 🏠 con `plan.casa.lat/lng` (32.621998, -117.092035; OpenStreetMap, coincidencia exacta,
   con el OK de Isra); también se usa para calcular trayectos desde la casa.
 
-## Dónde quedó el auto (28 dic, en local: falta publicar y desplegar el Worker)
+## Barra nueva y look iOS (28 dic, en local: falta commit, publicar y desplegar)
+- **Barra de abajo flotante de vidrio:** Hoy · Mapa · Claude (centro) · Baños · Gastos, con iconos de línea (SVG). Se quitaron
+  las flechas de día (quedan los días de arriba y deslizar) y los botones flotantes viejos.
+- **Botón flotante «＋ Gasto»** en todas las pantallas → abre «Anotar». **«Gastos» de la barra → «Cómo vamos».**
+- **Look iOS** (bloque al final de `estilos.css`): tipografía del sistema, fondo gris agrupado, tarjetas y hojas más
+  redondeadas, cabecera y menú de vidrio. Isra pidió «look de iOS 27».
+- **Auto:** el botón 🚗 pasó de la barra al mapa (arriba a la derecha).
+
+## Dónde quedó el auto (28 dic, guardado en la rama como 0.9.0: falta publicar y desplegar el Worker)
 - Botón 🚗 «Auto» en la barra de abajo → hoja para marcar «Me estacioné aquí» (ubicación del momento + nota opcional).
   Ya marcado: hora, distancia, «Cómo volver al auto» (Google Maps a pie), «Verlo en el mapa» (marcador 🚗) y quitar la marca.
 - Lo ve toda la familia: Worker `GET/POST /auto` (KV `auto`, gana la marca más reciente). Sin señal queda en el celular.

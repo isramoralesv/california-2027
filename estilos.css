@@ -473,3 +473,101 @@ button.nodo::after { content: ""; position: absolute; inset: -12px; border-radiu
 .auto-caja { display: grid; gap: 2px; background: var(--ok-bg); border-radius: 14px; padding: 10px 12px; font-size: .92rem; }
 .nota-auto { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; font: inherit; font-size: 1rem; }
 #cuerpo-auto .sub, #cuerpo-auto .alerta { margin: 4px 0 0; }
+
+/* ---------- Barra de abajo: Hoy · Mapa · Claude · Baños · Gastos ---------- */
+.barra {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+  display: grid; grid-template-columns: 1fr 1fr 78px 1fr 1fr; align-items: center;
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  background: #fff; border-top: 1px solid var(--line); box-shadow: 0 -4px 16px rgb(0 0 0 / .06);
+}
+.barra-it { display: grid; justify-items: center; gap: 1px; min-height: 54px; padding: 4px 0; border: 0; background: none; font: inherit; color: var(--mute); cursor: pointer; border-radius: 12px; }
+.barra-it span { font-size: 1.45rem; line-height: 1.15; }
+.barra-it small { font-weight: 800; font-size: .74rem; }
+.barra-it:active { background: var(--bg2); }
+.barra-it.activo { color: var(--sea); box-shadow: inset 0 3px 0 -1px var(--sea); border-radius: 0 0 12px 12px; }
+.barra-it[hidden] { display: grid; visibility: hidden; } /* guarda su lugar para que Claude siga al centro */
+.barra-claude {
+  grid-column: 3; justify-self: center; width: 66px; height: 66px; margin-top: -30px; border-radius: 50%;
+  border: 4px solid #fff; background: var(--sea); color: #fff; font-size: 1.8rem; line-height: 1; cursor: pointer;
+  display: grid; place-items: center; box-shadow: 0 6px 16px rgb(10 106 128 / .45);
+}
+.barra-claude:active { transform: scale(.95); }
+.barra-claude[hidden] { display: grid; visibility: hidden; }
+@media (min-width: 700px) { .barra { max-width: 640px; margin: 0 auto; border: 1px solid var(--line); border-radius: 18px 18px 0 0; } }
+body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+.toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
+/* El auto vive en el mapa; su hoja se abre encima */
+.boton.boton-auto { position: absolute; right: 12px; top: 12px; z-index: 1001; background: #fff; box-shadow: 0 4px 14px rgb(0 0 0 / .3); min-height: 48px; padding: 0 14px; font-size: 1rem; }
+#capa-auto { z-index: 47; }
+
+/* =====================================================================
+   Look iOS: tipografía del sistema, fondo agrupado, tarjetas redondeadas
+   y barra de vidrio flotante. Va al final para ganar a lo anterior.
+   ===================================================================== */
+:root { --bg: #f2f2f7; --bg2: #e9e9ef; --sand: #ececf1; --line: #e2e2e8; --r: 22px; --sombra: 0 1px 2px rgb(0 0 0 / .04), 0 8px 24px rgb(0 0 0 / .06);
+  --vidrio: rgb(255 255 255 / .72); --desenfoque: blur(22px) saturate(180%); }
+html, body, button, input, textarea, select, h1, h2, h3, h4, b, small, span, p, a, label, li, div {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Helvetica Neue", Arial, sans-serif !important; }
+h1, h2, h3, .hora, .t-hora, .dia b { letter-spacing: -.02em; }
+html, body { background: var(--bg); }
+
+/* Cabecera de vidrio y días como píldoras */
+.cabeza { background: rgb(242 242 247 / .78); backdrop-filter: var(--desenfoque); -webkit-backdrop-filter: var(--desenfoque); border-bottom: .5px solid rgb(0 0 0 / .1); }
+.dia { border: 0; border-radius: 18px; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .06); }
+.dia.hoy:not([aria-current="page"]) { box-shadow: 0 0 0 2px var(--coral); border: 0; }
+.sin-red { background: rgb(255 244 224 / .9); border-radius: 99px; }
+
+/* Tarjetas */
+.portada { border: 0; border-radius: 26px; box-shadow: var(--sombra); }
+.tarjeta { border-radius: 20px; border-color: transparent; box-shadow: var(--sombra); }
+.act.plan .tarjeta { border: 1.5px solid #9fcfb9; }
+.act.sug .tarjeta { border: 1.5px dashed var(--sug-borde); box-shadow: none; }
+.act.hecha .tarjeta { background: #f7f7fa; box-shadow: none; }
+.lugar, .tarea, .banos li, .opciones-grupo, .inteligente, .aviso { border-radius: 20px; }
+.lugar, .tarea, .banos li { border: 0; box-shadow: var(--sombra); }
+.aviso { background: #fff; box-shadow: var(--sombra); }
+.boton { border-radius: 14px; }
+.filtro { border: 0; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .06); }
+.etq { border-radius: 99px; }
+
+/* Hojas que suben desde abajo */
+.hoja { border-radius: 30px 30px 0 0; background: #f2f2f7; }
+.hoja.hoja-alta { background: #f2f2f7; }
+.agarradera { width: 38px; background: rgb(60 60 67 / .3); }
+.cerrar-hoja { border: 0; background: rgb(120 120 128 / .16); width: 34px; height: 34px; font-size: .95rem; top: 12px; right: 14px; }
+.capa-hoja, .capa-bano { background: rgb(0 0 0 / .3); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.form-g input, .form-g textarea, .tc-g input, .nota-auto, #chat-texto { border: 0; border-radius: 14px; background: #fff; }
+.tabs-g { background: rgb(118 118 128 / .14); border-radius: 12px; }
+.chip-g, .seg-g { border-color: transparent; }
+.seg-g { background: #fff; }
+.caja-g, .tc-g { background: #fff; border: 0; box-shadow: var(--sombra); }
+.menu { border-radius: 22px; background: var(--vidrio); backdrop-filter: var(--desenfoque); -webkit-backdrop-filter: var(--desenfoque); border: .5px solid rgb(255 255 255 / .7); }
+
+/* Barra flotante de vidrio */
+.barra {
+  left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); padding: 6px;
+  grid-template-columns: 1fr 1fr 64px 1fr 1fr; border: .5px solid rgb(255 255 255 / .8); border-radius: 34px;
+  background: var(--vidrio); backdrop-filter: var(--desenfoque); -webkit-backdrop-filter: var(--desenfoque);
+  box-shadow: 0 10px 30px rgb(0 0 0 / .16), inset 0 1px 0 rgb(255 255 255 / .9);
+}
+.barra svg, .fab-gasto svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.barra-it { min-height: 52px; border-radius: 26px; color: #6c6c70; gap: 0; }
+.barra-it small { font-size: .68rem; font-weight: 600; }
+.barra-it.activo { color: var(--sea); background: rgb(10 106 128 / .12); box-shadow: none; border-radius: 26px; }
+.barra-claude { width: 52px; height: 52px; margin-top: 0; border: 0; background: var(--sea); box-shadow: 0 4px 12px rgb(10 106 128 / .4), inset 0 1px 0 rgb(255 255 255 / .35); }
+.barra-claude svg { width: 27px; height: 27px; }
+@media (min-width: 700px) { .barra { max-width: 520px; left: 50%; right: auto; width: 520px; transform: translateX(-50%); margin: 0; border-radius: 34px; } }
+
+/* Botón flotante: anotar un gasto, en todas las pantallas */
+.fab-gasto {
+  position: fixed; right: 16px; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 6;
+  display: flex; align-items: center; gap: 4px; height: 50px; padding: 0 18px 0 13px; border-radius: 99px; border: .5px solid rgb(255 255 255 / .5);
+  background: var(--ok); color: #fff; font-size: 1rem; font-weight: 700; cursor: pointer;
+  box-shadow: 0 8px 22px rgb(19 121 91 / .42), inset 0 1px 0 rgb(255 255 255 / .35);
+}
+.fab-gasto svg { stroke-width: 2.4; width: 22px; height: 22px; }
+.fab-gasto:active { transform: scale(.96); }
+.fab-gasto[hidden] { display: none; }
+body { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+.toast { bottom: calc(146px + env(safe-area-inset-bottom)); border-radius: 99px; background: rgb(28 28 30 / .88); backdrop-filter: var(--desenfoque); -webkit-backdrop-filter: var(--desenfoque); }

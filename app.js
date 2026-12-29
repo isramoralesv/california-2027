@@ -196,14 +196,10 @@ function ir(v, { empuja = true, arriba = true } = {}) {
   window.scrollTo({ top: arriba ? 0 : y });
 }
 const refrescar = () => ir(actual, { empuja: false, arriba: false });
+// Barra de abajo: «Hoy» queda resaltado cuando se está viendo el día de hoy.
+const vistaDeHoy = () => inicial();
 function pintarPasos() {
-  const i = vistas.indexOf(actual);
-  const [ant, sig] = [vistas[i - 1], vistas[i + 1]];
-  const nombre = (v) => (v === 'antes' ? 'Antes' : v === 'info' ? 'Datos' : `${diaCorto(v)} ${aFecha(v).getUTCDate()}`);
-  $('#anterior').disabled = !ant;
-  $('#siguiente').disabled = !sig;
-  $('#anterior span').textContent = ant ? nombre(ant) : '';
-  $('#siguiente span').textContent = sig ? nombre(sig) : '';
+  $('#ir-hoy').classList.toggle('activo', actual === vistaDeHoy());
 }
 const mover = (paso) => { const v = vistas[vistas.indexOf(actual) + paso]; if (v) ir(v); };
 
@@ -1381,8 +1377,8 @@ function eventos() {
     else if (!$('#capa-bano').hidden) cerrarBanos();
     else if (!$('#capa-mapa').hidden) cerrarMapa(); else if (!$('#menu').hidden) menu(false);
   });
-  $('#anterior').addEventListener('click', () => mover(-1));
-  $('#siguiente').addEventListener('click', () => mover(1));
+  $('#ir-hoy').addEventListener('click', () => ir(vistaDeHoy()));
+  $('#boton-mapa').addEventListener('click', abrirMapa);
   // Clics de la página, la hoja y los avisos.
   document.addEventListener('click', (e) => {
     const t = e.target;

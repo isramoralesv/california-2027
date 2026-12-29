@@ -201,7 +201,8 @@ function clic(e) {
   pintar();
 }
 
-export function abrirGastos() {
+export function abrirGastos(cual = 'anotar') {
+  pestana = cual === 'vamos' ? 'vamos' : 'anotar';
   borrador ??= nuevoBorrador();
   if (!borrador.id) borrador.fecha = cfg.hoy();
   pintar();
@@ -219,8 +220,11 @@ export { cerrar as cerrarGastos };
 export function iniciarGastos(opciones) {
   cfg = opciones;
   const capa = $('#capa-gastos');
+  // En la barra: «Gastos» abre «Cómo vamos». El botón flotante «＋ Gasto» abre «Anotar».
   $('#boton-gastos').hidden = !cfg.worker;
-  $('#boton-gastos').addEventListener('click', abrirGastos);
+  $('#boton-gastos').addEventListener('click', () => abrirGastos('vamos'));
+  $('#boton-gasto-nuevo').hidden = !cfg.worker;
+  $('#boton-gasto-nuevo').addEventListener('click', () => abrirGastos('anotar'));
   capa.addEventListener('click', clic);
   capa.addEventListener('input', (e) => { const c = e.target.dataset?.campo; if (c && borrador) borrador[c] = e.target.value; });
   capa.addEventListener('submit', (e) => {
