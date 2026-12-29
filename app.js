@@ -288,6 +288,7 @@ function bloqueHTML(d, i, pr, alts = [], esSiguiente = false) {
   return `
     <li class="act ${cls}${esAhora ? ' ahora' : ''}${f?.noAlcanza ? ' no-alcanza' : ''}${hecha ? ' hecha' : ''}">
       <button class="nodo" type="button" data-hecha="${i}" aria-pressed="${hecha}" aria-label="${hecha ? 'Hecho' : 'Marcar como hecho'}: ${esc(b.titulo)}">${nodo}</button>
+      ${b.fijo || !CONFIG.worker ? '' : `<button class="quitar-act" type="button" data-quitar="${i}" tabindex="-1" aria-label="Quitar ${esc(b.titulo)} del día">Quitar</button>`}
       <button class="tarjeta" type="button" data-ficha="${i}">
         <span class="t-hora">${hora ? horaHTML(hora) : '<small>sin hora</small>'}${movido ? `<small class="antes">antes ${hora12(b.hora)}</small>` : ''}${b.zona_hora ? `<small class="antes">${esc(b.zona_hora)}</small>` : ''}</span>
         <span class="t-cuerpo">
@@ -1468,17 +1469,56 @@ function eventos() {
   });
   window.addEventListener('hashchange', () => ir(location.hash.slice(1), { empuja: false }));
   // Deslizar a los lados cambia de día (menos sobre las filas que se desplazan solas).
-  let x0 = null, y0 = null;
+  // Sobre una actividad, deslizarla a la izquierda descubre «Quitar», como en las listas de iOS.
+  const ANCHO_QUITAR = 92;
+  let x0 = null, y0 = null, fila = null, base = 0, horizontal = false;
+  const cerrarFilas = (menos = null) => document.querySelectorAll('.act.desliz').forEach((li) => { if (li !== menos) { li.classList.remove('desliz'); li.querySelector('.tarjeta').style.transform = ''; } });
   $('#vista').addEventListener('touchstart', (e) => {
     if (e.target.closest('.filtros, textarea, input')) { x0 = null; return; }
     [x0, y0] = [e.touches[0].clientX, e.touches[0].clientY];
+    const li = e.target.closest('.act');
+    fila = li?.querySelector('.quitar-act') ? li : null;
+    base = fila?.classList.contains('desliz') ? -ANCHO_QUITAR : 0;
+    horizontal = false;
+    cerrarFilas(fila);
+  }, { passive: true });
+  $('#vista').addEventListener('touchmove', (e) => {
+    if (x0 == null || !fila) return;
+    const dx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0;
+    if (!horizontal && (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy))) return;
+    horizontal = true;
+    fila.classList.add('arrastrando');
+    fila.querySelector('.tarjeta').style.transform = `translateX(${Math.max(-ANCHO_QUITAR - 20, Math.min(0, base + dx))}px)`;
   }, { passive: true });
   $('#vista').addEventListener('touchend', (e) => {
     if (x0 == null) return;
     const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
-    if (Math.abs(dx) > 70 && Math.abs(dy) < 45) mover(dx < 0 ? 1 : -1);
-    x0 = null;
+    if (fila) {
+      if (horizontal) {
+        const abre = base + dx < -ANCHO_QUITAR / 2;
+        fila.classList.remove('arrastrando');
+        fila.classList.toggle('desliz', abre);
+        fila.querySelector('.tarjeta').style.transform = abre ? `translateX(-${ANCHO_QUITAR}px)` : '';
+        fila.dataset.recien = '1'; // el toque que termina el gesto no abre la ficha
+        const f = fila; setTimeout(() => { delete f.dataset.recien; }, 350);
+      }
+    } else if (Math.abs(dx) > 70 && Math.abs(dy) < 45) mover(dx < 0 ? 1 : -1);
+    x0 = null; fila = null;
   }, { passive: true });
+  // Con «Quitar» a la vista: tocar la tarjeta la regresa; tocar «Quitar» pide confirmar.
+  $('#vista').addEventListener('click', (e) => {
+    const q = e.target.closest('[data-quitar]');
+    const li = e.target.closest('.act');
+    if (q) {
+      e.stopPropagation();
+      const d = plan.dias.find((x) => x.fecha === actual), b = d?.bloques[Number(q.dataset.quitar)];
+      cerrarFilas();
+      if (b && confirm(`¿Quitar «${sinPrefijo(b.titulo)}» del ${diaSemana(d.fecha)}?\n\nSe quita para toda la familia. Se puede deshacer justo después.`)) quitarBloque(d.fecha, Number(q.dataset.quitar));
+      return;
+    }
+    if (li?.dataset.recien || li?.classList.contains('desliz')) { e.stopPropagation(); e.preventDefault(); if (!li.dataset.recien) cerrarFilas(); return; }
+    cerrarFilas();
+  }, true);
   window.addEventListener('online', estadoRed);
   window.addEventListener('offline', estadoRed);
   estadoRed();

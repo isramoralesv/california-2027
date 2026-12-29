@@ -801,3 +801,11 @@ body:has(#capa-mapa:not([hidden])) .fab-gasto, body:has(#capa-bano:not([hidden])
 .saldo-g.suave.color { background: var(--sea); color: #fff; box-shadow: 0 8px 24px rgb(10 106 128 / .25); }
 .saldo-g.suave.color small { color: rgb(255 255 255 / .85); }
 .saldo-g.suave.color span + span { border-top-color: rgb(255 255 255 / .25); }
+
+/* ---------- Inicio: deslizar una actividad a la izquierda descubre «Quitar» (como en iOS) ---------- */
+.act .tarjeta { position: relative; z-index: 1; transition: transform .22s ease; touch-action: pan-y; }
+.act.arrastrando .tarjeta { transition: none; }
+.quitar-act { position: absolute; top: 0; bottom: 0; right: 0; width: 84px; border: 0; border-radius: 20px; background: #ff3b30; color: #fff; font: inherit; font-weight: 600; font-size: .95rem; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .15s; }
+.act.arrastrando .quitar-act, .act.desliz .quitar-act { opacity: 1; }
+.act.desliz .quitar-act { pointer-events: auto; }
+.act.hecha.arrastrando .tarjeta, .act.hecha.desliz .tarjeta { background: var(--bg); opacity: 1; }

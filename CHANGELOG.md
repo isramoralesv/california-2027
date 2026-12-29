@@ -2,6 +2,9 @@
 
 Versión MAYOR.MEDIO.BAJO: mayor = cambio grande · medio = función nueva · bajo = arreglo o ajuste.
 
+## 0.18.0 · 2026-12-29
+- Nuevo: Deslizar una actividad a la izquierda para quitarla, con confirmación
+
 ## 0.17.3 · 2026-12-29
 - Arreglo: Gastos agrupados por día y tarjeta de resumen de color
 
