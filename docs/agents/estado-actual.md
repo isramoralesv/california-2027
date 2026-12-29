@@ -2,7 +2,7 @@
 
 # Dónde quedamos
 
-**Hoy:** 2026-12-28 · **Día 1 del viaje.** **Publicado: 0.18.2** (Gastos y palomita de hecho). **Worker desplegado el 28 dic** desde la sesión de Claude con un token que Isra pegó en el chat (pendiente: que lo borre al terminar el viaje). **Publicado: 0.5.2** (app instalable y sin internet, 🏠 en el mapa, Claude en el menú; antes: rediseño, contraseña, costos).
+**Hoy:** 2026-12-28 · **Día 1 del viaje.** **Publicado: 0.19.1** (Gastos y palomita de hecho). **Worker desplegado el 28 dic** desde la sesión de Claude con un token que Isra pegó en el chat (pendiente: que lo borre al terminar el viaje). **Publicado: 0.5.2** (app instalable y sin internet, 🏠 en el mapa, Claude en el menú; antes: rediseño, contraseña, costos).
 
 ## Qué hay en vivo
 - **Página:** https://isramoralesv.github.io/california-2027/ (repo público `isramoralesv/california-2027`, Pages desde `main`).
@@ -40,6 +40,31 @@
   Chrome: ⋮ → Instalar app). Manifest en blanco.
 - **Casa en el mapa:** marcador 🏠 con `plan.casa.lat/lng` (32.621998, -117.092035; OpenStreetMap, coincidencia exacta,
   con el OK de Isra); también se usa para calcular trayectos desde la casa.
+
+## Seguridad y apartado privado «Compras» (29 dic, publicado en 0.19.0; Worker desplegado)
+- **Entrada por persona:** «¿Quién eres?» + contraseña propia (Isra, Carla, Ezequiel, Fernando, Lupita). La revisa el
+  Worker (`POST /entrar`, PBKDF2) y devuelve una sesión firmada de 30 días (`Authorization: Bearer`). Ya no hay contraseña
+  compartida ni PIN: la huella que estaba en `app.js` se quitó y los secretos `ACCESO` y `PIN` quedaron sin uso.
+- **Secretos del Worker:** `USUARIOS` (personas, huellas y permisos) y `SESION_CLAVE` (firma; cambiarla cierra la sesión de
+  todos). Las contraseñas no están en el repo: Isra las tiene anotadas. Para cambiarlas: regenerar `USUARIOS`.
+- **Permisos:** `plan` (Isra: cambiar el plan, sin PIN) y `compras` (Isra y Carla). Todo lo demás pide sesión, incluido
+  `GET /plan`. Freno de intentos: 10 fallos por IP cada 15 min y 40 por persona cada hora.
+- **Compras** (`compras.js`, se carga solo con permiso; KV `compras`, historial `compra:<id>:<mod>`, respaldo diario
+  `compras:respaldo:<fecha>`): presupuestos en pesos de Isra, Carla y Diego, regalos aparte, tickets divididos por persona,
+  dólar por ticket. En su barra ocupa el lugar de Baños (que pasa al menú ☰). A quien no tiene permiso el Worker le
+  contesta 404. Nada se borra.
+- **Endurecimiento:** CSP y `no-referrer` en la página, cabeceras de seguridad y tope de tamaño en el Worker, CORS solo
+  para GitHub Pages (el origen local va en `worker/.dev.vars`, fuera de git), enlaces de datos solo http(s), CSV sin
+  fórmulas, la página no se puede incrustar, «Cerrar sesión» en el menú. «Deshacer» ya no borra el plan anterior.
+- **Sin verificar en producción:** desde la sesión de Claude no se alcanza `workers.dev` ni la página; se probó en local
+  con `wrangler dev` (33 comprobaciones de punta a punta). Falta que Isra entre desde su iPhone.
+- **Para probar en local:** `worker/.dev.vars` con `USUARIOS`, `SESION_CLAVE` y `ORIGENES` (incluye `http://127.0.0.1:8642`).
+
+## Inicio: deslizar, confirmaciones y botón de actividad (29 dic, 0.18.0–0.18.2)
+- Deslizar una actividad a la izquierda descubre «Quitar» (solo para quien puede cambiar el plan); confirma con el
+  diálogo propio `confirmar.js` (también en borrar gasto y ticket). Vuelos y CBX no se quitan.
+- El plan inteligente ignora lo ya palomeado (`proyectar(…, hecha)`); 12 pruebas del motor.
+- Botones flotantes: en Inicio «＋ Actividad» (pide el cambio a Claude); «＋ Gasto» solo en Gastos; «🚗 Auto» en el mapa.
 
 ## Gastos: nunca se borra nada (instrucción de Isra, 28 dic)
 - Los gastos son el **único respaldo** de Isra. Regla en `CLAUDE.md`: nunca borrar nada sin que lo pida.

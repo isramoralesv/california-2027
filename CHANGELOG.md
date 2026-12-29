@@ -2,6 +2,9 @@
 
 Versión MAYOR.MEDIO.BAJO: mayor = cambio grande · medio = función nueva · bajo = arreglo o ajuste.
 
+## 0.19.1 · 2026-12-29
+- Arreglo: Notas del proyecto al día (seguridad y compras)
+
 ## 0.19.0 · 2026-12-29
 - Nuevo: Entrada por persona, apartado privado de compras y revisión de seguridad
 

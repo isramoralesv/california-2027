@@ -89,6 +89,10 @@ Una web app limpia y fácil, más simple que los prototipos de `referencia/`:
 11. **Renta de auto**: Isra no encuentra en CBX; se investiga. Son 6 con silla
     para Diego → minivan de 7 plazas.
 
+12. **Entrada por persona y apartado privado** (29 dic): cada quien entra con su propia contraseña (la revisa el Worker);
+    la de Isra también autoriza cambiar el plan (ya no hay PIN). Isra y Carla tienen un apartado privado de compras que
+    nadie más ve. Contraseñas, presupuestos y montos **nunca** van al repo: viven como secretos y datos del Worker.
+
 ### Prioridad por fechas
 El viaje empieza el 28 dic. Primera versión (plan por día + lista curada)
 lo antes posible; después Claude y la edición en vivo.
