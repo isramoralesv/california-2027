@@ -41,6 +41,11 @@
 - **Casa en el mapa:** marcador 🏠 con `plan.casa.lat/lng` (32.621998, -117.092035; OpenStreetMap, coincidencia exacta,
   con el OK de Isra); también se usa para calcular trayectos desde la casa.
 
+## Dónde quedó el auto (28 dic, en local: falta publicar y desplegar el Worker)
+- Botón 🚗 «Auto» en la barra de abajo → hoja para marcar «Me estacioné aquí» (ubicación del momento + nota opcional).
+  Ya marcado: hora, distancia, «Cómo volver al auto» (Google Maps a pie), «Verlo en el mapa» (marcador 🚗) y quitar la marca.
+- Lo ve toda la familia: Worker `GET/POST /auto` (KV `auto`, gana la marca más reciente). Sin señal queda en el celular.
+
 ## Mapa, baños en vivo y Claude con enlaces (28 dic, publicado en 0.8.0, Worker desplegado)
 - **Mapa:** el punto azul va en su propia capa (`pintarYo`), se mueve con el mapa abierto y hay botón «📍 Dónde estoy».
   La ubicación se vuelve a pedir cada minuto.

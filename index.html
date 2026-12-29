@@ -63,7 +63,7 @@
     <button id="ir-yo" class="boton claro ir-yo" type="button">📍 Dónde estoy</button>
     <a id="ir-casa" class="boton ir-casa" href="#" target="_blank" rel="noopener">🏠 Ir a casa</a>
   </div>
-  <p class="capa-pie sub">🏠 = la casa · Números = paradas del plan · 🚻 = baños (los de borde punteado son de OpenStreetMap, sin verificar) · íconos = lugares cercanos · punto azul = ustedes. Toca un punto para ver cómo llegar.</p>
+  <p class="capa-pie sub">🏠 = la casa · 🚗 = el auto · Números = paradas del plan · 🚻 = baños (los de borde punteado son de OpenStreetMap, sin verificar) · íconos = lugares cercanos · punto azul = ustedes. Toca un punto para ver cómo llegar.</p>
 </section>
 
 <section id="capa-bano" class="capa-bano" role="dialog" aria-modal="true" aria-labelledby="titulo-bano" hidden>
@@ -74,6 +74,16 @@
     </header>
     <div id="lista-bano" class="lista-bano"></div>
     <button id="banos-mapa" class="boton ancho" type="button">🗺️ Ver los baños en el mapa</button>
+  </div>
+</section>
+
+<section id="capa-auto" class="capa-bano" role="dialog" aria-modal="true" aria-labelledby="titulo-auto" hidden>
+  <div class="hoja">
+    <header class="capa-cabeza">
+      <h2 id="titulo-auto">🚗 ¿Dónde quedó el auto?</h2>
+      <button id="cerrar-auto" class="boton claro" type="button" aria-label="Cerrar">✕</button>
+    </header>
+    <div id="cuerpo-auto" class="lista-bano"></div>
   </div>
 </section>
 
@@ -115,6 +125,7 @@
 <nav class="pasos" aria-label="Cambiar de día">
   <button id="anterior" type="button" aria-label="Día anterior">‹ <span></span></button>
   <button id="boton-bano" class="paso-icono" type="button" aria-label="¿Dónde hay baño?"><span aria-hidden="true">🚻</span><small>Baño</small></button>
+  <button id="boton-auto" class="paso-icono" type="button" aria-label="¿Dónde quedó el auto?"><span aria-hidden="true">🚗</span><small>Auto</small></button>
   <button id="siguiente" type="button" aria-label="Día siguiente"><span></span> ›</button>
 </nav>
 

@@ -2,6 +2,9 @@
 
 Versión MAYOR.MEDIO.BAJO: mayor = cambio grande · medio = función nueva · bajo = arreglo o ajuste.
 
+## 0.9.0 · 2026-12-28
+- Nuevo: Botón 🚗 para marcar dónde quedó el auto y volver caminando
+
 ## 0.8.1 · 2026-12-28
 - Arreglo: Claude separa comida rápida y comida local, con ranking de precios
 

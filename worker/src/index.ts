@@ -11,6 +11,8 @@
  *   GET  /gastos          registro de gastos del viaje (quién pagó qué). Solo la familia (X-ACCESO).
  *   GET  /hechas          actividades marcadas como hechas (la palomita). Solo la familia.
  *   POST /hechas          marca o desmarca actividades. Solo la familia.
+ *   GET  /auto            dónde se estacionó el auto (para que cualquiera lo encuentre). Solo la familia.
+ *   POST /auto            marca o borra el lugar del auto. Solo la familia.
  *   POST /gastos          agrega, corrige o borra gastos y guarda el dólar en efectivo. Solo la familia.
  *
  * Secretos (los escribe Isra con `wrangler secret put`): ANTHROPIC_API_KEY, PIN.
@@ -287,6 +289,20 @@ const PlanGuardado = z
   })
   .passthrough();
 
+// ---------- Dónde quedó el auto (KV `auto`): gana la marca más reciente ----------
+const Auto = z.object({
+  lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180),
+  nota: z.string().max(120).optional(), mod: z.number().int().nonnegative(), borrado: z.boolean().optional(),
+});
+const leerAuto = async (env: Env) => JSON.parse((await env.DATOS.get('auto')) ?? 'null') as z.infer<typeof Auto> | null;
+async function guardarAuto(req: Request, env: Env): Promise<Response> {
+  const nuevo = Auto.parse(await req.json());
+  const previo = await leerAuto(env);
+  if (previo && previo.mod > nuevo.mod) return json(previo);
+  await env.DATOS.put('auto', JSON.stringify(nuevo));
+  return json(nuevo);
+}
+
 // ---------- Gastos: solo un registro de quién pagó qué (KV `gastos`) ----------
 const Gasto = z.object({
   id: z.string().min(6).max(40),
@@ -372,6 +388,9 @@ export default {
             r = json({ ok: true });
           }
         }
+      } else if (pathname === '/auto' && (req.method === 'GET' || req.method === 'POST')) {
+        if (!(await accesoCorrecto(req, env))) r = json(SIN_ACCESO, 401);
+        else r = req.method === 'GET' ? json(await leerAuto(env)) : await guardarAuto(req, env);
       } else if (pathname === '/hechas' && (req.method === 'GET' || req.method === 'POST')) {
         if (!(await accesoCorrecto(req, env))) r = json(SIN_ACCESO, 401);
         else r = req.method === 'GET' ? json(await leerHechas(env)) : await guardarHechas(req, env);

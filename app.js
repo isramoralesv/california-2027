@@ -994,6 +994,12 @@ async function pintarMapa(d) {
       .bindPopup(`<b>🏠 La casa</b><br>${esc(casa.direccion)}<br><a href="${urlGoogle(casa)}" target="_blank" rel="noopener">Cómo llegar</a>`)
       .addTo(mapa.capas);
   }
+  const elAuto = autoMarcado();
+  if (elAuto) {
+    L.marker([elAuto.lat, elAuto.lng], { icon: icono(L, '🚗', 'casa-m'), zIndexOffset: 1500 })
+      .bindPopup(`<b>🚗 El auto</b>${elAuto.nota ? `<br>${esc(elAuto.nota)}` : ''}<br><a href="https://www.google.com/maps/dir/?api=1&destination=${elAuto.lat},${elAuto.lng}&travelmode=walking" target="_blank" rel="noopener">Cómo volver</a>`)
+      .addTo(mapa.capas);
+  }
   if (pos) puntos.push([pos.lat, pos.lng]);
   if (!puntos.length) for (const l of cerca) puntos.push([l.lat, l.lng]);
   if (mapa.enfocar) {
@@ -1012,6 +1018,79 @@ async function pintarMapa(d) {
   pintarYo();
   setTimeout(() => mapa.obj.invalidateSize(), 0);
 }
+
+// ---------- Dónde quedó el auto: lo marca quien se estacione y lo ve toda la familia ----------
+let auto = null;
+try { auto = JSON.parse(localStorage.getItem('auto') || 'null'); } catch { /* copia dañada */ }
+const autoMarcado = () => (auto && !auto.borrado ? auto : null);
+function guardarAuto(nuevo) {
+  auto = nuevo;
+  localStorage.setItem('auto', JSON.stringify(auto));
+  localStorage.setItem('auto-cola', '1');
+  sincronizarAuto();
+}
+async function sincronizarAuto() {
+  if (!CONFIG.worker) return;
+  try {
+    const subir = localStorage.getItem('auto-cola') && auto;
+    const r = await fetch(`${CONFIG.worker}/auto`, subir
+      ? { method: 'POST', headers: conAcceso(), body: JSON.stringify(auto) }
+      : { headers: conAcceso(), cache: 'no-store' });
+    if (!r.ok) return;
+    const remoto = await r.json();
+    if (subir) localStorage.removeItem('auto-cola');
+    if (remoto && (!auto || remoto.mod > auto.mod)) {
+      auto = remoto;
+      localStorage.setItem('auto', JSON.stringify(auto));
+      if (!$('#capa-auto').hidden) pintarAuto();
+    }
+  } catch { /* sin señal: se sube después */ }
+}
+const haceCuanto = (t) => {
+  const m = Math.max(0, Math.round((Date.now() - t) / 60000));
+  return m < 1 ? 'hace un momento' : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.floor(m / 60)} h ${m % 60} min` : `hace ${Math.floor(m / 1440)} día(s)`;
+};
+function pintarAuto(mensaje = '') {
+  const a = autoMarcado();
+  const cuando = a ? new Intl.DateTimeFormat('es-MX', { timeZone: ZONA, weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(a.mod)) : '';
+  const lejos = a && pos ? minutosViaje(pos, a) : null;
+  $('#cuerpo-auto').innerHTML = `
+    ${mensaje ? `<p class="alerta" role="alert">${esc(mensaje)}</p>` : ''}
+    ${a ? `
+      <div class="auto-caja">
+        <b>Marcado ${esc(cuando)} · ${haceCuanto(a.mod)}</b>
+        ${a.nota ? `<span>📝 ${esc(a.nota)}</span>` : ''}
+        ${lejos ? `<span>Están a ${lejos.m < 1000 ? `${Math.round(lejos.m / 10) * 10} m` : `${(lejos.m / 1000).toFixed(1)} km`} del auto</span>` : ''}
+      </div>
+      <a class="boton ancho" href="https://www.google.com/maps/dir/?api=1&destination=${a.lat},${a.lng}&travelmode=walking" target="_blank" rel="noopener">🚶 Cómo volver al auto</a>
+      <button class="boton claro ancho" type="button" data-auto="mapa">🗺️ Verlo en el mapa</button>
+      <button class="boton claro ancho" type="button" data-auto="borrar">Ya nos fuimos: quitar la marca</button>
+      <p class="sub">¿Se movieron de lugar? Marca otra vez:</p>` : '<p class="sub">Al estacionarse, marquen el lugar. Lo ve toda la familia y sirve para volver caminando.</p>'}
+    <label class="oculto" for="nota-auto">Nota</label>
+    <input id="nota-auto" class="nota-auto" type="text" maxlength="120" placeholder="Nota opcional: nivel 3, fila B, junto a…" autocomplete="off">
+    <button class="boton ancho" type="button" data-auto="marcar">📍 ${a ? 'Marcar aquí de nuevo' : 'Me estacioné aquí'}</button>`;
+}
+async function marcarAuto() {
+  const boton = $('[data-auto="marcar"]');
+  const nota = $('#nota-auto').value.trim();
+  boton.textContent = 'Tomando la ubicación…';
+  boton.disabled = true;
+  const antes = pos;
+  pos = null; // solo vale una ubicación tomada en este momento
+  const p = await ubicacionFresca({ espera: 10000 });
+  pos = p ?? antes;
+  if (!p) return pintarAuto('No pude tomar la ubicación. Revisen el permiso de ubicación e intenten otra vez.');
+  guardarAuto({ lat: +p.lat.toFixed(6), lng: +p.lng.toFixed(6), nota: nota || undefined, mod: Date.now() });
+  pintarAuto();
+  avisar('Listo: quedó marcado dónde está el auto.');
+}
+function abrirAuto() {
+  pintarAuto();
+  $('#capa-auto').hidden = false;
+  $('#cerrar-auto').focus();
+  sincronizarAuto();
+}
+const cerrarAuto = () => { $('#capa-auto').hidden = true; };
 
 /** El punto azul: se mueve solo cuando cambia la ubicación, aunque el mapa ya esté abierto. */
 function pintarYo({ centrar = false } = {}) {
@@ -1129,13 +1208,13 @@ function pintarCerca() {
 }
 
 /** La ubicación de este instante (para Claude). Si no llega en 4 s se usa la última que se tenga. */
-function ubicacionFresca() {
+function ubicacionFresca({ espera = 4000 } = {}) {
   if (PRUEBA.get('pos') || !navigator.geolocation) return Promise.resolve(pos);
   return new Promise((ok) => {
     navigator.geolocation.getCurrentPosition(
       (p) => { pos = { lat: p.coords.latitude, lng: p.coords.longitude }; ok(pos); },
       () => ok(pos),
-      { enableHighAccuracy: true, maximumAge: 10000, timeout: 4000 },
+      { enableHighAccuracy: true, maximumAge: 10000, timeout: espera },
     );
   });
 }
@@ -1254,6 +1333,21 @@ function eventos() {
   });
   $('#cerrar-mapa').addEventListener('click', cerrarMapa);
   $('#ir-yo').addEventListener('click', irAYo);
+  $('#boton-auto').addEventListener('click', abrirAuto);
+  $('#cerrar-auto').addEventListener('click', cerrarAuto);
+  $('#capa-auto').addEventListener('click', (e) => {
+    if (e.target.id === 'capa-auto') return cerrarAuto();
+    const a = e.target.closest('[data-auto]')?.dataset.auto;
+    if (a === 'marcar') marcarAuto();
+    else if (a === 'borrar') { guardarAuto({ ...auto, borrado: true, mod: Date.now() }); pintarAuto(); avisar('Marca del auto quitada.'); }
+    else if (a === 'mapa') {
+      const m = autoMarcado();
+      cerrarAuto();
+      abrirMapa();
+      pintarMapa(diaDelMapa()).then(() => mapa.obj?.setView([m.lat, m.lng], 17));
+    }
+  });
+  sincronizarAuto();
   $('#solo-banos').addEventListener('click', () => { soloBanos(!mapa.soloBanos); mapa.enfocar = mapa.soloBanos; pintarMapa(diaDelMapa()); });
   $('#boton-bano').addEventListener('click', abrirBanos);
   $('#boton-claude').addEventListener('click', () => abrirHoja({ tipo: 'claude' }));
@@ -1283,6 +1377,7 @@ function eventos() {
     if (!$('#capa-pin').hidden) cerrarPin();
     else if (gastosAbierto()) cerrarGastos();
     else if (hoja) cerrarHoja();
+    else if (!$('#capa-auto').hidden) cerrarAuto();
     else if (!$('#capa-bano').hidden) cerrarBanos();
     else if (!$('#capa-mapa').hidden) cerrarMapa(); else if (!$('#menu').hidden) menu(false);
   });
@@ -1378,6 +1473,7 @@ function enVivo() {
       }
     } catch { /* sin Worker o sin señal: seguimos con lo que hay */ }
     sincronizarHechas();
+    sincronizarAuto();
     if (!PRUEBA.get('pos')) ubicar(); // por si el celular dejó de avisar que se movieron
     if (actual === hoyISO()) refrescar();
   }, 60000);
