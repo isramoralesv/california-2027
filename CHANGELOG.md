@@ -2,6 +2,9 @@
 
 Versión MAYOR.MEDIO.BAJO: mayor = cambio grande · medio = función nueva · bajo = arreglo o ajuste.
 
+## 0.19.0 · 2026-12-29
+- Nuevo: Entrada por persona, apartado privado de compras y revisión de seguridad
+
 ## 0.18.2 · 2026-12-29
 - Arreglo: En Inicio, botón flotante para agregar una actividad con Claude
 

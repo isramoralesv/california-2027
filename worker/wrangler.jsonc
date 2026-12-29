@@ -10,7 +10,7 @@
   "kv_namespaces": [{ "binding": "DATOS", "id": "e36cd071990040efb13851bc9e1b251c" }],
   "vars": {
     "LIMITE_DIARIO": "40",
-    "ORIGENES": "https://isramoralesv.github.io,http://127.0.0.1:8642"
+    "ORIGENES": "https://isramoralesv.github.io"
   },
   "observability": { "enabled": true }
 }

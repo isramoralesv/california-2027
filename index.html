@@ -11,6 +11,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="California">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://california-2027.nido-fiel-server.workers.dev http://127.0.0.1:8787 https://overpass-api.de https://overpass.kumi.systems https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; manifest-src 'self'; worker-src 'self'">
+<meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icono-180.png">
@@ -21,13 +23,14 @@
 </head>
 <body>
 <section id="capa-acceso" class="capa-acceso" role="dialog" aria-modal="true" aria-labelledby="acceso-titulo" hidden>
-  <form id="form-acceso" class="acceso-caja">
+  <form id="form-acceso" class="acceso-caja" autocomplete="off">
     <span class="acceso-sol" aria-hidden="true"></span>
     <h1 id="acceso-titulo">California 2027</h1>
-    <p>Escriban la contraseña del viaje que les mandó Isra.</p>
-    <label class="oculto" for="acceso">Contraseña</label>
-    <input id="acceso" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" placeholder="Contraseña" required>
-    <p id="acceso-error" class="alerta" hidden>Esa no es. Revisen el mensaje de Isra.</p>
+    <p id="acceso-pregunta">¿Quién eres?</p>
+    <div id="acceso-quien" class="acceso-quien" role="radiogroup" aria-labelledby="acceso-pregunta"></div>
+    <label class="oculto" for="acceso">Tu contraseña</label>
+    <input id="acceso" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Tu contraseña" maxlength="200" required>
+    <p id="acceso-error" class="alerta" role="alert" hidden></p>
     <button class="boton" type="submit">Entrar</button>
   </form>
 </section>
@@ -50,15 +53,17 @@
     <button type="button" data-abrir="info"><span aria-hidden="true">🧳</span><b>Datos del viaje<small>Vuelos, casa y CBX</small></b></button>
     <button type="button" data-abrir="antes"><span aria-hidden="true">✅</span><b>Antes de salir<small>Pendientes del viaje</small></b></button>
   </div>
-  <p class="menu-titulo solo-con-claude">Cambiar el plan · solo Isra</p>
-  <div class="menu-grupo solo-con-claude">
+  <p class="menu-titulo solo-plan">Cambiar el plan · solo Isra</p>
+  <div class="menu-grupo solo-plan">
     <button type="button" data-abrir="pedir-cambio"><span aria-hidden="true">✏️</span><b>Pedir un cambio a Claude<small>Mover, quitar o agregar actividades</small></b></button>
     <button type="button" data-abrir="deshacer"><span aria-hidden="true">↩︎</span><b>Deshacer el último cambio</b></button>
   </div>
   <p class="menu-titulo">La app</p>
   <div class="menu-grupo">
+    <button type="button" data-abrir="banos" id="menu-banos" hidden><span aria-hidden="true">🚻</span><b>Baños<small>El más cercano</small></b></button>
     <button type="button" data-abrir="respaldo" id="menu-respaldo"><span aria-hidden="true">📤</span><b>Guardar copia de los gastos<small>Archivo para Excel o Numbers</small></b></button>
     <button type="button" data-abrir="actualizar"><span aria-hidden="true">🔄</span><b>Actualizar la app<small id="menu-version">Trae la versión más nueva</small></b></button>
+    <button type="button" data-abrir="salir"><span aria-hidden="true">🚪</span><b>Cerrar sesión<small id="menu-quien"></small></b></button>
   </div>
 </nav>
 
@@ -107,19 +112,6 @@
     <div id="ficha-cuerpo" class="ficha-cuerpo"></div>
     <div id="ficha-acciones" class="ficha-acciones" hidden></div>
   </div>
-</section>
-
-<section id="capa-pin" class="capa-pin" role="dialog" aria-modal="true" aria-labelledby="pin-titulo" hidden>
-  <form id="form-pin" class="caja-pin">
-    <h2 id="pin-titulo">Solo Isra puede cambiar el plan</h2>
-    <label for="pin">Escribe tu PIN.</label>
-    <input id="pin" type="password" inputmode="numeric" autocomplete="off" required>
-    <p id="pin-error" class="alerta" hidden></p>
-    <div class="acciones">
-      <button id="pin-cancelar" class="boton claro" type="button">Cancelar</button>
-      <button class="boton" type="submit">Aceptar</button>
-    </div>
-  </form>
 </section>
 
 <section id="capa-gastos" class="capa-hoja pantalla" aria-labelledby="gastos-titulo" hidden>

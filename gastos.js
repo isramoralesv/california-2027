@@ -97,6 +97,7 @@ export async function sincronizar() {
     const r = await fetch(`${cfg.worker}/gastos`, faltaSubir()
       ? { method: 'POST', headers: cfg.cabeceras(), body: JSON.stringify(enviado) }
       : { headers: cfg.cabeceras(), cache: 'no-store' });
+    if (r.status === 401) cfg.sinSesion?.();
     if (!r.ok) throw new Error(`gastos: ${r.status}`);
     const remoto = await r.json();
     // Lo que se anotó mientras subía sigue en la cola.

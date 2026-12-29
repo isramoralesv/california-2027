@@ -35,6 +35,7 @@ export async function sincronizarHechas() {
     const r = await fetch(`${cfg.worker}/hechas`, hayCola
       ? { method: 'POST', headers: cfg.cabeceras(), body: JSON.stringify({ cambios: enviado }) }
       : { headers: cfg.cabeceras(), cache: 'no-store' });
+    if (r.status === 401) cfg.sinSesion?.();
     if (!r.ok) throw new Error(`hechas: ${r.status}`);
     const remoto = await r.json();
     cola = Object.fromEntries(Object.entries(cola).filter(([k, v]) => enviado[k]?.mod !== v.mod));

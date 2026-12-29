@@ -1,10 +1,15 @@
 /**
  * Worker california-2027: el plan del viaje en vivo y Claude.
  *
+ * Todo pide sesión (Authorization: Bearer …), salvo POST /entrar. Cada persona entra con su propia contraseña.
+ *
+ *   POST /entrar          { quien, clave } → sesión firmada. Con freno de intentos por IP y por persona.
+ *   GET  /sesion          quién es y qué puede hacer la sesión que llama.
  *   GET  /plan            plan vigente (KV). 404 si nunca se ha editado: la página usa datos/plan.json.
- *   PUT  /plan            guarda un plan nuevo. Solo Isra (encabezado X-PIN). Guarda el anterior para deshacer.
- *   POST /plan/deshacer   regresa al plan anterior. Solo Isra.
- *   POST /pin             comprueba el PIN (para que la página lo recuerde).
+ *   PUT  /plan            guarda un plan nuevo. Solo quien tiene el permiso «plan». Guarda el anterior para deshacer.
+ *   POST /plan/deshacer   regresa al plan anterior. Solo con permiso «plan».
+ *   GET  /compras         apartado privado. Solo con permiso «compras»; a los demás les contesta 404.
+ *   POST /compras         agrega o corrige tickets y presupuestos. Solo con permiso «compras».
  *   POST /editar          Claude propone cambios al plan: reacomodar el día según hora y ubicación (modo
  *                         «replanear») o agregar, cambiar o quitar lo que pida la familia (modo «editar»).
  *   POST /pregunta        «Pregúntale a Claude».
@@ -15,7 +20,7 @@
  *   POST /auto            marca o borra el lugar del auto. Solo la familia.
  *   POST /gastos          agrega, corrige o borra gastos y guarda el dólar en efectivo. Solo la familia.
  *
- * Secretos (los escribe Isra con `wrangler secret put`): ANTHROPIC_API_KEY, PIN.
+ * Secretos (`wrangler secret put`): ANTHROPIC_API_KEY, USUARIOS (personas, huellas PBKDF2 y permisos), SESION_CLAVE.
  * Límite: LIMITE_DIARIO consultas a Claude por día (hora de California), entre todos.
  */
 import Anthropic from '@anthropic-ai/sdk';
@@ -25,8 +30,8 @@ import { z } from 'zod';
 interface Env {
   DATOS: KVNamespace;
   ANTHROPIC_API_KEY: string;
-  PIN: string;
-  ACCESO?: string; // huella de la contraseña de la familia (salt «california-2027-worker:»); sin ella, el chat queda abierto
+  USUARIOS: string; // JSON: { "<id>": { nombre, sal, huella, permisos: ["plan","compras"] } } — nunca en el repo
+  SESION_CLAVE: string; // con ella se firman las sesiones; cambiarla cierra la sesión de todos
   LIMITE_DIARIO: string;
   ORIGENES: string; // separados por coma
 }
@@ -44,41 +49,112 @@ function cors(req: Request, env: Env): Record<string, string> {
     ? {
         'Access-Control-Allow-Origin': origen,
         'Access-Control-Allow-Methods': 'GET, PUT, POST, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type, X-PIN, X-ACCESO',
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization',
         'Access-Control-Max-Age': '86400',
         Vary: 'Origin',
       }
     : { Vary: 'Origin' };
 }
+// Cabeceras de seguridad en toda respuesta: nada de aquí se debe incrustar, adivinar de tipo ni guardar.
+const SEGURAS: Record<string, string> = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'no-referrer',
+  'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'Cross-Origin-Opener-Policy': 'same-origin',
+};
 const json = (datos: unknown, status = 200, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(datos), {
     status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extra },
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...SEGURAS, ...extra },
   });
 
-/** Solo la familia (quien escribió la contraseña en la página) puede gastar consultas de Claude. */
-async function accesoCorrecto(req: Request, env: Env): Promise<boolean> {
-  if (!env.ACCESO) return true;
-  const dado = req.headers.get('X-ACCESO') ?? '';
-  const enc = new TextEncoder();
-  const [a, b] = await Promise.all([
-    crypto.subtle.digest('SHA-256', enc.encode(dado)),
-    crypto.subtle.digest('SHA-256', enc.encode(env.ACCESO)),
-  ]);
-  return crypto.subtle.timingSafeEqual(a, b);
-}
-const SIN_ACCESO = { error: 'acceso', mensaje: 'Vuelvan a abrir la página y escriban la contraseña del viaje.' };
+// ---------- Sesiones: cada persona entra con su contraseña ----------
+type Permiso = 'plan' | 'compras';
+type Usuario = { nombre: string; sal: string; huella: string; permisos: Permiso[] };
+type Sesion = { id: string; nombre: string; permisos: Permiso[] };
+const SIN_ACCESO = { error: 'acceso', mensaje: 'Vuelve a entrar con tu contraseña.' };
+const DIAS_SESION = 30;
+const enc = new TextEncoder();
+const aHex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+const deHex = (h: string) => new Uint8Array((h.match(/../g) ?? []).map((x) => parseInt(x, 16)));
+const b64u = (b: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(b as ArrayBuffer))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const deB64u = (t: string) => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 
-async function pinCorrecto(req: Request, env: Env): Promise<boolean> {
-  const dado = req.headers.get('X-PIN') ?? '';
-  if (!env.PIN || !dado) return false;
-  const enc = new TextEncoder();
-  const [a, b] = await Promise.all([
-    crypto.subtle.digest('SHA-256', enc.encode(dado)),
-    crypto.subtle.digest('SHA-256', enc.encode(env.PIN)),
-  ]);
-  return crypto.subtle.timingSafeEqual(a, b);
+function usuarios(env: Env): Record<string, Usuario> {
+  try { return JSON.parse(env.USUARIOS || '{}'); } catch { return {}; }
 }
+/** PBKDF2-SHA256, 100 000 vueltas: aunque alguien viera las huellas, probar contraseñas sale carísimo. */
+async function huellaClave(clave: string, salHex: string): Promise<ArrayBuffer> {
+  const llave = await crypto.subtle.importKey('raw', enc.encode(clave.trim().toLowerCase()), 'PBKDF2', false, ['deriveBits']);
+  return crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: deHex(salHex), iterations: 100_000 }, llave, 256);
+}
+const llaveSesion = (env: Env) => crypto.subtle.importKey('raw', enc.encode(env.SESION_CLAVE), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
+async function firmarSesion(env: Env, id: string): Promise<{ token: string; vence: number }> {
+  const vence = Date.now() + DIAS_SESION * 86_400_000;
+  const cuerpo = `v1.${id}.${vence}`;
+  const firma = await crypto.subtle.sign('HMAC', await llaveSesion(env), enc.encode(cuerpo));
+  return { token: `${cuerpo}.${b64u(firma)}`, vence };
+}
+/** Quién llama, según su sesión firmada. null si no trae, está vencida, alterada o la persona ya no existe. */
+async function sesionDe(req: Request, env: Env): Promise<Sesion | null> {
+  if (!env.SESION_CLAVE || env.SESION_CLAVE.length < 32) return null;
+  const m = /^Bearer (v1\.([a-z]{2,20})\.(\d{13})\.([A-Za-z0-9_-]{43}))$/.exec(req.headers.get('Authorization') ?? '');
+  if (!m) return null;
+  const [, , id, vence, firma] = m;
+  let ok = false;
+  try { ok = await crypto.subtle.verify('HMAC', await llaveSesion(env), deB64u(firma), enc.encode(`v1.${id}.${vence}`)); } catch { ok = false; }
+  if (!ok || Number(vence) < Date.now()) return null;
+  const u = usuarios(env)[id];
+  return u ? { id, nombre: u.nombre, permisos: u.permisos ?? [] } : null;
+}
+
+// Freno contra adivinar contraseñas: pocos intentos fallidos por IP y por persona; después, a esperar.
+const TOPE_IP = 10, VENTANA_IP = 15 * 60, TOPE_PERSONA = 40, VENTANA_PERSONA = 60 * 60;
+type Freno = { n: number; hasta: number };
+async function frenado(env: Env, clave: string, tope: number): Promise<boolean> {
+  const f = (await env.DATOS.get(clave, 'json')) as Freno | null;
+  return Boolean(f && f.hasta > Date.now() && f.n >= tope);
+}
+async function anotarFallo(env: Env, clave: string, ventana: number): Promise<void> {
+  const f = (await env.DATOS.get(clave, 'json')) as Freno | null;
+  const vivo = f && f.hasta > Date.now();
+  const nuevo: Freno = { n: (vivo ? f.n : 0) + 1, hasta: vivo ? f.hasta : Date.now() + ventana * 1000 };
+  await env.DATOS.put(clave, JSON.stringify(nuevo), { expirationTtl: Math.max(60, Math.ceil((nuevo.hasta - Date.now()) / 1000)) });
+}
+const PedidoEntrar = z.object({ quien: z.string().regex(/^[a-z]{2,20}$/), clave: z.string().min(1).max(200) });
+async function entrar(req: Request, env: Env): Promise<Response> {
+  const ip = req.headers.get('CF-Connecting-IP') ?? 'sin-ip';
+  const pedido = PedidoEntrar.parse(await leer(req, 2_000));
+  const kIp = `freno:ip:${aHex(await crypto.subtle.digest('SHA-256', enc.encode(ip))).slice(0, 32)}`;
+  const kPersona = `freno:quien:${pedido.quien}`;
+  if ((await frenado(env, kIp, TOPE_IP)) || (await frenado(env, kPersona, TOPE_PERSONA))) {
+    return json({ error: 'espera', mensaje: 'Demasiados intentos. Espera 15 minutos y vuelve a probar.' }, 429, { 'Retry-After': String(VENTANA_IP) });
+  }
+  const u = usuarios(env)[pedido.quien];
+  // Si la persona no existe se hace el mismo trabajo, para que no se note la diferencia.
+  const dada = await huellaClave(pedido.clave, u?.sal ?? '00000000000000000000000000000000');
+  const buena = u ? deHex(u.huella) : new Uint8Array(32);
+  const coincide = buena.byteLength === 32 && crypto.subtle.timingSafeEqual(dada, buena);
+  if (!u || !coincide) {
+    await Promise.all([anotarFallo(env, kIp, VENTANA_IP), anotarFallo(env, kPersona, VENTANA_PERSONA)]);
+    console.warn(`entrada fallida: ${pedido.quien}`);
+    return json({ error: 'clave', mensaje: 'Esa contraseña no es.' }, 401);
+  }
+  const { token, vence } = await firmarSesion(env, pedido.quien);
+  return json({ token, vence, quien: u.nombre, permisos: u.permisos ?? [] });
+}
+
+/** Lee el cuerpo como JSON, con tope de tamaño: nadie debe poder mandar megas. */
+async function leer(req: Request, tope = 300_000): Promise<unknown> {
+  const largo = Number(req.headers.get('Content-Length') ?? 0);
+  if (largo > tope) throw new Demasiado();
+  const texto = await req.text();
+  if (texto.length > tope) throw new Demasiado();
+  try { return JSON.parse(texto); } catch { throw new z.ZodError([]); }
+}
+class Demasiado extends Error {}
 
 /** Cuenta una consulta a Claude. Devuelve false si ya se llegó al límite del día. */
 async function contar(env: Env): Promise<{ ok: boolean; usadas: number; limite: number }> {
@@ -223,7 +299,7 @@ function cliente(env: Env) {
 }
 
 async function editar(req: Request, env: Env) {
-  const pedido = PedidoEditar.parse(await req.json());
+  const pedido = PedidoEditar.parse(await leer(req));
   if (pedido.modo === 'editar' && pedido.instruccion.trim().length < 3) return json({ error: 'datos', mensaje: 'Escribe qué quieres cambiar.' }, 400);
   const uso = await contar(env);
   if (!uso.ok) return json({ error: 'limite', mensaje: `Ya se usaron las ${uso.limite} consultas de hoy. Mañana se reinicia.` }, 429);
@@ -251,7 +327,7 @@ async function editar(req: Request, env: Env) {
 }
 
 async function preguntar(req: Request, env: Env) {
-  const pedido = PedidoPregunta.parse(await req.json());
+  const pedido = PedidoPregunta.parse(await leer(req));
   const uso = await contar(env);
   if (!uso.ok) return json({ error: 'limite', mensaje: `Ya se usaron las ${uso.limite} consultas de hoy. Mañana se reinicia.` }, 429);
   const plan = await planVigente(env, req.headers.get('Origin') ?? '');
@@ -314,7 +390,7 @@ const Auto = z.object({
 });
 const leerAuto = async (env: Env) => JSON.parse((await env.DATOS.get('auto')) ?? 'null') as z.infer<typeof Auto> | null;
 async function guardarAuto(req: Request, env: Env): Promise<Response> {
-  const nuevo = Auto.parse(await req.json());
+  const nuevo = Auto.parse(await leer(req));
   const previo = await leerAuto(env);
   if (previo && previo.mod > nuevo.mod) return json(previo);
   await env.DATOS.put('auto', JSON.stringify(nuevo));
@@ -359,7 +435,7 @@ async function leerGastos(env: Env): Promise<EstadoGastos> {
  * - Antes del primer cambio de cada día se copia todo a `gastos:respaldo:<fecha>`.
  */
 async function guardarGastos(req: Request, env: Env): Promise<Response> {
-  const cambios = CambiosGastos.parse(await req.json());
+  const cambios = CambiosGastos.parse(await leer(req));
   const previo = await env.DATOS.get('gastos');
   const estado: EstadoGastos = previo ? JSON.parse(previo) : { gastos: [], tc: { valor: null, mod: 0 } };
   const respaldo = `gastos:respaldo:${hoy()}`;
@@ -390,11 +466,62 @@ const CambiosHechas = z.object({ cambios: z.record(z.string().min(3).max(160), H
 type Hechas = Record<string, z.infer<typeof Hecha>>;
 const leerHechas = async (env: Env): Promise<Hechas> => JSON.parse((await env.DATOS.get('hechas')) ?? '{}');
 async function guardarHechas(req: Request, env: Env): Promise<Response> {
-  const { cambios } = CambiosHechas.parse(await req.json());
+  const { cambios } = CambiosHechas.parse(await leer(req));
   const estado = await leerHechas(env);
   for (const [clave, v] of Object.entries(cambios)) if (!estado[clave] || v.mod >= estado[clave].mod) estado[clave] = v;
   if (Object.keys(estado).length > 1000) return json({ error: 'lleno', mensaje: 'Demasiadas actividades marcadas.' }, 400);
   await env.DATOS.put('hechas', JSON.stringify(estado));
+  return json(estado);
+}
+
+// ---------- Compras (privado: solo quien tiene el permiso «compras») ----------
+// Presupuestos personales y tickets divididos por persona. Igual que los gastos: aquí nunca se borra nada.
+const Parte = z.object({
+  quien: z.enum(['Isra', 'Carla', 'Diego', 'Regalo']),
+  monto: z.number().positive().max(10_000_000),
+  para: z.string().max(40).optional(), // a quién fue el regalo
+});
+const Ticket = z.object({
+  id: z.string().min(6).max(40),
+  mod: z.number().int().nonnegative(),
+  borrado: z.boolean().optional(),
+  fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  tienda: z.string().min(1).max(80),
+  total: z.number().positive().max(10_000_000),
+  moneda: z.enum(['USD', 'MXN']),
+  forma: z.enum(['efectivo', 'tarjeta']),
+  pago: z.enum(['Isra', 'Carla']).optional(),
+  partes: z.array(Parte).min(1).max(12),
+  nota: z.string().max(300).optional(),
+  mxn: z.number().positive().max(100_000_000).nullable().optional(), // lo que cobró el banco
+  tc: z.number().positive().max(1000).nullable().optional(), // dólar en efectivo
+});
+const Presupuestos = z.object({
+  valores: z.object({ Isra: z.number().min(0).max(100_000_000), Carla: z.number().min(0).max(100_000_000), Diego: z.number().min(0).max(100_000_000) }),
+  mod: z.number().int().nonnegative(),
+});
+const CambiosCompras = z.object({ tickets: z.array(Ticket).max(200).default([]), presupuestos: Presupuestos.optional() });
+type EstadoCompras = { tickets: z.infer<typeof Ticket>[]; presupuestos: z.infer<typeof Presupuestos> | null };
+const COMPRAS_VACIO = (): EstadoCompras => ({ tickets: [], presupuestos: null });
+async function leerCompras(env: Env): Promise<EstadoCompras> {
+  const t = await env.DATOS.get('compras');
+  return t ? JSON.parse(t) : COMPRAS_VACIO();
+}
+async function guardarCompras(req: Request, env: Env, quien: string): Promise<Response> {
+  const cambios = CambiosCompras.parse(await leer(req));
+  const previo = await env.DATOS.get('compras');
+  const estado: EstadoCompras = previo ? JSON.parse(previo) : COMPRAS_VACIO();
+  const respaldo = `compras:respaldo:${hoy()}`;
+  if (previo && !(await env.DATOS.get(respaldo))) await env.DATOS.put(respaldo, previo);
+  await Promise.all(cambios.tickets.map((t) => env.DATOS.put(`compra:${t.id}:${t.mod}`, JSON.stringify({ ...t, anoto: quien }))));
+  if (cambios.presupuestos) await env.DATOS.put(`compra:presupuestos:${cambios.presupuestos.mod}`, JSON.stringify({ ...cambios.presupuestos, anoto: quien }));
+  const porId = new Map(estado.tickets.map((t) => [t.id, t]));
+  for (const t of cambios.tickets) { const antes = porId.get(t.id); if (!antes || t.mod >= antes.mod) porId.set(t.id, t); }
+  if (porId.size < estado.tickets.length) return json({ error: 'interno', mensaje: 'No se guardó: se habrían perdido tickets.' }, 500);
+  if (porId.size > 3000) return json({ error: 'lleno', mensaje: 'Ya hay demasiados tickets anotados.' }, 400);
+  estado.tickets = [...porId.values()];
+  if (cambios.presupuestos && cambios.presupuestos.mod >= (estado.presupuestos?.mod ?? 0)) estado.presupuestos = cambios.presupuestos;
+  await env.DATOS.put('compras', JSON.stringify(estado));
   return json(estado);
 }
 
@@ -405,53 +532,66 @@ export default {
     const { pathname } = new URL(req.url);
     try {
       let r: Response;
-      if (pathname === '/plan' && req.method === 'GET') {
-        const plan = await env.DATOS.get('plan');
-        r = plan ? new Response(plan, { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } }) : json({ error: 'sin-plan' }, 404);
-      } else if (pathname === '/pin' && req.method === 'POST') {
-        r = (await pinCorrecto(req, env)) ? json({ ok: true }) : json({ error: 'pin' }, 401);
-      } else if (pathname === '/plan' && req.method === 'PUT') {
-        if (!(await pinCorrecto(req, env))) r = json({ error: 'pin' }, 401);
-        else {
-          const nuevo = PlanGuardado.parse(await req.json());
-          const anterior = await env.DATOS.get('plan');
-          if (anterior) await env.DATOS.put('plan:anterior', anterior);
-          nuevo.actualizado = new Date().toISOString();
-          await env.DATOS.put('plan', JSON.stringify(nuevo));
-          r = json({ ok: true, actualizado: nuevo.actualizado });
-        }
-      } else if (pathname === '/plan/deshacer' && req.method === 'POST') {
-        if (!(await pinCorrecto(req, env))) r = json({ error: 'pin' }, 401);
-        else {
-          const anterior = await env.DATOS.get('plan:anterior');
-          if (!anterior) r = json({ error: 'sin-anterior' }, 404);
-          else {
-            await env.DATOS.put('plan', anterior);
-            await env.DATOS.delete('plan:anterior');
-            r = json({ ok: true });
-          }
-        }
-      } else if (pathname === '/auto' && (req.method === 'GET' || req.method === 'POST')) {
-        if (!(await accesoCorrecto(req, env))) r = json(SIN_ACCESO, 401);
-        else r = req.method === 'GET' ? json(await leerAuto(env)) : await guardarAuto(req, env);
-      } else if (pathname === '/hechas' && (req.method === 'GET' || req.method === 'POST')) {
-        if (!(await accesoCorrecto(req, env))) r = json(SIN_ACCESO, 401);
-        else r = req.method === 'GET' ? json(await leerHechas(env)) : await guardarHechas(req, env);
-      } else if (pathname === '/gastos' && (req.method === 'GET' || req.method === 'POST')) {
-        if (!(await accesoCorrecto(req, env))) r = json(SIN_ACCESO, 401);
-        else r = req.method === 'GET' ? json(await leerGastos(env)) : await guardarGastos(req, env);
-      } else if ((pathname === '/editar' || pathname === '/pregunta') && req.method === 'POST' && !(await accesoCorrecto(req, env))) {
-        r = json(SIN_ACCESO, 401);
-      } else if (pathname === '/editar' && req.method === 'POST') {
-        r = await editar(req, env);
-      } else if (pathname === '/pregunta' && req.method === 'POST') {
-        r = await preguntar(req, env);
-      } else {
+      const metodo = req.method;
+      if (!['GET', 'POST', 'PUT'].includes(metodo)) {
         r = json({ error: 'no-existe' }, 404);
+      } else if (pathname === '/entrar' && metodo === 'POST') {
+        r = await entrar(req, env);
+      } else {
+        const sesion = await sesionDe(req, env);
+        const puede = (p: Permiso) => Boolean(sesion?.permisos.includes(p));
+        if (!sesion) {
+          r = json(SIN_ACCESO, 401);
+        } else if (pathname === '/sesion' && metodo === 'GET') {
+          r = json({ quien: sesion.nombre, permisos: sesion.permisos });
+        } else if (pathname === '/plan' && metodo === 'GET') {
+          const plan = await env.DATOS.get('plan');
+          r = plan ? new Response(plan, { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...SEGURAS } }) : json({ error: 'sin-plan' }, 404);
+        } else if (pathname === '/plan' && metodo === 'PUT') {
+          if (!puede('plan')) r = json({ error: 'permiso', mensaje: 'Solo Isra puede cambiar el plan.' }, 403);
+          else {
+            const nuevo = PlanGuardado.parse(await leer(req));
+            const anterior = await env.DATOS.get('plan');
+            if (anterior) await env.DATOS.put('plan:anterior', anterior);
+            nuevo.actualizado = new Date().toISOString();
+            await env.DATOS.put('plan', JSON.stringify(nuevo));
+            r = json({ ok: true, actualizado: nuevo.actualizado });
+          }
+        } else if (pathname === '/plan/deshacer' && metodo === 'POST') {
+          if (!puede('plan')) r = json({ error: 'permiso', mensaje: 'Solo Isra puede cambiar el plan.' }, 403);
+          else {
+            const anterior = await env.DATOS.get('plan:anterior');
+            if (!anterior) r = json({ error: 'sin-anterior' }, 404);
+            else {
+              const vigente = await env.DATOS.get('plan');
+              await env.DATOS.put('plan', anterior);
+              // Nada se borra: lo que se deshizo queda como «anterior», así deshacer otra vez lo regresa.
+              if (vigente) await env.DATOS.put('plan:anterior', vigente);
+              r = json({ ok: true });
+            }
+          }
+        } else if (pathname === '/compras' && (metodo === 'GET' || metodo === 'POST')) {
+          // A quien no tiene permiso se le contesta como si la ruta no existiera.
+          if (!puede('compras')) r = json({ error: 'no-existe' }, 404);
+          else r = metodo === 'GET' ? json(await leerCompras(env)) : await guardarCompras(req, env, sesion.nombre);
+        } else if (pathname === '/auto' && (metodo === 'GET' || metodo === 'POST')) {
+          r = metodo === 'GET' ? json(await leerAuto(env)) : await guardarAuto(req, env);
+        } else if (pathname === '/hechas' && (metodo === 'GET' || metodo === 'POST')) {
+          r = metodo === 'GET' ? json(await leerHechas(env)) : await guardarHechas(req, env);
+        } else if (pathname === '/gastos' && (metodo === 'GET' || metodo === 'POST')) {
+          r = metodo === 'GET' ? json(await leerGastos(env)) : await guardarGastos(req, env);
+        } else if (pathname === '/editar' && metodo === 'POST') {
+          r = await editar(req, env);
+        } else if (pathname === '/pregunta' && metodo === 'POST') {
+          r = await preguntar(req, env);
+        } else {
+          r = json({ error: 'no-existe' }, 404);
+        }
       }
       for (const [k, v] of Object.entries(cabeceras)) r.headers.set(k, v);
       return r;
     } catch (e) {
+      if (e instanceof Demasiado) return json({ error: 'datos', mensaje: 'Eso es demasiado grande.' }, 413, cabeceras);
       const esValidacion = e instanceof z.ZodError;
       if (e instanceof Anthropic.RateLimitError) console.error('Claude: límite de la API', e.message);
       else if (e instanceof Anthropic.AuthenticationError) console.error('Claude: llave inválida');

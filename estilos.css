@@ -829,3 +829,53 @@ body:has(#capa-mapa:not([hidden])) .fab-gasto, body:has(#capa-bano:not([hidden])
 body:not(:has(#capa-gastos:not([hidden]))) #boton-gasto-nuevo { display: none; }
 body:has(.pantalla:not([hidden])) .fab-actividad, body:has(#capa-ficha:not([hidden])) .fab-actividad, body:has(#capa-auto:not([hidden])) .fab-actividad,
 body:has(#capa-pin:not([hidden])) .fab-actividad, html:not(.adentro) .fab-actividad { display: none; }
+
+/* ---------- Entrada: ¿quién eres? ---------- */
+.acceso-quien { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 2px 0 4px; }
+.acceso-quien label { position: relative; }
+.acceso-quien input { position: absolute; opacity: 0; inset: 0; margin: 0; }
+.acceso-quien span { display: block; padding: 10px 16px; border-radius: 99px; background: #fff; font-weight: 700; box-shadow: 0 1px 3px rgb(0 0 0 / .08); }
+.acceso-quien input:checked + span { background: var(--sea); color: #fff; }
+.acceso-quien input:focus-visible + span { outline: 3px solid color-mix(in srgb, var(--sea) 40%, transparent); }
+.acceso-caja button[disabled] { opacity: .6; }
+
+/* ---------- Apartado privado (presupuestos y tickets) ---------- */
+.privado-k { display: inline-flex; align-items: center; gap: 6px; margin: -4px 0 14px; padding: 5px 11px; border-radius: 99px; background: rgb(10 106 128 / .1); color: var(--sea); font-size: .8rem; font-weight: 700; }
+.presu { background: #fff; border-radius: 20px; padding: 14px 16px; margin-bottom: 10px; box-shadow: 0 1px 3px rgb(0 0 0 / .06); }
+.presu-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.presu-cab b { font-size: 1.05rem; }
+.presu-cab span { font-size: 1.2rem; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
+.presu-cab span small { font-size: .72rem; font-weight: 600; color: #6b7280; margin-left: 4px; }
+.presu-barra { height: 9px; border-radius: 99px; background: #e9edf1; margin: 10px 0 7px; overflow: hidden; }
+.presu-barra i { display: block; height: 100%; border-radius: 99px; background: var(--sea); }
+.presu-barra i.poco { background: #e0902b; } .presu-barra i.mal { background: #ff3b30; }
+.presu.pasado .presu-cab span { color: #c62b22; }
+.presu-pie { display: flex; justify-content: space-between; font-size: .8rem; color: #6b7280; }
+.presu .sub { margin: 6px 0 0; }
+.presu.regalo { display: flex; justify-content: space-between; align-items: center; }
+.presu.regalo small { display: block; color: #6b7280; font-size: .8rem; font-weight: 400; }
+.presu.regalo > span { font-size: 1.15rem; font-weight: 800; }
+.partes-k { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.partes-k em { font-style: normal; font-size: .74rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: #eef2f5; color: #374151; }
+.partes-k em.r { background: #fdeedd; color: #9a5b12; }
+.filtro-k { display: flex; gap: 7px; margin: 4px 0 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.filtro-k button { border: 0; font: inherit; padding: 8px 14px; border-radius: 99px; background: #fff; font-size: .85rem; font-weight: 700; white-space: nowrap; box-shadow: 0 1px 2px rgb(0 0 0 / .06); color: inherit; min-height: 38px; }
+.filtro-k button.si { background: #111827; color: #fff; }
+.tarjeta-k { background: #fff; border-radius: 20px; padding: 14px 16px; box-shadow: 0 1px 3px rgb(0 0 0 / .06); }
+.tarjeta-k input { border: 0; background: none; font: inherit; width: 100%; padding: 10px 0 2px; font-size: 1.05rem; outline: none; }
+.tarjeta-k .fila-monto { display: flex; align-items: center; gap: 10px; border-bottom: .5px solid #e5e7eb; padding-bottom: 8px; }
+.tarjeta-k input.monto-g { font-size: 2.2rem; font-weight: 800; padding: 0; min-width: 0; flex: 1; }
+.dos-k { display: inline-grid; grid-auto-flow: column; background: #e4e7ec; border-radius: 12px; padding: 3px; justify-self: start; width: max-content; }
+.dos-k button { border: 0; background: none; font: inherit; font-weight: 700; font-size: .9rem; padding: 9px 16px; border-radius: 10px; color: #4b5563; min-height: 40px; }
+.dos-k button[aria-pressed=true] { background: #fff; color: #111827; box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
+.campo-k, .parte-k select, .parte-k input, #form-ticket textarea { width: 100%; box-sizing: border-box; border: 0; background: #fff; border-radius: 14px; padding: 12px 14px; font: inherit; font-size: 1rem; box-shadow: 0 1px 2px rgb(0 0 0 / .06); min-height: 48px; color: inherit; }
+.parte-k { display: grid; grid-template-columns: 1fr 112px 40px; gap: 8px; margin-bottom: 8px; align-items: center; }
+.parte-k input[data-campo=monto] { text-align: right; font-weight: 700; }
+.parte-k .para-k { grid-column: 1 / -1; }
+.quita-k { border: 0; background: #e9edf1; border-radius: 99px; width: 36px; height: 36px; font: inherit; color: #4b5563; }
+.fila-k { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 2px 0 10px; }
+.falta-k { margin: 4px 0 12px; padding: 10px 14px; border-radius: 14px; background: #fff4e5; color: #9a5b12; font-weight: 700; font-size: .9rem; }
+.fab-ticket[hidden] { display: none; }
+body:has(#capa-compras:not([hidden])) #boton-ticket:not([hidden]) { display: inline-flex; }
+
+.fila-k .enlace-g { border: 0; background: none; font: inherit; color: var(--sea); font-weight: 700; padding: 8px 0; min-height: 40px; }

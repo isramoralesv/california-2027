@@ -5,7 +5,11 @@ import { proyectar, aplicar, minutosViaje, metros, minutos, aHHMM } from './moto
 
 import { iniciarHechas, sincronizarHechas, claveHecha, estaHecha, marcarHecha } from './hechas.js';
 import { confirmar } from './confirmar.js';
+import { PERSONAS, sesion, puede, cabeceras, entrar, salir, actualizarPermisos } from './sesion.js';
 import { iniciarGastos, gastosAbierto, cerrarGastos, respaldar } from './gastos.js';
+
+// Esta página no debe abrirse dentro de otra (evita que la disfracen para robar toques).
+if (window.top !== window.self) { document.documentElement.hidden = true; throw new Error('incrustada'); }
 
 const WORKER_PROD = 'https://california-2027.nido-fiel-server.workers.dev'; // Worker california-2027 (Cloudflare)
 const LOCAL = ['127.0.0.1', 'localhost'].includes(location.hostname);
@@ -57,6 +61,7 @@ const diaCorto = (iso) => fmt(iso, { weekday: 'short' }).replace('.', '');
 const diaLargo = (iso) => fmt(iso, { weekday: 'long', day: 'numeric', month: 'long' });
 // Texto de Claude: se escapa primero y solo se permiten **negritas** y saltos de línea.
 // Respuestas de Claude: negritas, saltos de línea y enlaces ([texto](url) o la URL suelta) que abren en otra pestaña.
+const urlSegura = (u) => (/^https?:\/\//i.test(String(u ?? '')) ? esc(u) : '#');
 const esRuta = (url) => /google\.[a-z.]+\/maps\/dir\//.test(url);
 const iconoEnlace = (url) => (esRuta(url) ? '🚗' : /tiktok\.com/.test(url) ? '🎵' : /google\.[a-z.]+\/maps|maps\.apple|goo\.gl\/maps/.test(url) ? '📍' : /youtu\.?be/.test(url) ? '▶️' : '🔗');
 const enlaceHTML = (url, texto) => `<a class="enlace-c${esRuta(url) ? ' ruta' : ''}" href="${url}" target="_blank" rel="noopener noreferrer">${iconoEnlace(url)} ${texto}</a>`;
@@ -95,11 +100,13 @@ function textoDistancia(desde, l) {
 }
 
 // ---------- Datos ----------
-const conAcceso = () => ({ 'Content-Type': 'application/json', 'X-ACCESO': localStorage.getItem('acceso-worker') ?? '' });
+const conAcceso = cabeceras;
+/** La sesión venció o se cerró desde el servidor: se vuelve a pedir la contraseña. Lo anotado sin subir se queda en el celular. */
+function sesionCaida() { salir(); location.reload(); }
 
 async function json(url, op) {
   const r = await fetch(url, { cache: 'no-cache', ...op });
-  if (r.status === 401 && op?.headers?.['X-ACCESO'] !== undefined) localStorage.removeItem('acceso-worker'); // pedirá la contraseña otra vez
+  if (r.status === 401 && CONFIG.worker && String(url).startsWith(CONFIG.worker)) sesionCaida();
   if (!r.ok) {
     const e = new Error(`${url}: ${r.status}`);
     e.status = r.status;
@@ -119,7 +126,7 @@ function copiaDelPlan() {
 async function planDelWorker() {
   if (!CONFIG.worker) throw new Error('sin worker');
   // Con señal débil no esperamos más de 6 s
-  const p = await json(`${CONFIG.worker}/plan`, { signal: AbortSignal.timeout?.(6000) });
+  const p = await json(`${CONFIG.worker}/plan`, { headers: conAcceso(), signal: AbortSignal.timeout?.(6000) });
   guardarCopia(p);
   return p;
 }
@@ -202,14 +209,16 @@ const refrescar = () => ir(actual, { empuja: false, arriba: false });
 const vistaDeHoy = () => inicial();
 function pintarPasos() {
   const abierta = (id) => !$(id).hidden;
-  const donde = abierta('#capa-gastos') ? 'boton-gastos' : abierta('#capa-bano') ? 'boton-bano' : abierta('#capa-mapa') ? 'boton-mapa'
+  const donde = $('#capa-compras') && abierta('#capa-compras') ? 'boton-compras' : abierta('#capa-gastos') ? 'boton-gastos' : abierta('#capa-bano') ? 'boton-bano' : abierta('#capa-mapa') ? 'boton-mapa'
     : !abierta('#capa-ficha') && !abierta('#capa-auto') && actual === vistaDeHoy() ? 'ir-hoy' : '';
   document.querySelectorAll('.barra-it').forEach((b) => b.classList.toggle('activo', b.id === donde));
 }
 /** Al tocar la barra se cierra lo que esté abierto (mapa, hojas) antes de abrir lo que se pidió. */
+let privado = null; // módulo del apartado privado; solo se carga si la sesión tiene ese permiso
 function cerrarTodo() {
   if (hoja) cerrarHoja();
   if (gastosAbierto()) cerrarGastos();
+  privado?.cerrar();
   if (!$('#capa-bano').hidden) $('#capa-bano').hidden = true;
   if (!$('#capa-auto').hidden) cerrarAuto();
   if (!$('#capa-mapa').hidden) { $('#capa-mapa').hidden = true; }
@@ -225,7 +234,7 @@ const ETQ = {
   sugerencia: ['sug', 'Sugerencia'], opcional: ['sug', 'Opcional'], 'por-confirmar': ['sug', 'Por confirmar'],
 };
 const etiquetaDe = (b) => (b.fijo ? ETQ.fijo : ETQ[b.estado] ?? ETQ.sugerencia);
-const tienePin = () => Boolean(CONFIG.worker && localStorage.getItem('pin'));
+const tienePin = () => Boolean(CONFIG.worker && puede('plan')); // quien puede cambiar el plan (Isra)
 const duracionTexto = (m) => (!m ? '' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`);
 const sinPrefijo = (t) => t.replace(/^(o bien|alternativa|opcional)\s*:\s*/i, '');
 const diaNumero = (iso) => aFecha(iso).getUTCDate();
@@ -289,7 +298,7 @@ function bloqueHTML(d, i, pr, alts = [], esSiguiente = false) {
   return `
     <li class="act ${cls}${esAhora ? ' ahora' : ''}${f?.noAlcanza ? ' no-alcanza' : ''}${hecha ? ' hecha' : ''}">
       <button class="nodo" type="button" data-hecha="${i}" aria-pressed="${hecha}" aria-label="${hecha ? 'Hecho' : 'Marcar como hecho'}: ${esc(b.titulo)}">${nodo}</button>
-      ${b.fijo || !CONFIG.worker ? '' : `<button class="quitar-act" type="button" data-quitar="${i}" tabindex="-1" aria-label="Quitar ${esc(b.titulo)} del día">Quitar</button>`}
+      ${b.fijo || !tienePin() ? '' : `<button class="quitar-act" type="button" data-quitar="${i}" tabindex="-1" aria-label="Quitar ${esc(b.titulo)} del día">Quitar</button>`}
       <button class="tarjeta" type="button" data-ficha="${i}">
         <span class="t-hora">${hora ? horaHTML(hora) : '<small>sin hora</small>'}${movido ? `<small class="antes">antes ${hora12(b.hora)}</small>` : ''}${b.zona_hora ? `<small class="antes">${esc(b.zona_hora)}</small>` : ''}</span>
         <span class="t-cuerpo">
@@ -507,12 +516,11 @@ function diasConPropuesta(p) {
 }
 
 async function guardar(dias, mensaje = 'Listo: el plan nuevo ya lo ve toda la familia.') {
-  const pin = localStorage.getItem('pin');
-  if (!pin) return pedirPin(() => guardar(dias, mensaje));
+  if (!tienePin()) return avisar('Solo Isra puede cambiar el plan.');
   try {
     await json(`${CONFIG.worker}/plan`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json', 'X-PIN': pin },
+      headers: conAcceso(),
       body: JSON.stringify({ ...plan, dias }),
     });
     plan = await planDelWorker();
@@ -522,7 +530,8 @@ async function guardar(dias, mensaje = 'Listo: el plan nuevo ya lo ve toda la fa
     avisar(mensaje, { deshacer: true });
     return true;
   } catch (e) {
-    if (e.status === 401) { localStorage.removeItem('pin'); return pedirPin(() => guardar(dias, mensaje), 'Ese PIN no es. Intenta otra vez.'); }
+    if (e.status === 401) return;
+    if (e.status === 403) return avisar('Solo Isra puede cambiar el plan.');
     avisar('No se pudo guardar. Revisa la señal e intenta de nuevo.');
   }
 }
@@ -560,17 +569,17 @@ function agregarLugar(l, fecha, hora) {
 
 // Regresa el plan a como estaba antes del último cambio aceptado (solo en el celular que ya tiene el PIN).
 async function deshacer() {
-  const pin = localStorage.getItem('pin');
-  if (!pin) return pedirPin(deshacer);
+  if (!tienePin()) return avisar('Solo Isra puede cambiar el plan.');
   try {
-    await json(`${CONFIG.worker}/plan/deshacer`, { method: 'POST', headers: { 'X-PIN': pin } });
+    await json(`${CONFIG.worker}/plan/deshacer`, { method: 'POST', headers: conAcceso() });
     plan = await planDelWorker();
     propuesta = null;
     cerrarHoja();
     refrescar();
     avisar('Listo: el plan regresó a como estaba antes del último cambio.');
   } catch (e) {
-    if (e.status === 401) { localStorage.removeItem('pin'); return pedirPin(deshacer, 'Ese PIN no es. Intenta otra vez.'); }
+    if (e.status === 401) return;
+    if (e.status === 403) return avisar('Solo Isra puede cambiar el plan.');
     avisar(e.datos?.error === 'sin-anterior' ? 'No hay un cambio anterior que deshacer.' : 'No se pudo deshacer. Revisa la señal.');
   }
 }
@@ -654,7 +663,7 @@ function videosHTML(F) {
       <h3>🎬 Videos</h3>
       ${lista.length ? `<div class="videos">${lista.map((v) => {
         const id = idYoutube(v.url);
-        return `<a class="video" href="${esc(v.url)}" target="_blank" rel="noopener">
+        return `<a class="video" href="${urlSegura(v.url)}" target="_blank" rel="noopener">
           ${id ? `<img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" loading="lazy">` : '<span class="v-sin" aria-hidden="true">▶</span>'}
           <span>${esc(v.titulo)}<small>${v.fuente === 'tiktok' || /tiktok/.test(v.url) ? 'TikTok' : 'YouTube'}</small></span></a>`;
       }).join('')}</div>` : ''}
@@ -766,7 +775,7 @@ function hojaLugar() {
     ${info.direccion || info.horario || info.nota ? `<details class="f-mas"><summary>Dirección y horario completo</summary>
       ${info.direccion ? `<p>${esc(info.direccion)}</p>` : ''}${info.horario ? `<p>🕒 ${esc(info.horario)}</p>` : ''}${info.nota && !l ? `<p>${esc(info.nota)}</p>` : ''}</details>` : ''}
     ${fuentes.length || info.verificado != null ? `<details class="f-mas"><summary>De dónde sale esta info</summary>
-      ${fuentes.map((u) => `<p><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\/(www\.)?/, '').slice(0, 60))}</a></p>`).join('')}
+      ${fuentes.map((u) => `<p><a href="${urlSegura(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\/(www\.)?/, '').slice(0, 60))}</a></p>`).join('')}
       <p class="sub">${info.verificado ? `Revisado: ${esc(String(info.verificado))}` : 'Sin confirmar en fuente oficial.'}</p></details>` : ''}`;
   return { cuerpo, acciones: accionesFicha(F) };
 }
@@ -927,18 +936,7 @@ function accionHoja(a) {
   }
 }
 
-// ---------- PIN (solo Isra) y avisos ----------
-let trasPin = null;
-function pedirPin(despues, error = '') {
-  trasPin = despues;
-  $('#pin').value = '';
-  $('#pin-error').textContent = error;
-  $('#pin-error').hidden = !error;
-  $('#capa-pin').hidden = false;
-  $('#pin').focus();
-}
-const cerrarPin = () => { $('#capa-pin').hidden = true; trasPin = null; };
-
+// ---------- Avisos ----------
 function avisar(texto, { deshacer: conDeshacer = false } = {}) {
   let t = $('#toast');
   if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); document.body.append(t); }
@@ -1066,6 +1064,7 @@ async function sincronizarAuto() {
     const r = await fetch(`${CONFIG.worker}/auto`, subir
       ? { method: 'POST', headers: conAcceso(), body: JSON.stringify(auto) }
       : { headers: conAcceso(), cache: 'no-store' });
+    if (r.status === 401) return sesionCaida();
     if (!r.ok) return;
     const remoto = await r.json();
     if (subir) localStorage.removeItem('auto-cola');
@@ -1202,7 +1201,7 @@ function abrirBanos() {
 }
 function cerrarBanos() {
   $('#capa-bano').hidden = true;
-  $('#boton-bano').focus();
+  if (!$('#boton-bano').hidden) $('#boton-bano').focus();
 }
 
 // ---------- Cerca de ti ----------
@@ -1308,7 +1307,7 @@ function vistaAntes() {
         <li class="tarea${hecha ? ' hecha' : ''}">
           <input type="checkbox" id="t-${t.id}" data-id="${t.id}" ${hecha ? 'checked' : ''} ${t.listo ? 'disabled' : ''}>
           <label for="t-${t.id}"><h3>${esc(t.titulo)}${t.listo ? ' <span class="estado confirmado">Listo</span>' : ''}</h3><p>${esc(t.detalle)}</p>
-          ${t.enlace ? `<p><a href="${esc(t.enlace)}" target="_blank" rel="noopener">${esc(t.enlace.replace('https://', ''))}</a></p>` : ''}</label>
+          ${t.enlace ? `<p><a href="${urlSegura(t.enlace)}" target="_blank" rel="noopener">${esc(t.enlace.replace('https://', ''))}</a></p>` : ''}</label>
         </li>`;
       }).join('')}</ul>
     </section>`;
@@ -1352,6 +1351,8 @@ function vistaInfo() {
 // ---------- Arranque ----------
 function eventos() {
   document.querySelectorAll('.solo-con-claude').forEach((el) => { el.hidden = !CONFIG.worker; });
+  document.querySelectorAll('.solo-plan').forEach((el) => { el.hidden = !tienePin(); });
+  $('#menu-quien').textContent = `Entraste como ${sesion()?.quien ?? ''}`;
   $('#dias').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) ir(b.dataset.v); });
   $('#menu-boton').addEventListener('click', () => menu($('#menu').hidden));
   $('#menu-fondo').addEventListener('click', () => menu(false));
@@ -1364,6 +1365,8 @@ function eventos() {
     else if (a === 'actualizar') { avisar('Actualizando…'); (navigator.serviceWorker?.getRegistration() ?? Promise.resolve()).then((r) => r?.update()).catch(() => {}).finally(() => setTimeout(() => location.reload(), 800)); }
     else if (a === 'pedir-cambio') irACambio('');
     else if (a === 'deshacer') deshacer();
+    else if (a === 'banos') abrirBanos();
+    else if (a === 'salir') confirmar({ titulo: '¿Cerrar sesión?', texto: 'Para volver a entrar necesitas tu contraseña. Lo que anotaste se queda guardado.', boton: 'Cerrar sesión' }).then((si) => { if (si) sesionCaida(); });
     else ir(a);
   });
   $('#cerrar-mapa').addEventListener('click', cerrarMapa);
@@ -1386,30 +1389,15 @@ function eventos() {
   $('#solo-banos').addEventListener('click', () => { soloBanos(!mapa.soloBanos); mapa.enfocar = mapa.soloBanos; pintarMapa(diaDelMapa()); });
   $('#boton-bano').addEventListener('click', abrirBanos);
   $('#boton-claude').addEventListener('click', () => abrirHoja({ tipo: 'claude' }));
-  iniciarHechas({ worker: CONFIG.worker, cabeceras: conAcceso, alCambiar: () => { if (!hoja && !gastosAbierto()) refrescar(); } });
-  iniciarGastos({ worker: CONFIG.worker, cabeceras: conAcceso, hoy: hoyISO, avisar });
+  iniciarHechas({ worker: CONFIG.worker, cabeceras: conAcceso, sinSesion: sesionCaida, alCambiar: () => { if (!hoja && !gastosAbierto()) refrescar(); } });
+  iniciarGastos({ worker: CONFIG.worker, cabeceras: conAcceso, sinSesion: sesionCaida, hoy: hoyISO, avisar });
   $('#cerrar-bano').addEventListener('click', cerrarBanos);
   $('#capa-bano').addEventListener('click', (e) => { if (e.target.id === 'capa-bano') cerrarBanos(); });
   $('#banos-mapa').addEventListener('click', () => { cerrarBanos(); soloBanos(true); mapa.enfocar = true; abrirMapa(); });
   $('#cerrar-ficha').addEventListener('click', cerrarHoja);
   $('#capa-ficha').addEventListener('click', (e) => { if (e.target.id === 'capa-ficha') cerrarHoja(); });
-  $('#pin-cancelar').addEventListener('click', cerrarPin);
-  $('#form-pin').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const pin = $('#pin').value.trim();
-    try {
-      await json(`${CONFIG.worker}/pin`, { method: 'POST', headers: { 'X-PIN': pin } });
-      localStorage.setItem('pin', pin);
-      const despues = trasPin;
-      cerrarPin();
-      despues?.();
-    } catch {
-      pedirPin(trasPin, 'Ese PIN no es. Intenta otra vez.');
-    }
-  });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    if (!$('#capa-pin').hidden) cerrarPin();
     else if (gastosAbierto()) cerrarGastos();
     else if (hoja) cerrarHoja();
     else if (!$('#capa-auto').hidden) cerrarAuto();
@@ -1558,34 +1546,44 @@ function enVivo() {
   }, 60000);
 }
 
-// ---------- Contraseña de entrada ----------
-// Solo una barrera para que no entre cualquiera: el repo es público, así que aquí va la huella (SHA-256), nunca la contraseña.
-const HUELLA_ACCESO = 'a2e393265d9223f886dc6f3f1c32eb335ff166f39c0da0dc2a04c99a16b40d54';
-async function huella(texto, sal = 'california-2027') {
-  const datos = new TextEncoder().encode(`${sal}:${texto.trim().toLowerCase()}`);
-  const h = await crypto.subtle.digest('SHA-256', datos);
-  return [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, '0')).join('');
-}
+// ---------- Entrada: ¿quién eres? + tu contraseña (la revisa el Worker) ----------
 function pedirAcceso() {
   return new Promise((listo) => {
-    if (localStorage.getItem('acceso') === HUELLA_ACCESO && localStorage.getItem('acceso-worker')) return listo();
+    if (sesion()) return listo();
     const capa = $('#capa-acceso');
+    $('#acceso-quien').innerHTML = PERSONAS.map(([id, nombre]) => `<label><input type="radio" name="quien" value="${id}" required><span>${esc(nombre)}</span></label>`).join('');
     capa.hidden = false;
-    $('#acceso').focus();
+    const error = (t) => { $('#acceso-error').textContent = t; $('#acceso-error').hidden = !t; };
+    $('#acceso-quien').addEventListener('change', () => { error(''); $('#acceso').focus(); });
     $('#form-acceso').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (await huella($('#acceso').value) === HUELLA_ACCESO) {
-        localStorage.setItem('acceso', HUELLA_ACCESO);
-        // Otra huella (no está en el código) para que el Worker sepa que es la familia
-        localStorage.setItem('acceso-worker', await huella($('#acceso').value, 'california-2027-worker'));
+      const quien = new FormData(e.target).get('quien');
+      const boton = $('#form-acceso button[type=submit]');
+      if (!quien) return error('Elige quién eres.');
+      boton.disabled = true; error('');
+      try {
+        await entrar(CONFIG.worker, quien, $('#acceso').value);
+        $('#acceso').value = '';
         capa.hidden = true;
         listo();
-      } else {
-        $('#acceso-error').hidden = false;
+      } catch (x) {
+        error(x.mensaje ?? 'No se pudo entrar.');
         $('#acceso').select();
-      }
+      } finally { boton.disabled = false; }
     });
   });
+}
+/** Al abrir: confirma con el servidor que la sesión sigue viva y qué puede hacer; después carga lo privado si toca. */
+async function revisarSesion() {
+  try {
+    const d = await json(`${CONFIG.worker}/sesion`, { headers: conAcceso(), signal: AbortSignal.timeout?.(6000) });
+    actualizarPermisos(d.permisos ?? []);
+  } catch { /* sin señal: se sigue con lo que ya se sabía */ }
+  document.querySelectorAll('.solo-plan').forEach((el) => { el.hidden = !tienePin(); });
+  if (puede('compras') && !privado) {
+    privado = await import('./compras.js').catch(() => null);
+    privado?.iniciar({ quien: sesion()?.quien, worker: CONFIG.worker, cabeceras: conAcceso, hoy: hoyISO, avisar, alCambiar: pintarPasos, sinSesion: sesionCaida });
+  }
 }
 
 async function arrancar() {
@@ -1600,6 +1598,7 @@ async function arrancar() {
     return;
   }
   ir(location.hash.slice(1) || inicial());
+  revisarSesion();
   estadoRed();
   enVivo();
   // Cada vez que se abre (o se vuelve a la app) se toma la ubicación de ese momento.
