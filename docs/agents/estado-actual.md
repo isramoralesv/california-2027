@@ -2,7 +2,7 @@
 
 # Dónde quedamos
 
-**Hoy:** 2026-12-28 · **Día 1 del viaje.** **Publicado: 0.14.1** (Gastos y palomita de hecho). **Worker desplegado el 28 dic** desde la sesión de Claude con un token que Isra pegó en el chat (pendiente: que lo borre al terminar el viaje). **Publicado: 0.5.2** (app instalable y sin internet, 🏠 en el mapa, Claude en el menú; antes: rediseño, contraseña, costos).
+**Hoy:** 2026-12-28 · **Día 1 del viaje.** **Publicado: 0.14.2** (Gastos y palomita de hecho). **Worker desplegado el 28 dic** desde la sesión de Claude con un token que Isra pegó en el chat (pendiente: que lo borre al terminar el viaje). **Publicado: 0.5.2** (app instalable y sin internet, 🏠 en el mapa, Claude en el menú; antes: rediseño, contraseña, costos).
 
 ## Qué hay en vivo
 - **Página:** https://isramoralesv.github.io/california-2027/ (repo público `isramoralesv/california-2027`, Pages desde `main`).
@@ -55,6 +55,7 @@
 - **«＋ Gasto» flota solo en Inicio y en Gastos** (Isra lo pidió así el 29 dic, tras probarlo en todas); no sale en mapa, baños, formulario «Anotar», fichas, auto ni PIN.
 - **Diseño:** tarjetas blancas sin borde punteado, listas agrupadas (lugares, baños, gastos), portada y aviso más limpios,
   leyenda del mapa plegable, baños muestra 12. Todo en bloques al final de `estilos.css`. Solo página: el Worker no cambió.
+- **En el mapa el botón flotante es «🚗 Auto»** (abajo a la derecha); «Dónde estoy» arriba a la derecha, «Ir a casa» abajo a la izquierda.
 
 ## Rutas con paradas en Claude (29 dic, publicado en 0.13.0)
 - «Llévame a casa pasando por un Walmart y un KFC»: Claude busca sucursales de camino y termina con

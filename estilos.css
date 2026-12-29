@@ -671,3 +671,11 @@ body:has(#capa-gastos:not([hidden]) #form-gasto) .fab-gasto, html:not(.adentro) 
 /* El botón de gasto solo flota en Inicio y en Gastos (no en el mapa ni en baños) */
 body:has(#capa-mapa:not([hidden])) .fab-gasto, body:has(#capa-bano:not([hidden])) .fab-gasto { display: none; }
 .pantalla#capa-bano > .hoja { padding-bottom: calc(var(--alto-barra) + 16px); }
+
+/* En el mapa, el botón flotante es el del auto (abajo a la derecha, como «＋ Gasto» en Inicio) */
+.boton.boton-auto { top: auto; right: 12px; bottom: 16px; height: 50px; min-height: 50px; padding: 0 18px; font-size: 1rem; font-weight: 700;
+  background: var(--sea); color: #fff; border: .5px solid rgb(255 255 255 / .5); box-shadow: 0 8px 22px rgb(10 106 128 / .42), inset 0 1px 0 rgb(255 255 255 / .35); }
+.boton.boton-auto:active { transform: scale(.96); }
+.boton.ir-yo { top: 12px; }
+.ir-casa { background: #fff; color: var(--sea); box-shadow: 0 2px 10px rgb(0 0 0 / .18); }
+#capa-mapa .leaflet-bottom.leaflet-right { right: auto; left: 0; bottom: 70px; }

@@ -2,6 +2,9 @@
 
 Versión MAYOR.MEDIO.BAJO: mayor = cambio grande · medio = función nueva · bajo = arreglo o ajuste.
 
+## 0.14.2 · 2026-12-28
+- Arreglo: En el mapa, el botón flotante es el del auto
+
 ## 0.14.1 · 2026-12-28
 - Arreglo: El botón de gasto solo flota en Inicio y en Gastos
 
