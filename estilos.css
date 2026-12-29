@@ -708,3 +708,11 @@ body:has(#capa-mapa:not([hidden])) .fab-gasto, body:has(#capa-bano:not([hidden])
 .chips.fila .chip { flex: none; border: 0; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .08); color: var(--ink); font-weight: 600; white-space: nowrap; }
 .chat:has(.capaces) { display: flex; flex-direction: column; }
 .chat:has(.capaces) .chat-form { order: -1; margin-top: 6px; }
+
+/* ---------- Gastos: cambios de efectivo por fecha ---------- */
+.cambios-g button { display: flex; justify-content: space-between; gap: 10px; width: 100%; border: 0; background: none; font: inherit; color: inherit; text-align: left; padding: 0; cursor: pointer; }
+.cambios-g small { display: block; color: var(--mute); font-size: .78rem; }
+.tc-g.cambio-form { display: grid; grid-template-columns: 1fr 96px auto; gap: 8px; align-items: center; margin-top: 10px; padding: 12px; border-radius: 20px; }
+.tc-g.cambio-form label { grid-column: 1 / -1; font-weight: 600; font-size: .9rem; }
+.tc-g.cambio-form input { min-height: 44px; min-width: 0; width: 100%; background: var(--bg); border: 0; border-radius: 12px; padding: 0 10px; font: inherit; }
+.tc-g.cambio-form .borrar-g, .tc-g.cambio-form [data-g="cancelar-cambio"] { grid-column: span 1; }

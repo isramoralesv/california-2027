@@ -2,6 +2,9 @@
 
 Versión MAYOR.MEDIO.BAJO: mayor = cambio grande · medio = función nueva · bajo = arreglo o ajuste.
 
+## 0.16.0 · 2026-12-28
+- Nuevo: Cambios de efectivo por fecha y doble confirmación al borrar un gasto
+
 ## 0.15.0 · 2026-12-28
 - Nuevo: Menú por grupos y, en el chat de Claude, menú de lo que puede hacer
 

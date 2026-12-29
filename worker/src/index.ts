@@ -337,12 +337,19 @@ const Gasto = z.object({
   mxn: z.number().positive().max(100_000_000).nullable().optional(), // lo que cobró el banco (tarjeta en dólares)
 });
 const TipoCambio = z.object({ valor: z.number().positive().max(1000).nullable(), mod: z.number().int().nonnegative() });
-const CambiosGastos = z.object({ gastos: z.array(Gasto).max(200).default([]), tc: TipoCambio.optional() });
-type EstadoGastos = { gastos: z.infer<typeof Gasto>[]; tc: z.infer<typeof TipoCambio> };
+/** Cada vez que cambian pesos por dólares en efectivo: vale desde su fecha hasta el siguiente cambio. */
+const Cambio = z.object({
+  id: z.string().min(4).max(40), fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), valor: z.number().positive().max(1000),
+  mod: z.number().int().nonnegative(), borrado: z.boolean().optional(),
+});
+const CambiosGastos = z.object({ gastos: z.array(Gasto).max(200).default([]), cambios: z.array(Cambio).max(100).default([]), tc: TipoCambio.optional() });
+type EstadoGastos = { gastos: z.infer<typeof Gasto>[]; cambios?: z.infer<typeof Cambio>[]; tc: z.infer<typeof TipoCambio> };
 
 async function leerGastos(env: Env): Promise<EstadoGastos> {
   const t = await env.DATOS.get('gastos');
-  return t ? (JSON.parse(t) as EstadoGastos) : { gastos: [], tc: { valor: null, mod: 0 } };
+  const e: EstadoGastos = t ? JSON.parse(t) : { gastos: [], tc: { valor: null, mod: 0 } };
+  e.cambios ??= [];
+  return e;
 }
 /**
  * Los gastos son el único respaldo de la familia: aquí NUNCA se borra nada.
@@ -358,6 +365,11 @@ async function guardarGastos(req: Request, env: Env): Promise<Response> {
   if (previo && !(await env.DATOS.get(respaldo))) await env.DATOS.put(respaldo, previo);
   await Promise.all(cambios.gastos.map((g) => env.DATOS.put(`gasto:${g.id}:${g.mod}`, JSON.stringify(g))));
   if (cambios.tc) await env.DATOS.put(`gasto:tc:${cambios.tc.mod}`, JSON.stringify(cambios.tc));
+  await Promise.all(cambios.cambios.map((c) => env.DATOS.put(`gasto:cambio:${c.id}:${c.mod}`, JSON.stringify(c))));
+  const cPorId = new Map((estado.cambios ?? []).map((c) => [c.id, c]));
+  for (const c of cambios.cambios) { const antes = cPorId.get(c.id); if (!antes || c.mod >= antes.mod) cPorId.set(c.id, c); }
+  if (cPorId.size < (estado.cambios ?? []).length) return json({ error: 'interno', mensaje: 'No se guardó: se habrían perdido cambios.' }, 500);
+  estado.cambios = [...cPorId.values()];
   const porId = new Map(estado.gastos.map((g) => [g.id, g]));
   for (const g of cambios.gastos) {
     const antes = porId.get(g.id);

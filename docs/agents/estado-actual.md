@@ -2,7 +2,7 @@
 
 # Dónde quedamos
 
-**Hoy:** 2026-12-28 · **Día 1 del viaje.** **Publicado: 0.15.0** (Gastos y palomita de hecho). **Worker desplegado el 28 dic** desde la sesión de Claude con un token que Isra pegó en el chat (pendiente: que lo borre al terminar el viaje). **Publicado: 0.5.2** (app instalable y sin internet, 🏠 en el mapa, Claude en el menú; antes: rediseño, contraseña, costos).
+**Hoy:** 2026-12-28 · **Día 1 del viaje.** **Publicado: 0.16.0** (Gastos y palomita de hecho). **Worker desplegado el 28 dic** desde la sesión de Claude con un token que Isra pegó en el chat (pendiente: que lo borre al terminar el viaje). **Publicado: 0.5.2** (app instalable y sin internet, 🏠 en el mapa, Claude en el menú; antes: rediseño, contraseña, costos).
 
 ## Qué hay en vivo
 - **Página:** https://isramoralesv.github.io/california-2027/ (repo público `isramoralesv/california-2027`, Pages desde `main`).
@@ -67,7 +67,13 @@
   del celular y `waypoints`; la página lo pinta como botón «🚗 Abrir la ruta en Maps (N paradas)».
 - Probado solo con respuesta simulada; falta probar con Claude real y en el iPhone.
 
-## Barra nueva y look iOS (28 dic, publicado en 0.11.0)
+## Cambios de efectivo por fecha y doble confirmación (29 dic, publicado en 0.16.0, Worker desplegado)
+- Isra decidió **por fecha**: lista `cambios` ({id, fecha, valor, mod, borrado}) en la KV `gastos`; cada gasto USD en
+  efectivo usa el cambio más reciente a su fecha (`tcDe`); antes del primero, el primero. El `tc` único de antes solo
+  sirve mientras no haya cambios. Historial en `gasto:cambio:<id>:<mod>`. Los cambios se corrigen o se «quitan» (marca).
+- **Ticket del lunes 28: $19.70 por dólar.** Ya está en el servidor como dato único (19.7); en la app sale como «Todo el viaje» y se le pone fecha tocándolo.
+- Borrar un gasto pide **dos confirmaciones** seguidas.
+ (28 dic, publicado en 0.11.0)
 - **Barra de abajo flotante de vidrio:** Hoy · Mapa · Claude (centro) · Baños · Gastos, con iconos de línea (SVG). Se quitaron
   las flechas de día (quedan los días de arriba y deslizar) y los botones flotantes viejos.
 - **Botón flotante «＋ Gasto»** en todas las pantallas → abre «Anotar». **«Gastos» de la barra → «Cómo vamos».**
