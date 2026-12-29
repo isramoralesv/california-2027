@@ -667,3 +667,7 @@ body:has(#capa-gastos:not([hidden]) #form-gasto) .fab-gasto, html:not(.adentro) 
 .boton.ancho { border-radius: 16px; min-height: 50px; }
 .pie { margin-top: 22px; }
 .sin-red { max-width: 46vw; }
+
+/* El botón de gasto solo flota en Inicio y en Gastos (no en el mapa ni en baños) */
+body:has(#capa-mapa:not([hidden])) .fab-gasto, body:has(#capa-bano:not([hidden])) .fab-gasto { display: none; }
+.pantalla#capa-bano > .hoja { padding-bottom: calc(var(--alto-barra) + 16px); }

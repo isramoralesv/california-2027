@@ -2,7 +2,7 @@
 
 # Dónde quedamos
 
-**Hoy:** 2026-12-28 · **Día 1 del viaje.** **Publicado: 0.14.0** (Gastos y palomita de hecho). **Worker desplegado el 28 dic** desde la sesión de Claude con un token que Isra pegó en el chat (pendiente: que lo borre al terminar el viaje). **Publicado: 0.5.2** (app instalable y sin internet, 🏠 en el mapa, Claude en el menú; antes: rediseño, contraseña, costos).
+**Hoy:** 2026-12-28 · **Día 1 del viaje.** **Publicado: 0.14.1** (Gastos y palomita de hecho). **Worker desplegado el 28 dic** desde la sesión de Claude con un token que Isra pegó en el chat (pendiente: que lo borre al terminar el viaje). **Publicado: 0.5.2** (app instalable y sin internet, 🏠 en el mapa, Claude en el menú; antes: rediseño, contraseña, costos).
 
 ## Qué hay en vivo
 - **Página:** https://isramoralesv.github.io/california-2027/ (repo público `isramoralesv/california-2027`, Pages desde `main`).
@@ -52,7 +52,7 @@
 ## Pantallas y pasada de diseño (29 dic, publicado en 0.14.0)
 - **Mapa, Baños y Gastos son pantallas completas** (clase `.pantalla`), no hojas: título grande, sin botón de cerrar; se
   cambia con la barra y «Hoy» regresa al día. Claude, la ficha de un lugar y el auto siguen siendo hojas.
-- **«＋ Gasto» flota en todas** (inicio, mapa, baños, gastos); se quita solo sobre el formulario «Anotar», fichas, auto y PIN.
+- **«＋ Gasto» flota solo en Inicio y en Gastos** (Isra lo pidió así el 29 dic, tras probarlo en todas); no sale en mapa, baños, formulario «Anotar», fichas, auto ni PIN.
 - **Diseño:** tarjetas blancas sin borde punteado, listas agrupadas (lugares, baños, gastos), portada y aviso más limpios,
   leyenda del mapa plegable, baños muestra 12. Todo en bloques al final de `estilos.css`. Solo página: el Worker no cambió.
 
