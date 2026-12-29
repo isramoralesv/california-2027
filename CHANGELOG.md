@@ -2,6 +2,9 @@
 
 Versión MAYOR.MEDIO.BAJO: mayor = cambio grande · medio = función nueva · bajo = arreglo o ajuste.
 
+## 0.18.2 · 2026-12-29
+- Arreglo: En Inicio, botón flotante para agregar una actividad con Claude
+
 ## 0.18.1 · 2026-12-29
 - Arreglo: El plan inteligente ignora lo ya hecho y las confirmaciones usan un diálogo de la app
 

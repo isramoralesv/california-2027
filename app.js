@@ -1418,6 +1418,7 @@ function eventos() {
   });
   $('.barra').addEventListener('click', (e) => { if (e.target.closest('button')) cerrarTodo(); }, true); // antes que el botón
   ['#capa-mapa', '#capa-bano', '#capa-auto', '#capa-ficha', '#capa-gastos'].forEach((id) => new MutationObserver(pintarPasos).observe($(id), { attributes: true, attributeFilter: ['hidden'] }));
+  $('#boton-actividad').addEventListener('click', () => irACambio(plan.dias.some((d) => d.fecha === actual) ? `Agrega el ${diaSemana(actual)} ${diaNumero(actual)}: ` : 'Agrega '));
   $('#ir-hoy').addEventListener('click', () => ir(vistaDeHoy()));
   $('#boton-mapa').addEventListener('click', abrirMapa);
   // Clics de la página, la hoja y los avisos.
