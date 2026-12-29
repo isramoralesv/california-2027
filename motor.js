@@ -39,9 +39,10 @@ const TIPOS_RELLENO = ['parque', 'ninos', 'comida', 'cafe'];
  * @param ahora    minutos desde medianoche (hora de California)
  * @param pos      {lat,lng} del celular o null
  * @param coords   (bloque) => {lat,lng,cierra?} | null — dónde queda el bloque y a qué hora cierra
+ * @param hecha    (bloque) => boolean — ya la marcaron como hecha: no se recorre ni cuenta para los avisos
  * @param lugares  lista curada [{nombre,tipo,lat,lng,...}]
  */
-export function proyectar(dia, ahora, pos, coords, lugares = []) {
+export function proyectar(dia, ahora, pos, coords, lugares = [], hecha = () => false) {
   const bloques = dia.bloques;
   const conHora = bloques.map((b, i) => [i, minutos(b.hora)]).filter(([, h]) => h != null);
   const filas = {};
@@ -54,7 +55,7 @@ export function proyectar(dia, ahora, pos, coords, lugares = []) {
   let t = ahora;
   let aqui = pos;
   let primero = actual + 1;
-  if (actual >= 0) {
+  if (actual >= 0 && !hecha(bloques[actual])) {
     const b = bloques[actual];
     const c = coords(b);
     const lejos = pos && c && !b.traslado && metros(pos, c) > 1500;
@@ -72,6 +73,7 @@ export function proyectar(dia, ahora, pos, coords, lugares = []) {
     const b = bloques[i];
     const plan = minutos(b.hora);
     if (plan == null) continue; // alternativas sin hora: no se mueven
+    if (hecha(b)) continue; // ya la hicieron: ni se mueve ni ocupa tiempo
     const c = coords(b);
     // Una alternativa a la misma hora que el bloque anterior compite por el mismo hueco: sale del mismo punto.
     const base = b.alternativa && hueco && hueco.plan === plan ? hueco : { t, aqui };
@@ -125,7 +127,7 @@ export function proyectar(dia, ahora, pos, coords, lugares = []) {
   }
 
   if (atraso >= 15) avisos.unshift({ tipo: 'atraso', texto: `Van como ${atraso} min atrasados. Así queda el resto del día.` });
-  if (t > 22 * 60) avisos.push({ tipo: 'tarde', texto: `El día terminaría como a las ${aHHMM(t)}. Conviene quitar algo.` });
+  if (t > 22 * 60 && t > ahora) avisos.push({ tipo: 'tarde', texto: `El día terminaría como a las ${aHHMM(t)}. Conviene quitar algo.` });
   const hayCambios = Object.values(filas).some((f) => !f.alternativa && (f.retraso >= 15 || f.noAlcanza)) || avisos.some((a) => a.tipo === 'urgente');
   return { actual, filas, avisos, atraso, hayCambios };
 }

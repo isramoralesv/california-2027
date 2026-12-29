@@ -2,7 +2,7 @@
 
 # Dónde quedamos
 
-**Hoy:** 2026-12-28 · **Día 1 del viaje.** **Publicado: 0.18.0** (Gastos y palomita de hecho). **Worker desplegado el 28 dic** desde la sesión de Claude con un token que Isra pegó en el chat (pendiente: que lo borre al terminar el viaje). **Publicado: 0.5.2** (app instalable y sin internet, 🏠 en el mapa, Claude en el menú; antes: rediseño, contraseña, costos).
+**Hoy:** 2026-12-28 · **Día 1 del viaje.** **Publicado: 0.18.1** (Gastos y palomita de hecho). **Worker desplegado el 28 dic** desde la sesión de Claude con un token que Isra pegó en el chat (pendiente: que lo borre al terminar el viaje). **Publicado: 0.5.2** (app instalable y sin internet, 🏠 en el mapa, Claude en el menú; antes: rediseño, contraseña, costos).
 
 ## Qué hay en vivo
 - **Página:** https://isramoralesv.github.io/california-2027/ (repo público `isramoralesv/california-2027`, Pages desde `main`).

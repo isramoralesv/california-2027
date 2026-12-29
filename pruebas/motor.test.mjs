@@ -123,3 +123,25 @@ test('una alternativa a la misma hora sale del mismo punto que su bloque, no des
   assert.equal(p.filas[1].inicio, minutos('15:00'), 'el parque está ahí mismo: a su hora');
   assert.ok(p.filas[0].inicio >= minutos('15:00'));
 });
+
+test('lo marcado como hecho no se recorre ni genera avisos', () => {
+  const d = dia();
+  const todas = () => true;
+  // 10:07 p. m. con todo palomeado: nada que avisar.
+  const pr = proyectar(d, minutos('22:07'), null, coords, lugares, todas);
+  assert.deepEqual(pr.avisos, []);
+  assert.equal(pr.hayCambios, false);
+  assert.deepEqual(pr.filas, {});
+  // 1:00 p. m., Misión y Comida hechas: Laguna sale a su hora, sin atraso heredado.
+  const hechas = (b) => ['Misión', 'Comida'].includes(b.titulo);
+  const pr2 = proyectar(d, minutos('13:00'), MISION, coords, lugares, hechas);
+  assert.equal(pr2.filas[0], undefined);
+  assert.equal(pr2.filas[1], undefined);
+  assert.equal(pr2.filas[2].retraso, 0);
+});
+
+test('de noche, sin nada pendiente, no avisa que el día termina tarde', () => {
+  const d = dia();
+  const pr = proyectar(d, minutos('22:30'), null, coords, lugares);
+  assert.equal(pr.avisos.some((a) => a.tipo === 'tarde'), false);
+});

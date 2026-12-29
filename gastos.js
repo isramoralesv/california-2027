@@ -2,6 +2,8 @@
 // Se guardan en el Worker (KV `gastos`, con la contraseña de la familia) y una copia en el celular:
 // sin señal se anota igual y se sube solo cuando vuelve.
 
+import { confirmar } from './confirmar.js';
+
 const PAGAN = ['Isra', 'Ezequiel', 'Lupita', 'Carla', 'Fernando'];
 const TODOS = ['Isra', 'Carla', 'Diego', 'Ezequiel', 'Fernando', 'Lupita'];
 // Los dos grupos que al final se hacen cuentas. Lo que es «para Todos» les toca mitad y mitad (son 3 y 3).
@@ -279,7 +281,7 @@ function guardarGasto() {
   cfg.avisar(b.id ? 'Gasto corregido.' : 'Gasto anotado.');
 }
 
-function clic(e) {
+async function clic(e) {
   if (e.target.closest('#cerrar-gastos')) return cerrar();
   const el = e.target.closest('[data-g]');
   if (!el) return;
@@ -306,7 +308,7 @@ function clic(e) {
   else if (accion === 'cancelar-cambio') cambioEd = null;
   else if (accion === 'quitar-cambio') {
     const c = estado.cambios.find((x) => x.id === cambioEd?.id);
-    if (!c || !confirm(`¿Quitar el cambio de ${diaCorto(c.fecha)} a $${c.valor}? Queda guardado en el historial.`)) return;
+    if (!c || !(await confirmar({ titulo: '¿Quitar este cambio?', texto: `El del ${diaCorto(c.fecha)} a $${c.valor}. Queda guardado en el historial.`, boton: 'Quitar', peligro: true }))) return;
     cambioEd = null;
     aplicar({ cambios: [{ ...c, borrado: true, mod: Date.now() }] });
     cfg.avisar('Cambio quitado.');
@@ -319,8 +321,8 @@ function clic(e) {
   } else if (accion === 'cancelar') { borrador = nuevoBorrador(); pestana = 'vamos'; }
   else if (accion === 'borrar') {
     const g = estado.gastos.find((x) => x.id === borrador.id);
-    if (!g || !confirm(`⚠️ Vas a quitar el gasto «${g.concepto}» de ${dinero(g.monto, g.moneda)}, que pagó ${g.quien}.\n\n¿Quitarlo de la lista?`)) return;
-    if (!confirm(`¿Seguro? Confirma otra vez para quitar «${g.concepto}» (${dinero(g.monto, g.moneda)}).\n\nYa no contará en el total. Queda guardado en «Borrados» y se puede recuperar.`)) return;
+    if (!g || !(await confirmar({ titulo: `¿Borrar «${g.concepto}»?`, texto: `${dinero(g.monto, g.moneda)}, lo pagó ${g.quien}.`, boton: 'Borrar', peligro: true }))) return;
+    if (!(await confirmar({ titulo: '¿Seguro?', texto: `«${g.concepto}» ya no contará en el total. Queda guardado en «Borrados» y se puede recuperar.`, boton: 'Sí, borrar', peligro: true }))) return;
     borrador = nuevoBorrador(); pestana = 'vamos';
     aplicar({ gastos: [{ ...g, borrado: true, mod: Date.now() }] });
     cfg.avisar('Gasto quitado de la lista. Sigue guardado en «Borrados».');

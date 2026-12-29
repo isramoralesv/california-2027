@@ -4,6 +4,7 @@
 import { proyectar, aplicar, minutosViaje, metros, minutos, aHHMM } from './motor.js';
 
 import { iniciarHechas, sincronizarHechas, claveHecha, estaHecha, marcarHecha } from './hechas.js';
+import { confirmar } from './confirmar.js';
 import { iniciarGastos, gastosAbierto, cerrarGastos, respaldar } from './gastos.js';
 
 const WORKER_PROD = 'https://california-2027.nido-fiel-server.workers.dev'; // Worker california-2027 (Cloudflare)
@@ -246,7 +247,7 @@ function agrupar(bloques) {
 function vistaDia(d) {
   const n = plan.dias.indexOf(d) + 1;
   const esHoy = d.fecha === hoyISO();
-  const pr = esHoy ? proyectar(d, ahoraMin(), pos, coordsBloque, lugares) : null;
+  const pr = esHoy ? proyectar(d, ahoraMin(), pos, coordsBloque, lugares, (b) => estaHecha(claveHecha(d.fecha, b))) : null;
   const siguiente = esHoy
     ? d.bloques.findIndex((b, i) => i > pr.actual && !b.alternativa && b.hora && b.sitio !== 'casa' && coordsBloque(b))
     : -1;
@@ -435,7 +436,7 @@ function propuestaHTML(p) {
 
 function contextoClaude(d) {
   const esHoy = d.fecha === hoyISO();
-  const pr = proyectar(d, ahoraMin(), esHoy ? pos : null, coordsBloque, lugares);
+  const pr = proyectar(d, ahoraMin(), esHoy ? pos : null, coordsBloque, lugares, (b) => estaHecha(claveHecha(d.fecha, b)));
   const desde = pos ?? coordsBloque(d.bloques[Math.max(0, pr.actual)] ?? {}) ?? centroCasa();
   const cercanos = desde
     ? lugares.map((l) => ({ l, v: minutosViaje(desde, l) })).sort((a, b) => a.v.min - b.v.min).slice(0, 15)
@@ -716,7 +717,7 @@ function hojaLugar() {
   }
 
   // Si hoy ya no alcanza: qué hacer en su lugar
-  const pr = b && d.fecha === hoyISO() ? proyectar(d, ahoraMin(), pos, coordsBloque, lugares) : null;
+  const pr = b && d.fecha === hoyISO() ? proyectar(d, ahoraMin(), pos, coordsBloque, lugares, (b) => estaHecha(claveHecha(d.fecha, b))) : null;
   const f = pr?.filas[F.i];
   const noAlcanza = f?.noAlcanza ? `
     <div class="f-alerta"><b>Ya no alcanza:</b> cierra a las ${hora12(f.cierra)} y llegarían como a las ${hora12(aHHMM(f.inicio))}.
@@ -1455,7 +1456,7 @@ function eventos() {
     if (a === 'descartar') { propuesta = null; pintarHoja(); }
     if (a === 'aceptar-claude' && propuesta && !propuesta.error) guardar(diasConPropuesta(propuesta));
     if (a === 'aceptar-reglas' && d) {
-      const nuevo = aplicar(d, proyectar(d, ahoraMin(), pos, coordsBloque, lugares));
+      const nuevo = aplicar(d, proyectar(d, ahoraMin(), pos, coordsBloque, lugares, (b) => estaHecha(claveHecha(d.fecha, b))));
       guardar(plan.dias.map((x) => (x.fecha === actual ? nuevo : x)), 'Listo: los horarios nuevos ya los ve toda la familia.');
     }
   });
@@ -1513,7 +1514,7 @@ function eventos() {
       e.stopPropagation();
       const d = plan.dias.find((x) => x.fecha === actual), b = d?.bloques[Number(q.dataset.quitar)];
       cerrarFilas();
-      if (b && confirm(`¿Quitar «${sinPrefijo(b.titulo)}» del ${diaSemana(d.fecha)}?\n\nSe quita para toda la familia. Se puede deshacer justo después.`)) quitarBloque(d.fecha, Number(q.dataset.quitar));
+      if (b) confirmar({ titulo: `¿Quitar «${sinPrefijo(b.titulo)}»?`, texto: `Se quita del ${diaSemana(d.fecha)} para toda la familia. Se puede deshacer justo después.`, boton: 'Quitar', peligro: true }).then((si) => { if (si) quitarBloque(d.fecha, Number(q.dataset.quitar)); });
       return;
     }
     if (li?.dataset.recien || li?.classList.contains('desliz')) { e.stopPropagation(); e.preventDefault(); if (!li.dataset.recien) cerrarFilas(); return; }

@@ -809,3 +809,17 @@ body:has(#capa-mapa:not([hidden])) .fab-gasto, body:has(#capa-bano:not([hidden])
 .act.arrastrando .quitar-act, .act.desliz .quitar-act { opacity: 1; }
 .act.desliz .quitar-act { pointer-events: auto; }
 .act.hecha.arrastrando .tarjeta, .act.hecha.desliz .tarjeta { background: var(--bg); opacity: 1; }
+
+/* ---------- Confirmación con el estilo de la app (alerta tipo iOS) ---------- */
+.capa-confirmar { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 32px; background: rgb(0 0 0 / .32); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); animation: aparece-c .15s ease-out; }
+.caja-confirmar { width: min(300px, 100%); border-radius: 22px; overflow: hidden; text-align: center; background: rgb(250 250 252 / .94); backdrop-filter: var(--desenfoque); -webkit-backdrop-filter: var(--desenfoque); box-shadow: 0 20px 60px rgb(0 0 0 / .3); animation: crece-c .18s ease-out; }
+.caja-confirmar h2 { margin: 0; padding: 20px 18px 4px; font-size: 1.08rem; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; }
+.caja-confirmar p { margin: 0; padding: 2px 18px 18px; font-size: .86rem; line-height: 1.35; color: #3c3c43; }
+.botones-confirmar { display: grid; grid-template-columns: 1fr 1fr; border-top: .5px solid rgb(60 60 67 / .29); }
+.botones-confirmar button { min-height: 48px; border: 0; background: none; font: inherit; font-size: 1.02rem; color: var(--sea); cursor: pointer; }
+.botones-confirmar button + button { border-left: .5px solid rgb(60 60 67 / .29); font-weight: 700; }
+.botones-confirmar button.peligro { color: #ff3b30; }
+.botones-confirmar button:active { background: rgb(0 0 0 / .08); }
+@keyframes aparece-c { from { opacity: 0; } }
+@keyframes crece-c { from { transform: scale(1.08); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .capa-confirmar, .caja-confirmar { animation: none; } }
