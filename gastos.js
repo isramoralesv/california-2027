@@ -160,7 +160,7 @@ function vistaVamos() {
 }
 
 /** Copia en un archivo (CSV, abre en Excel o Números) con TODO, también lo borrado. */
-function respaldar() {
+export function respaldar() {
   const celda = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const filas = [['Fecha', 'Quién pagó', 'En qué', 'Monto', 'Moneda', 'Forma', 'Cobró el banco (MXN)', 'En pesos', 'TC pendiente', 'Para quién', 'Notas', 'Borrado', 'Id']];
   for (const g of [...estado.gastos].sort((a, b) => a.fecha.localeCompare(b.fecha) || a.mod - b.mod)) {

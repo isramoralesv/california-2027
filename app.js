@@ -4,7 +4,7 @@
 import { proyectar, aplicar, minutosViaje, metros, minutos, aHHMM } from './motor.js';
 
 import { iniciarHechas, sincronizarHechas, claveHecha, estaHecha, marcarHecha } from './hechas.js';
-import { iniciarGastos, gastosAbierto, cerrarGastos } from './gastos.js';
+import { iniciarGastos, gastosAbierto, cerrarGastos, respaldar } from './gastos.js';
 
 const WORKER_PROD = 'https://california-2027.nido-fiel-server.workers.dev'; // Worker california-2027 (Cloudflare)
 const LOCAL = ['127.0.0.1', 'localhost'].includes(location.hostname);
@@ -672,7 +672,14 @@ function chatHTML(clave, rapidas, placeholder) {
       ${ms.map((m) => `<div class="burbuja ${m.rol}${m.error ? ' error' : ''}">${m.pensando
         ? '<span class="pensando">Claude está pensando<i>.</i><i>.</i><i>.</i></span>'
         : m.rol === 'claude' ? textoClaude(m.texto) : esc(m.texto)}</div>`).join('')}
-      ${ms.length ? '' : `<div class="chips">${rapidas.map((p) => `<button type="button" class="chip" data-pregunta="${esc(p)}">${esc(p)}</button>`).join('')}</div>`}
+      ${typeof rapidas[0] === 'object'
+        ? (ms.length
+          ? `<div class="chips fila">${rapidas.map((r) => `<button type="button" class="chip" ${r.llenar ? `data-llenar="${esc(r.llenar)}"` : `data-pregunta="${esc(r.p)}"`}>${r.icono} ${esc(r.titulo)}</button>`).join('')}</div>`
+          : `<p class="titulo-capaz">Qué puede hacer</p>
+        <div class="capaces">${rapidas.map((r) => `<button type="button" class="capaz" ${r.llenar ? `data-llenar="${esc(r.llenar)}"` : `data-pregunta="${esc(r.p)}"`}>
+          <span aria-hidden="true">${r.icono}</span><b>${esc(r.titulo)}<small>${esc(r.ej)}</small></b></button>`).join('')}</div>
+        <p class="sub nota-capaz">Contesta desde donde están ahora y pone enlaces a Maps y TikTok de cada lugar. También pueden escribirle lo que sea.</p>`)
+        : (ms.length ? '' : `<div class="chips">${rapidas.map((p) => `<button type="button" class="chip" data-pregunta="${esc(p)}">${esc(p)}</button>`).join('')}</div>`)}
       <form class="chat-form" id="form-chat">
         <input id="chat-texto" type="text" maxlength="500" placeholder="${esc(placeholder)}" autocomplete="off" enterkeyhint="send" aria-label="Tu pregunta">
         <button class="boton" type="submit" ${pensando ? 'disabled' : ''}>Preguntar</button>
@@ -822,11 +829,22 @@ function pasoQuitar(F) {
   };
 }
 
+// Lo que Claude sabe hacer, como menú: tocar manda la pregunta (o la deja escrita para completarla).
+const PUEDE_CLAUDE = [
+  { icono: '🍔', titulo: 'Dónde comer cerca', ej: 'Comida rápida y local, con precios', p: '¿Qué hay de comer cerca de donde estamos?' },
+  { icono: '🚗', titulo: 'Ruta con paradas', ej: '«Llévame a casa pasando por un súper»', llenar: 'Llévame a casa pasando por ' },
+  { icono: '⏱️', titulo: 'Cómo vamos de tiempo', ej: 'Si alcanza lo que falta del día', p: '¿Cómo vamos de tiempo hoy?' },
+  { icono: '🧒', titulo: 'Algo para Diego', ej: 'Juegos y parques cerca para 4 años', p: '¿Qué hay cerca de donde estamos para un niño de 4 años?' },
+  { icono: '🕒', titulo: 'Horarios y precios', ej: 'De lo que sigue en el plan', p: '¿A qué hora cierra y cuánto cuesta lo que sigue en el plan de hoy?' },
+  { icono: '🌧️', titulo: 'Plan B', ej: 'Si llueve, hace frío o está lleno', p: '¿Qué hacemos si llueve o hace frío hoy?' },
+  { icono: '🛒', titulo: 'Buscar una tienda', ej: '«¿Dónde hay una farmacia abierta?»', llenar: '¿Dónde hay cerca ' },
+  { icono: '💡', titulo: 'Tips del lugar', ej: 'Estacionamiento, filas y qué no perderse', p: 'Dame tips del siguiente lugar del plan: estacionamiento, filas y qué no perderse.' },
+];
 function hojaClaude() {
   return {
     cuerpo: `<h2 id="ficha-titulo">💬 Pregúntale a Claude</h2>
       <p class="sub">Sabe el plan, la hora y dónde están.</p>
-      ${chatHTML('claude', ['¿Dónde comemos algo rápido cerca?', '¿Cómo vamos de tiempo hoy?', '¿Qué hacemos si llueve?'], '¿Qué quieres saber?')}`,
+      ${chatHTML('claude', PUEDE_CLAUDE, 'Escríbele a Claude…')}`,
   };
 }
 
@@ -1127,7 +1145,10 @@ function menu(abrir) {
   $('#menu').hidden = !abrir;
   $('#menu-fondo').hidden = !abrir;
   $('#menu-boton').setAttribute('aria-expanded', String(abrir));
-  if (abrir) $('#menu button').focus();
+  if (abrir) {
+    $('#menu-respaldo').hidden = !CONFIG.worker;
+    fetch('package.json').then((r) => r.json()).then((p) => { $('#menu-version').textContent = `Tienen la versión ${p.version}`; }).catch(() => {});
+  }
 }
 function abrirMapa() {
   const d = diaDelMapa();
@@ -1337,6 +1358,8 @@ function eventos() {
     if (!a) return;
     menu(false);
     if (a === 'mapa') abrirMapa();
+    else if (a === 'respaldo') respaldar();
+    else if (a === 'actualizar') { avisar('Actualizando…'); (navigator.serviceWorker?.getRegistration() ?? Promise.resolve()).then((r) => r?.update()).catch(() => {}).finally(() => setTimeout(() => location.reload(), 800)); }
     else if (a === 'pedir-cambio') irACambio('');
     else if (a === 'deshacer') deshacer();
     else ir(a);
@@ -1420,6 +1443,8 @@ function eventos() {
     if (mo) { eleccion.momento = mo.dataset.momento; pintarHoja(); return; }
     const pq = t.closest('[data-pregunta]');
     if (pq) { enviarChat(pq.dataset.pregunta); return; }
+    const ll = t.closest('[data-llenar]');
+    if (ll) { const c = $('#chat-texto'); c.value = ll.dataset.llenar; c.focus(); c.setSelectionRange(c.value.length, c.value.length); return; }
     const a = t.closest('[data-accion]')?.dataset.accion;
     if (!a) return;
     const d = plan.dias.find((x) => x.fecha === actual);

@@ -45,11 +45,21 @@
 
 <div id="menu-fondo" class="menu-fondo" hidden></div>
 <nav id="menu" class="menu" aria-label="Menú" hidden>
-  <button type="button" data-abrir="mapa"><span aria-hidden="true">🗺️</span> Mapa del día</button>
-  <button type="button" data-abrir="pedir-cambio" class="solo-con-claude"><span aria-hidden="true">✏️</span> Pedir un cambio a Claude (Isra)</button>
-  <button type="button" data-abrir="deshacer" class="solo-con-claude"><span aria-hidden="true">↩︎</span> Deshacer el último cambio</button>
-  <button type="button" data-abrir="antes"><span aria-hidden="true">✓</span> Antes de salir</button>
-  <button type="button" data-abrir="info"><span aria-hidden="true">ℹ️</span> Datos del viaje</button>
+  <p class="menu-titulo">El viaje</p>
+  <div class="menu-grupo">
+    <button type="button" data-abrir="info"><span aria-hidden="true">🧳</span><b>Datos del viaje<small>Vuelos, casa y CBX</small></b></button>
+    <button type="button" data-abrir="antes"><span aria-hidden="true">✅</span><b>Antes de salir<small>Pendientes del viaje</small></b></button>
+  </div>
+  <p class="menu-titulo solo-con-claude">Cambiar el plan · solo Isra</p>
+  <div class="menu-grupo solo-con-claude">
+    <button type="button" data-abrir="pedir-cambio"><span aria-hidden="true">✏️</span><b>Pedir un cambio a Claude<small>Mover, quitar o agregar actividades</small></b></button>
+    <button type="button" data-abrir="deshacer"><span aria-hidden="true">↩︎</span><b>Deshacer el último cambio</b></button>
+  </div>
+  <p class="menu-titulo">La app</p>
+  <div class="menu-grupo">
+    <button type="button" data-abrir="respaldo" id="menu-respaldo"><span aria-hidden="true">📤</span><b>Guardar copia de los gastos<small>Archivo para Excel o Numbers</small></b></button>
+    <button type="button" data-abrir="actualizar"><span aria-hidden="true">🔄</span><b>Actualizar la app<small id="menu-version">Trae la versión más nueva</small></b></button>
+  </div>
 </nav>
 
 <section id="capa-mapa" class="capa-mapa pantalla" aria-labelledby="titulo-mapa" hidden>

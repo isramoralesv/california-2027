@@ -2,6 +2,9 @@
 
 Versión MAYOR.MEDIO.BAJO: mayor = cambio grande · medio = función nueva · bajo = arreglo o ajuste.
 
+## 0.15.0 · 2026-12-28
+- Nuevo: Menú por grupos y, en el chat de Claude, menú de lo que puede hacer
+
 ## 0.14.2 · 2026-12-28
 - Arreglo: En el mapa, el botón flotante es el del auto
 
