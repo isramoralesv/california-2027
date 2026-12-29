@@ -794,3 +794,10 @@ body:has(#capa-mapa:not([hidden])) .fab-gasto, body:has(#capa-bano:not([hidden])
 .nota-saldo .etq-propio { margin-left: 0; }
 .gastos-g li.propio b, .gastos-g li.propio .monto-lista b { color: #5b4a8a; }
 .gastos-g li.propio { box-shadow: inset 3px 0 0 #b7a6e0; margin-left: -16px; padding-left: 16px; }
+
+/* ---------- Gastos: lista por día y resumen de color ---------- */
+.dia-g { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 16px 4px 6px; font-size: .95rem; font-weight: 600; }
+.dia-g span:last-child { color: var(--mute); font-weight: 500; font-size: .86rem; }
+.saldo-g.suave.color { background: var(--sea); color: #fff; box-shadow: 0 8px 24px rgb(10 106 128 / .25); }
+.saldo-g.suave.color small { color: rgb(255 255 255 / .85); }
+.saldo-g.suave.color span + span { border-top-color: rgb(255 255 255 / .25); }

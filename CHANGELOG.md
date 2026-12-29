@@ -2,6 +2,9 @@
 
 Versión MAYOR.MEDIO.BAJO: mayor = cambio grande · medio = función nueva · bajo = arreglo o ajuste.
 
+## 0.17.3 · 2026-12-29
+- Arreglo: Gastos agrupados por día y tarjeta de resumen de color
+
 ## 0.17.2 · 2026-12-29
 - Arreglo: Saldo entre grupos más discreto y etiqueta «No se reparte»
 

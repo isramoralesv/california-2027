@@ -126,6 +126,13 @@ const escribiendo = () => ['INPUT', 'TEXTAREA'].includes(document.activeElement?
 const chips = (nombre, lista, elegidos) => lista.map((n) => `<button type="button" class="chip-g" data-g="${nombre}" data-v="${esc(n)}" aria-pressed="${elegidos.includes(n)}">${esc(n)}</button>`).join('');
 const dos = (nombre, opciones, valor) => `<div class="seg-g">${opciones.map(([v, t]) => `<button type="button" data-g="${nombre}" data-v="${v}" aria-pressed="${v === valor}">${t}</button>`).join('')}</div>`;
 
+/** Los gastos agrupados por día, del más reciente al más viejo: [[fecha, gastos], …]. */
+function porDia(lista) {
+  const dias = new Map();
+  for (const g of lista) dias.set(g.fecha, [...(dias.get(g.fecha) ?? []), g]);
+  return [...dias.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+}
+const diaLargo = (iso) => { const t = new Intl.DateTimeFormat('es-MX', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${iso}T12:00:00Z`)); return t[0].toUpperCase() + t.slice(1); };
 // Nombres cortos de los grupos para botones angostos.
 const corto = (g) => g.gente.join(' · ');
 
@@ -196,7 +203,7 @@ function vistaVamos() {
       <small>${esc(corto(g))}</small><b>${dinero(cuenta[g.id].pago)}</b><small>pagaron · les tocaba ${dinero(cuenta[g.id].toca)}</small>
       ${g.gente.filter((n) => PAGAN.includes(n)).map((n) => `<span><i>${esc(n)}</i>${dinero(porPersona[n] ?? 0)}</span>`).join('')}</button>`;
   return `
-  <div class="saldo-g suave">
+  <div class="saldo-g suave color">
     <span><small>Total del viaje</small><b>${dinero(total)}</b></span>
     <span><small>${Math.abs(saldo) < 0.005 ? 'Entre grupos' : `Para quedar parejos · a favor de ${esc(corto(cobra))}`}</small><b>${Math.abs(saldo) < 0.005 ? 'Van parejos' : dinero(Math.abs(saldo))}</b></span>
   </div>
@@ -204,15 +211,17 @@ function vistaVamos() {
   <div class="grupos-g2">${ficha(a)}${ficha(b)}</div>
   <h3 class="titulo-g" id="titulo-lista-g">${grupoVisto ? `Pagos de ${esc(corto(grupoVisto))}` : 'Todos los gastos'}${grupoVisto ? ' <button type="button" class="enlace-g" data-g="filtro-grupo" data-v="">Ver todos</button>' : ''}</h3>
   ${visibles.some((g) => { const gr = grupoDe(g.quien); return gr && g.para.length && g.para.every((n) => gr.gente.includes(n)); }) ? '<p class="sub nota-saldo"><em class="etq-propio">No se reparte</em> = lo pagó un grupo para sí mismo; no entra en las cuentas entre grupos.</p>' : ''}
-  ${visibles.length ? `<ul class="lista-g gastos-g">${visibles.map((g) => {
+  ${visibles.length ? porDia(visibles).map(([fecha, delDia]) => `
+  <h4 class="dia-g"><span>${esc(diaLargo(fecha))}</span><span>${dinero(delDia.reduce((t, g) => t + (enPesos(g, tcGasto(g)).mxn ?? 0), 0))}</span></h4>
+  <ul class="lista-g gastos-g">${delDia.map((g) => {
     const p = enPesos(g, tcGasto(g));
     const propio = p.mxn != null && grupoDe(g.quien) && g.para.length > 0 && g.para.every((n) => grupoDe(g.quien).gente.includes(n)); // lo pagó su grupo para su grupo: no entra en las cuentas
     const parte = '';
     return `<li class="${propio ? 'propio' : ''}"><button type="button" data-g="editar" data-v="${esc(g.id)}">
-      <span><b>${esc(g.concepto)}</b>${propio ? '<em class="etq-propio">No se reparte</em>' : ''}<small>${esc(g.quien)} · ${esc(diaCorto(g.fecha))} · para ${esc(g.para.length === TODOS.length ? 'todos' : GRUPOS.some((x) => esGrupo(g.para, x)) ? corto(GRUPOS.find((x) => esGrupo(g.para, x))) : g.para.join(', ') || '—')}</small>${parte ? `<small class="parte-g">${parte}</small>` : ''}${g.nota ? `<small class="nota-g">📝 ${esc(g.nota)}</small>` : ''}</span>
+      <span><b>${esc(g.concepto)}</b>${propio ? '<em class="etq-propio">No se reparte</em>' : ''}<small>${esc(g.quien)} · para ${esc(g.para.length === TODOS.length ? 'todos' : GRUPOS.some((x) => esGrupo(g.para, x)) ? corto(GRUPOS.find((x) => esGrupo(g.para, x))) : g.para.join(', ') || '—')}</small>${parte ? `<small class="parte-g">${parte}</small>` : ''}${g.nota ? `<small class="nota-g">📝 ${esc(g.nota)}</small>` : ''}</span>
       <span class="monto-lista"><b>${p.mxn != null ? dinero(p.mxn) : dinero(g.monto, 'USD')}</b>${g.moneda === 'USD' && p.mxn != null ? `<small>${dinero(g.monto, 'USD')}</small>` : ''}${p.pendiente ? '<span class="pend-g">TC pendiente</span>' : ''}</span>
     </button></li>`;
-  }).join('')}</ul>` : `<p class="sub">${grupoVisto ? 'Este grupo todavía no ha pagado nada.' : 'Todavía no hay gastos. Toca «＋ Gasto» para anotar el primero.'}</p>`}
+  }).join('')}</ul>`).join('') : `<p class="sub">${grupoVisto ? 'Este grupo todavía no ha pagado nada.' : 'Todavía no hay gastos. Toca «＋ Gasto» para anotar el primero.'}</p>`}
   ${borrados().length ? `<details class="mas-g"><summary>Borrados (${borrados().length}) · siguen guardados</summary>
   <ul class="lista-g gastos-g borrados-g">${borrados().map((g) => `<li><button type="button" data-g="recuperar" data-v="${esc(g.id)}">
       <span><b>${esc(g.concepto)}</b><small>${esc(g.quien)} · ${esc(diaCorto(g.fecha))}</small></span>
