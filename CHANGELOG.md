@@ -2,6 +2,9 @@
 
 Versión MAYOR.MEDIO.BAJO: mayor = cambio grande · medio = función nueva · bajo = arreglo o ajuste.
 
+## 0.14.0 · 2026-12-28
+- Nuevo: Mapa, Baños y Gastos como pantallas completas, botón de gasto siempre flotante y rediseño
+
 ## 0.13.0 · 2026-12-28
 - Nuevo: Claude arma rutas con paradas y abre Maps con todas
 

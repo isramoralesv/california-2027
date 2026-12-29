@@ -264,7 +264,7 @@ function vistaDia(d) {
     ${esHoy ? panelInteligente(d, pr) : ''}
     <section class="seccion">
       <h2 class="con-accion">El plan ${cuenta.length ? `<span class="cuenta-plan">${enPlan} de ${cuenta.length} ya en el plan</span>` : ''}</h2>
-      <p class="ayuda">Toca una actividad para ver qué hay, costos, videos y preguntarle a Claude. Toca el círculo de la izquierda para marcarla como hecha.</p>
+      <p class="ayuda">Toca una actividad para ver detalles. Toca su círculo cuando ya la hicieron.</p>
       <ol class="tiempo">${items}</ol>
       ${tienePin() ? '<button class="agregar" type="button" data-accion="agregar">＋ Agregar algo a este día</button>' : ''}
     </section>
@@ -1131,7 +1131,7 @@ function menu(abrir) {
 }
 function abrirMapa() {
   const d = diaDelMapa();
-  $('#titulo-mapa').textContent = `Mapa · ${diaLargo(d.fecha)}`;
+  $('#titulo-mapa').innerHTML = `Mapa <small>${esc(diaLargo(d.fecha))}</small>`;
   // Ruta a la casa desde donde estén (el celular abre Google Maps con la dirección).
   const casa = $('#ir-casa');
   casa.hidden = !plan.casa?.direccion;
@@ -1159,7 +1159,7 @@ function soloBanos(si) {
 }
 function pintarBanos(buscando = false) {
   const desde = puntoDeBusqueda(diaDelMapa());
-  const lista = banosCerca(desde, 6);
+  const lista = banosCerca(desde, 12);
   const de = pos ? 'de donde están' : 'de la parada del día';
   $('#lista-bano').innerHTML = `${lista.length
     ? `<p class="sub">Los más cercanos ${de}${pos ? '' : ' (activen la ubicación para que sea desde ustedes)'}.</p>

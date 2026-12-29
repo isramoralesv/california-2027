@@ -52,7 +52,7 @@
   <button type="button" data-abrir="info"><span aria-hidden="true">ℹ️</span> Datos del viaje</button>
 </nav>
 
-<section id="capa-mapa" class="capa-mapa" role="dialog" aria-modal="true" aria-labelledby="titulo-mapa" hidden>
+<section id="capa-mapa" class="capa-mapa pantalla" aria-labelledby="titulo-mapa" hidden>
   <header class="capa-cabeza">
     <h2 id="titulo-mapa">Mapa</h2>
     <button id="solo-banos" class="boton claro solo-banos" type="button" aria-pressed="false">🚻 Solo baños</button>
@@ -64,13 +64,13 @@
     <button id="ir-yo" class="boton claro ir-yo" type="button">📍 Dónde estoy</button>
     <a id="ir-casa" class="boton ir-casa" href="#" target="_blank" rel="noopener">🏠 Ir a casa</a>
   </div>
-  <p class="capa-pie sub">🏠 = la casa · 🚗 = el auto · Números = paradas del plan · 🚻 = baños (los de borde punteado son de OpenStreetMap, sin verificar) · íconos = lugares cercanos · punto azul = ustedes. Toca un punto para ver cómo llegar.</p>
+  <details class="capa-pie sub"><summary>¿Qué es cada punto?</summary>🏠 la casa · 🚗 el auto · números = paradas del plan · 🚻 baños (borde punteado: de OpenStreetMap, sin verificar) · íconos = lugares cercanos · punto azul = ustedes. Toca un punto para ver cómo llegar.</details>
 </section>
 
-<section id="capa-bano" class="capa-bano" role="dialog" aria-modal="true" aria-labelledby="titulo-bano" hidden>
+<section id="capa-bano" class="capa-bano pantalla" aria-labelledby="titulo-bano" hidden>
   <div class="hoja">
     <header class="capa-cabeza">
-      <h2 id="titulo-bano">🚻 ¿Dónde hay baño?</h2>
+      <h2 id="titulo-bano">Baños</h2>
       <button id="cerrar-bano" class="boton claro" type="button" aria-label="Cerrar">✕</button>
     </header>
     <div id="lista-bano" class="lista-bano"></div>
@@ -112,7 +112,7 @@
   </form>
 </section>
 
-<section id="capa-gastos" class="capa-hoja" role="dialog" aria-modal="true" aria-labelledby="gastos-titulo" hidden>
+<section id="capa-gastos" class="capa-hoja pantalla" aria-labelledby="gastos-titulo" hidden>
   <div class="hoja hoja-alta">
     <div class="agarradera" aria-hidden="true"></div>
     <button id="cerrar-gastos" class="cerrar-hoja" type="button" aria-label="Cerrar">✕</button>

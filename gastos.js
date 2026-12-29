@@ -179,7 +179,7 @@ function respaldar() {
 
 function pintar() {
   $('#gastos-cuerpo').innerHTML = `
-    <h2 id="gastos-titulo">💵 Gastos</h2>
+    <h2 id="gastos-titulo">Gastos</h2>
     <div class="tabs-g" role="tablist">
       <button type="button" role="tab" data-g="pestana" data-v="anotar" aria-selected="${pestana === 'anotar'}">Anotar</button>
       <button type="button" role="tab" data-g="pestana" data-v="vamos" aria-selected="${pestana === 'vamos'}">Cómo vamos</button>
@@ -208,7 +208,7 @@ function guardarGasto() {
 }
 
 function clic(e) {
-  if (e.target.id === 'capa-gastos' || e.target.closest('#cerrar-gastos')) return cerrar();
+  if (e.target.closest('#cerrar-gastos')) return cerrar();
   const el = e.target.closest('[data-g]');
   if (!el) return;
   const { g: accion, v } = el.dataset;
