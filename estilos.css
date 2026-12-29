@@ -782,3 +782,15 @@ body:has(#capa-mapa:not([hidden])) .fab-gasto, body:has(#capa-bano:not([hidden])
 #titulo-lista-g { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .titulo-g .enlace-g { float: none; flex: none; }
 .lista-g.gastos-g li { padding: 2px 0; }
+
+/* ---------- Gastos: saldo discreto y gastos que no se reparten ---------- */
+.saldo-g.suave { display: grid; gap: 0; padding: 4px 16px; background: #fff; color: var(--ink); box-shadow: var(--sombra); border-radius: 20px; }
+.saldo-g.suave span { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; font-size: 1rem; opacity: 1; }
+.saldo-g.suave span + span { border-top: .5px solid var(--line); }
+.saldo-g.suave small { margin: 0; font-size: .86rem; color: var(--mute); opacity: 1; }
+.saldo-g.suave b { font-weight: 600; white-space: nowrap; }
+.saldo-g.suave span:first-child b { font-size: 1.3rem; font-weight: 800; letter-spacing: -.02em; }
+.etq-propio { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 99px; background: #ece7f6; color: #5b4a8a; font-style: normal; font-size: .68rem; font-weight: 600; vertical-align: 2px; white-space: nowrap; }
+.nota-saldo .etq-propio { margin-left: 0; }
+.gastos-g li.propio b, .gastos-g li.propio .monto-lista b { color: #5b4a8a; }
+.gastos-g li.propio { box-shadow: inset 3px 0 0 #b7a6e0; margin-left: -16px; padding-left: 16px; }
